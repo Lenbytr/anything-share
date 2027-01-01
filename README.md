@@ -5,6 +5,14 @@
 > Built as a focused fork of [zheznanohana/nekodrop](https://github.com/zheznanohana/nekodrop) (`GPL-2.0-only`).
 > **Current status:** pre-release candidate (`AppVersion 1.0.0` in `installer/nekodrop.iss`, Cargo workspace `0.1.0`, no official GitHub Release published yet).
 
+## Why Anything Share?
+
+**Share without switching ecosystems.**
+
+Anything Share grew out of the need to bring together devices from different ecosystems. Instead of relying on a separate app for each transfer method, it aims to unite **AirDrop**, **Quick Share**, and **LocalSend** in a simple, cohesive Windows experience.
+
+It builds on [NekoDrop](https://github.com/zheznanohana/nekodrop), keeping the essential protocols while simplifying the interface and features that do not contribute to everyday file sharing. Its goal is to make sending and receiving files between nearby devices more natural, direct, and accessible, with a visual experience consistent with [Anything Convert](https://github.com/Lenbytr/anything-convert). Cross-ecosystem interoperability is treated as a goal and an actively validated capability: **LocalSend transfers have already been tested on real devices**, while physical AirDrop and Quick Share hardware tests have not yet been completed.
+
 ## Features
 
 - **3 Active Protocols (enabled in the default Windows installer):**
