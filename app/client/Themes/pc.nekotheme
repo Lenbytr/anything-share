@@ -1,0 +1,48 @@
+{
+  "id": "pc",
+  "order": 3,
+  "kind": "skin",
+  "base": "fluent",
+  "mode": "system",
+  "brandMark": "airdrop",
+  "name": {
+    "en": "PC",
+    "es": "PC",
+    "zh": "PC"
+  },
+  "description": {
+    "en": "Native Windows 11 Fluent Mica surfaces, Segoe UI Variable typography, and system accent",
+    "es": "Superficies nativas Windows 11 Fluent Mica, tipografía Segoe UI Variable y color de acento del sistema",
+    "zh": "原生 Windows 11 Fluent Mica 材质与系统强调色"
+  },
+  "chrome": {
+    "backdrop": "mica",
+    "titleBar": "windows",
+    "corners": "round"
+  },
+  "accent": {
+    "system": true,
+    "light": "#0067C0",
+    "lightOn": "#FFFFFF",
+    "dark": "#60CDFF",
+    "darkOn": "#001E30"
+  },
+  "swatch": {
+    "type": "gradient",
+    "angle": 135,
+    "stops": [
+      { "color": "#0067C0", "offset": 0.0 },
+      { "color": "#60CDFF", "offset": 1.0 }
+    ]
+  },
+  "geometry": {
+    "cardRadius": 8,
+    "dialogRadius": 8,
+    "popupRadius": 8,
+    "buttonRadius": 5,
+    "inputRadius": 5,
+    "segmentRadius": 6,
+    "menuItemRadius": 4,
+    "listRowRadius": 6
+  }
+}

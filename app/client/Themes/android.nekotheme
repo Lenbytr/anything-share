@@ -1,0 +1,79 @@
+{
+  "id": "android",
+  "order": 2,
+  "kind": "skin",
+  "base": "fluent",
+  "mode": "system",
+  "brandMark": "airdrop",
+  "name": {
+    "en": "Android",
+    "es": "Android",
+    "zh": "Android"
+  },
+  "description": {
+    "en": "Material Expressive tonal containers, rounded pill geometry, and crisp Android hierarchy",
+    "es": "Superficies tonales estilo Material Expressive, geometría redondeada e iconografía Android",
+    "zh": "Material Expressive 柔和色调容器与圆润胶囊几何"
+  },
+  "chrome": {
+    "backdrop": "mica",
+    "titleBar": "windows",
+    "corners": "round"
+  },
+  "accent": {
+    "light": "#0D9488",
+    "lightOn": "#FFFFFF",
+    "dark": "#2DD4BF",
+    "darkOn": "#042F2E"
+  },
+  "swatch": {
+    "type": "gradient",
+    "angle": 135,
+    "stops": [
+      { "color": "#14B8A6", "offset": 0.0 },
+      { "color": "#0F766E", "offset": 1.0 }
+    ]
+  },
+  "geometry": {
+    "cardRadius": 20,
+    "dialogRadius": 24,
+    "popupRadius": 18,
+    "buttonRadius": 14,
+    "inputRadius": 14,
+    "segmentRadius": 16,
+    "menuItemRadius": 12,
+    "listRowRadius": 16
+  },
+  "light": {
+    "colors": {
+      "Window": "#F2F7F6",
+      "MicaSolid": "#F2F7F6",
+      "RadarBg": "#F7FAFA",
+      "Card": "#FFFFFF",
+      "CardHover": "#EFF7F6",
+      "DialogSurface": "#EDF5F4",
+      "Border": "#D2E4E1",
+      "BorderStrong": "#B2CFCB",
+      "Text": "#132120",
+      "Text2": "#4A615E",
+      "AccentSubtle": "#CCFBF1",
+      "Highlight": "#D8F6F0"
+    }
+  },
+  "dark": {
+    "colors": {
+      "Window": "#101716",
+      "MicaSolid": "#101716",
+      "RadarBg": "#151E1D",
+      "Card": "#1B2625",
+      "CardHover": "#22302E",
+      "DialogSurface": "#182221",
+      "Border": "#2B3D3B",
+      "BorderStrong": "#3C5451",
+      "Text": "#ECFDF5",
+      "Text2": "#9BB5B1",
+      "AccentSubtle": "#133A36",
+      "Highlight": "#1A4742"
+    }
+  }
+}

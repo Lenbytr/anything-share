@@ -1,0 +1,15 @@
+[package]
+name = "nekodrop-engine"
+description = "Unified GPL-2.0-only multi-call binary for Anything Share (AirDrop, Quick Share, LocalSend, Service, CLI)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+nekodrop-airdrop = { path = "../nekodrop-airdrop" }
+nekodrop-cli = { path = "../nekodrop-cli" }
+nekodrop-core.workspace = true
+nekodrop-localsend = { path = "../nekodrop-localsend" }
+nekodrop-quickshare = { path = "../nekodrop-quickshare" }
+nekodrop-service = { path = "../nekodrop-service" }
