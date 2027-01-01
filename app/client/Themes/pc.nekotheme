@@ -21,6 +21,9 @@
     "titleBar": "windows",
     "corners": "round"
   },
+  "metrics": {
+    "uiFont": "Segoe UI Variable Text"
+  },
   "accent": {
     "system": true
   },

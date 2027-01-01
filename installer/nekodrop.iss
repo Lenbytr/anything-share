@@ -3,28 +3,24 @@
 ; needed), the user-mode radios, awdld + Wintun, the native Rust AirDrop engine
 ; (nekodrop-airdrop.exe), native Rust protocol workers, the register-proxy
 ; driver, TAP-Windows, firewall rules and the service.
-#define AppVersion "3.9.6"
+#define AppVersion "1.0.0"
 
 [Setup]
 AppId={{6C1F2E7A-4B8E-4E57-9C61-5E2B1D0A9F31}
-AppName=nekodrop
+AppName=Anything Share
 AppVersion={#AppVersion}
-AppPublisher=nekodrop project
-DefaultDirName={autopf}\nekodrop
+AppPublisher=Anything Share
+DefaultDirName={autopf}\Anything Share
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
-#ifdef WpfRollback
-OutputBaseFilename=rollback-wpf-{#AppVersion}-setup
-#else
-OutputBaseFilename=nekodrop-{#AppVersion}-setup
-#endif
+OutputBaseFilename=AnythingShare-{#AppVersion}-setup
 OutputDir=..\build
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=../app/assets/nekodrop.ico
+SetupIconFile=../app/assets/anything-share.ico
 UninstallDisplayIcon={app}\nekodrop.exe
 CloseApplications=yes
 ; [Run] starts the new version in the chosen mode; do not let Setup restart
@@ -51,11 +47,11 @@ ServiceDisabled=nekodrop was updated. AirDrop is paused because its Windows serv
 zh.ServiceDisabled=nekodrop 已更新。Windows 服务仍处于禁用状态，AirDrop 暂停使用。%n%n如需恢复，请在 Windows「服务」中把 nekodrop AirDrop 的启动类型改为「自动」并启动。
 zht.ServiceDisabled=nekodrop 已更新。Windows 服務仍處於停用狀態，AirDrop 暫停使用。%n%n如需恢復，請在 Windows「服務」中把 nekodrop AirDrop 的啟動類型改為「自動」並啟動。
 zh.Installing=正在安装驱动、TAP 网卡、防火墙规则和 nekodrop 服务（约需 1 分钟）…
-en.Installing=Installing the driver, TAP adapter, firewall rules and the nekodrop service (about a minute)…
-zh.Failed=nekodrop 的系统组件没有装好：%n%n%1%n%n完整日志：%2
-en.Failed=nekodrop's system parts did not install:%n%n%1%n%nFull log: %2
-zh.StartNow=启动 nekodrop
-en.StartNow=Start nekodrop
+en.Installing=Installing the Wi-Fi driver, TAP adapter, firewall rules and the Anything Share service (about a minute)…
+zh.Failed=Anything Share 的系统组件没有装好：%n%n%1%n%n完整日志：%2
+en.Failed=Anything Share's system parts did not install:%n%n%1%n%nFull log: %2
+zh.StartNow=启动 Anything Share
+en.StartNow=Start Anything Share
 zh.Desktop=创建桌面快捷方式
 en.Desktop=Create a desktop shortcut
 zh.ClashEgress=TUN 模式下自动选择 Clash 出站网卡（需要时启用）
@@ -70,9 +66,9 @@ fr.Failed=Impossible d’installer les composants système de nekodrop :%n%n%1%n
 fr.StartNow=Lancer nekodrop
 fr.Desktop=Créer un raccourci sur le bureau
 fr.ClashEgress=Suivre le Wi-Fi de nekodrop dans Clash (option pour TUN)
-es.Installing=Instalando el controlador, el adaptador TAP, las reglas del firewall y el servicio de nekodrop (aprox. un minuto)…
-es.Failed=No se pudieron instalar los componentes del sistema de nekodrop:%n%n%1%n%nRegistro completo: %2
-es.StartNow=Iniciar nekodrop
+es.Installing=Instalando el controlador, el adaptador TAP, las reglas del firewall y el servicio de Anything Share (aprox. un minuto)…
+es.Failed=No se pudieron instalar los componentes del sistema de Anything Share:%n%n%1%n%nRegistro completo: %2
+es.StartNow=Iniciar Anything Share
 es.Desktop=Crear un acceso directo en el escritorio
 es.ClashEgress=Seguir el Wi-Fi de nekodrop en Clash (opcional para TUN)
 ko.Installing=드라이버, TAP 어댑터, 방화벽 규칙 및 nekodrop 서비스를 설치하는 중입니다(약 1분 소요)…
@@ -107,28 +103,19 @@ tr.Desktop=Masaüstü kısayolu oluştur
 tr.ClashEgress=Clash istemcilerinde nekodrop Wi-Fi bağlantısını izle (TUN için isteğe bağlı)
 
 [Tasks]
-#ifndef WpfRollback
-Name: "mcp"; Description: "{cm:Mcp}"
-#endif
 Name: "desktop"; Description: "{cm:Desktop}"
 
 [Files]
-#ifdef WpfRollback
-Source: "..\build\stage-wpf\*"; DestDir: "{tmp}\nekodrop-stage"; Flags: recursesubdirs ignoreversion deleteafterinstall
-#else
-Source: "..\build\stage\nekodrop-mcp.exe"; DestDir: "{tmp}\nekodrop-stage"; Tasks: mcp; Flags: ignoreversion deleteafterinstall
-Source: "..\build\stage\*"; Excludes: "nekodrop-mcp.exe"; DestDir: "{tmp}\nekodrop-stage"; Flags: recursesubdirs ignoreversion deleteafterinstall
-#endif
+Source: "..\build\stage\*"; DestDir: "{tmp}\nekodrop-stage"; Flags: recursesubdirs ignoreversion deleteafterinstall
 
 [Icons]
-; The AppUserModelID lets Windows show nekodrop's notifications under its own name.
-; All Start menu entries live in one nekodrop folder (#326).
-Name: "{autoprograms}\nekodrop\nekodrop"; Filename: "{app}\nekodrop.exe"; AppUserModelID: "nekodrop.app"
-Name: "{autodesktop}\nekodrop"; Filename: "{app}\nekodrop.exe"; AppUserModelID: "nekodrop.app"; Tasks: desktop
-; One-click rollback: gives the Wi-Fi card back to Intel's driver (restore.ps1).
-Name: "{autoprograms}\nekodrop\nekodrop - restore Windows Wi-Fi"; Filename: "{app}\restore.cmd"; IconFilename: "{sys}\netshell.dll"; IconIndex: 0
-; Diagnostic report for bug reports: logs and system details, redacted (report.ps1).
-Name: "{autoprograms}\nekodrop\nekodrop - diagnostic report"; Filename: "{app}\report.cmd"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76
+; The AppUserModelID lets Windows show Anything Share's notifications under its own name.
+Name: "{autoprograms}\Anything Share\Anything Share"; Filename: "{app}\nekodrop.exe"; AppUserModelID: "nekodrop.app"
+Name: "{autodesktop}\Anything Share"; Filename: "{app}\nekodrop.exe"; AppUserModelID: "nekodrop.app"; Tasks: desktop
+; One-click rollback: gives the Wi-Fi card back to Windows' driver (restore.ps1).
+Name: "{autoprograms}\Anything Share\Anything Share - Restore Windows Wi-Fi"; Filename: "{app}\restore.cmd"; IconFilename: "{sys}\netshell.dll"; IconIndex: 0
+; Diagnostic report for local troubleshooting (report.ps1).
+Name: "{autoprograms}\Anything Share\Anything Share - Diagnostic Report"; Filename: "{app}\report.cmd"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76
 
 [InstallDelete]
 ; Versions before 2.7.7 put the shortcuts straight into Programs.

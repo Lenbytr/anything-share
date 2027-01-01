@@ -21,6 +21,9 @@
     "titleBar": "macos",
     "corners": "round"
   },
+  "metrics": {
+    "uiFont": "SF Pro Text"
+  },
   "accent": {
     "light": "#007AFF",
     "lightOn": "#FFFFFF",

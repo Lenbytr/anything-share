@@ -113,22 +113,6 @@ if ($Offline -or $wpf -or $BundleFirmware) {
 New-Item -ItemType Directory -Force "$stage\awdl" | Out-Null
 Copy-Item "$repo\third_party\winawdl\build\awdl\awdld.exe", "$repo\third_party\winawdl\deps\wintun\wintun.dll" "$stage\awdl\"
 
-'apple id sign-in (Contacts Only)'
-$wd = "$repo\third_party\WirDrop"
-if ($CiRust) {
-  if (!(Test-Path -LiteralPath "$wd\Cargo.toml")) { throw 'Missing pinned WirDrop checkout' }
-  foreach ($variant in 'appleid','appleid-plus') {
-    $dest = New-Item -ItemType Directory -Force "$stage\$variant"
-    $files = @("$variant.exe", 'appleid-anisette.exe', 'LICENSE')
-    if ($variant -eq 'appleid-plus') { $files += 'apple_root_ca.der' }
-    foreach ($file in $files) {
-      Copy-Item -LiteralPath "$repo\build\ci-apple\$variant\$file" -Destination $dest.FullName
-    }
-  }
-} elseif ((Get-Command cargo -ErrorAction SilentlyContinue) -and (Test-Path "$wd\Cargo.toml")) {
-  & "$PSScriptRoot\build-appleid.ps1" -Stage $stage
-} else { '  (no Rust or no third_party\WirDrop: Apple ID sign-in left out)' }
-
 'driver'
 & "$repo\driver\regproxy\build.ps1" | Out-Null
 New-Item -ItemType Directory -Force "$stage\driver" | Out-Null
@@ -169,112 +153,17 @@ foreach ($f in 'signtool.exe', 'signtool.exe.manifest', 'mssign32.dll', 'wintrus
 }
 
 
-if ($wpf) {
-  'WPF rollback client and matching managed plugin host'
-  $publishArgs = '--self-contained', 'true', '-p:PublishSingleFile=false', '-p:DebugType=none'
-  & dotnet publish "$repo\app\client\NekoDrop.csproj" -c Release -o $stage --nologo -v q @publishArgs
-  if ($LASTEXITCODE) { throw 'WPF rollback publish failed' }
-  $hostOutput = "$repo\build\publish-plugin-host-wpf"
-  & dotnet publish "$repo\app\NekoDrop.PluginHost\NekoDrop.PluginHost.csproj" -c Release -o $hostOutput --nologo -v q @publishArgs
-  if ($LASTEXITCODE) { throw 'WPF plugin host publish failed' }
-  Copy-Item "$hostOutput\nekodrop-plugin-host.*" $stage -Force
-  foreach ($component in 'nekodrop.exe','nekodrop.dll','nekodrop-plugin-host.exe','nekodrop-plugin-host.dll','PresentationFramework.dll','coreclr.dll') {
-    if (!(Test-Path -LiteralPath "$stage\$component" -PathType Leaf)) { throw "Missing WPF rollback component: $component" }
-  }
-} elseif (!$CiRust -and (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
-  'Typecheck and build reference UI for workspace tests (not packaged)'
-  Push-Location "$repo\ui"
-  try {
-    if (-not $Offline) {
-      & npm.cmd ci --no-audit --no-fund
-      if ($LASTEXITCODE) { throw 'UI dependency install failed' }
-    }
-    & npm.cmd run typecheck
-    if ($LASTEXITCODE) { throw 'UI type check failed' }
-    & npm.cmd run build
-    if ($LASTEXITCODE) { throw 'UI production build failed' }
-  } finally { Pop-Location }
-
-}
-elseif (!$CiRust) {
-  'Skipping reference UI typecheck/build (npm not found)'
-}
-
 'Rust service and protocol workers'
-if (!$CiRust) { & "$PSScriptRoot\build-rust-client.ps1" -Wpf:$wpf }
-if ($wpf) {
-Copy-Item "$repo\rust\target\release\nekodrop-airdrop.exe" "$stage\nekodrop-airdrop.exe" -Force
-Copy-Item "$repo\rust\target\release\nekodrop-flclash-link.exe" "$stage\nekodrop-flclash-link.exe" -Force
-Copy-Item "$repo\rust\target\release\nekodrop-cli.exe" "$stage\nekodrop-cli.exe" -Force
-Copy-Item "$repo\rust\target\release\nekodrop-service.exe" "$stage\nekodrop-service-rs.exe" -Force
-foreach ($protocol in 'localsend', 'mta', 'quickshare', 'huaweishare', 'xiaomi') {
-  Copy-Item "$repo\rust\target\release\nekodrop-$protocol.exe" $stage -Force
-  & "$stage\nekodrop-$protocol.exe" --selftest
-  if ($LASTEXITCODE -ne 0) { throw "Rust nekodrop-$protocol self-test failed" }
-}
-# The AirDrop engine's identity (Windows CNG) and TLS handshake, offline.
-& "$stage\nekodrop-airdrop.exe" --selftest
-if ($LASTEXITCODE -ne 0) { throw 'Rust nekodrop-airdrop self-test failed' }
-& "$stage\nekodrop-flclash-link.exe" --selftest
-if ($LASTEXITCODE -ne 0) { throw 'Rust nekodrop-flclash-link self-test failed' }
-& "$stage\nekodrop-service-rs.exe" --selftest
-if ($LASTEXITCODE -ne 0) { throw 'Rust nekodrop-service-rs self-test failed' }
-& "$stage\nekodrop-cli.exe" selftest
-if ($LASTEXITCODE -ne 0) { throw 'Rust nekodrop-cli self-test failed' }
-& "$stage\nekodrop-cli.exe" verify-manifests "$repo"
-if ($LASTEXITCODE -ne 0) { throw 'Rust nekodrop-cli manifest verification failed' }
-} else {
-  $release = if ($CiRust) { "$repo\build\ci-client" } else { "$repo\rust\target\release" }
-  foreach ($binary in 'nekodrop-engine.exe','nekodrop-mcp.exe','nekodrop-plugin-host.exe','nekodrop-huaweishare.exe') {
-    Copy-Item -LiteralPath "$release\$binary" -Destination $stage -Force
-  }
-  Copy-Item "$release\nekodrop-gpui.exe" "$stage\nekodrop.exe" -Force
-  # Exercise the packaged GPUI module CLI, without starting either sign-in
-  # helper or writing modules.json into the installer payload.
-  if (Test-Path -LiteralPath "$wd\Cargo.toml") {
-    foreach ($helper in 'appleid\appleid.exe','appleid-plus\appleid-plus.exe',
-                        'appleid\appleid-anisette.exe','appleid-plus\appleid-anisette.exe',
-                        'appleid-plus\apple_root_ca.der') {
-      if (!(Test-Path -LiteralPath "$stage\$helper" -PathType Leaf)) { throw "Missing $helper" }
-    }
-    $probe = Join-Path "$repo\build" ("module-probe-" + [Guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path "$probe\appleid-plus" -Force | Out-Null
-    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-      [Security.Principal.WindowsBuiltInRole]::Administrator)
-    try {
-      Copy-Item -LiteralPath "$stage\nekodrop.exe" -Destination $probe
-      Copy-Item -LiteralPath "$repo\installer\appleid-plus-trust.ps1" -Destination $probe
-      Copy-Item -LiteralPath "$stage\appleid-plus\apple_root_ca.der" -Destination "$probe\appleid-plus"
-      $selections = if ($isAdmin) { @('radar','radar,appleidplus','radar') } else { @('radar','radar,list','radar') }
-      foreach ($selection in $selections) {
-        $resultFile = Join-Path $probe 'result.txt'
-        Remove-Item -LiteralPath $resultFile -Force -ErrorAction SilentlyContinue
-        $proc = Start-Process -FilePath "$probe\nekodrop.exe" -WindowStyle Hidden -PassThru -Wait -ArgumentList @('--plugin-op','modules',$selection,'--result',$resultFile)
-        if ($proc.ExitCode -ne 0) {
-          $detail = if (Test-Path -LiteralPath $resultFile) { (Get-Content -LiteralPath $resultFile -Raw).Trim() } else { '' }
-          throw "Module selection failed: $selection ($($proc.ExitCode)) $detail"
-        }
-        $actual = (Get-Content -LiteralPath "$probe\modules.json" -Raw | ConvertFrom-Json).modules -join ','
-        if ($actual -ne $selection) { throw "Module selection: expected $selection, got $actual" }
-        "GPUI modules: $actual"
-      }
-    } finally {
-      if ($isAdmin -and (Test-Path -LiteralPath "$probe\appleid-plus-owned-root.txt" -PathType Leaf)) {
-        try { & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$probe\appleid-plus-trust.ps1" -Action Remove | Out-Null } catch { }
-      }
-      Remove-Item -LiteralPath $probe -Recurse -Force -ErrorAction SilentlyContinue
-    }
-  }
-  Copy-Item "$release\nekodrop-flclash-shim.exe" "$stage\nekodrop-flclash-link.exe" -Force
-  foreach ($binary in 'nekodrop-engine.exe','nekodrop-huaweishare.exe') {
-    & "$stage\$binary" --selftest
-    if ($LASTEXITCODE) { throw "$binary self-test failed" }
-  }
-  & "$stage\nekodrop-engine.exe" cli verify-manifests "$repo"
-  if ($LASTEXITCODE) { throw 'Manifest verification failed' }
-  foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','nekodrop.dll','nekodrop-plugin-host.dll') {
-    if (Test-Path -LiteralPath "$stage\$managed") { throw "Managed desktop artifact in staging: $managed" }
-  }
+if (!$CiRust) { & "$PSScriptRoot\build-rust-client.ps1" }
+$release = if ($CiRust) { "$repo\build\ci-client" } else { "$repo\rust\target\release" }
+Copy-Item -LiteralPath "$release\nekodrop-engine.exe" -Destination $stage -Force
+Copy-Item -LiteralPath "$release\nekodrop-gpui.exe" -Destination "$stage\nekodrop.exe" -Force
+& "$stage\nekodrop-engine.exe" --selftest
+if ($LASTEXITCODE) { throw 'nekodrop-engine.exe self-test failed' }
+& "$stage\nekodrop-engine.exe" cli verify-manifests "$repo"
+if ($LASTEXITCODE) { throw 'Manifest verification failed' }
+foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','nekodrop.dll','nekodrop-plugin-host.dll') {
+  if (Test-Path -LiteralPath "$stage\$managed") { throw "Managed desktop artifact in staging: $managed" }
 }
 Copy-Item "$repo\installer\install.ps1", "$repo\installer\uninstall.ps1", "$repo\installer\setup-tap.ps1",
           "$repo\installer\appleid-plus-trust.ps1",
@@ -313,8 +202,6 @@ if (Test-Path $tap) {
 
 'licenses'
 $intel = if ($env:NEKODROP_INTEL_FIRMWARE_ROOT) { $env:NEKODROP_INTEL_FIRMWARE_ROOT } else { "$repo\third_party\ForbiddenItlwm" }
-Copy-Item "$repo\third_party\androp\LICENSE" "$stage\HuaweiShare-LICENSE.txt"
-Copy-Item "$repo\third_party\androp\NOTICE.en.md" "$stage\HuaweiShare-NOTICE.md"
 New-Item -ItemType Directory -Force "$stage\licenses" | Out-Null
 Copy-Item "$intel\LICENSE" "$stage\licenses\ForbiddenItlwm-GPL-2.0.txt"
 Copy-Item "$intel\iwlwifi-firmware-license" "$stage\licenses\iwlwifi-firmware.txt"
@@ -348,7 +235,7 @@ if ($iscc) {
   if ($wpf) { $defines += '/DWpfRollback' }
   & $iscc @defines "$repo\installer\nekodrop.iss" | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)" }
-  $pattern = if ($wpf) { 'rollback-wpf-*-setup.exe' } else { 'nekodrop-*-setup.exe' }
+  $pattern = 'AnythingShare-*-setup.exe'
   Get-ChildItem "$repo\build\$pattern" | Select-Object Name, Length
 } else {
   $iss = "$repo\installer\nekodrop.iss"
@@ -356,8 +243,7 @@ if ($iscc) {
     Select-Object -First 1
   if (-not $definition) { throw "Could not parse #define AppVersion from $iss" }
   $appVersion = $definition.Matches[0].Groups[1].Value
-  $prefix = if ($wpf) { 'rollback-wpf' } else { 'nekodrop' }
-  $zip = "$repo\build\$prefix-$appVersion-windows-x64.zip"
+  $zip = "$repo\build\AnythingShare-$appVersion-windows-x64.zip"
   Compress-Archive "$stage\*" $zip -Force
   "Inno Setup not found: made $zip instead (unzip, then run install.ps1 as administrator)."
 }

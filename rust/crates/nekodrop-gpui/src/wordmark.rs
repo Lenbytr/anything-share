@@ -580,30 +580,68 @@ impl Ui {
         }
         let header_y = skin::layout().header_y(height);
         let opened = self.quick_popup.is_some();
-        // A theme with its own brand picture keeps it, in front of the name.
-        let art = parts::brand_art(17., 14., 22.);
-        let start = if art.is_some() { 32. } else { 6. };
-        let cut = Cut::new(parts::weight());
+        // Official Anything Share emblem (adapts to light/dark mode) or custom theme art.
+        let art = parts::brand_art(17., 14., 22.).unwrap_or_else(|| {
+            static LIGHT: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
+            static DARK: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
+            let logo = if skin::style().dark {
+                DARK.get_or_init(|| {
+                    std::sync::Arc::new(Image::from_bytes(
+                        ImageFormat::Png,
+                        include_bytes!("../../../../app/assets/anything-share-dark.png").to_vec(),
+                    ))
+                })
+            } else {
+                LIGHT.get_or_init(|| {
+                    std::sync::Arc::new(Image::from_bytes(
+                        ImageFormat::Png,
+                        include_bytes!("../../../../app/assets/anything-share-light.png").to_vec(),
+                    ))
+                })
+            }
+            .clone();
+            at(6., 4., 20., 20.)
+                .rounded(px(5.))
+                .overflow_hidden()
+                .child(img(logo).size_full().object_fit(ObjectFit::Contain))
+        });
+        let start = 30.;
+        let brand = "Anything Share";
+        let brand_w = pages::measure_text(cx, brand, 13., FontWeight::SEMIBOLD).clamp(88., 118.);
+        let dot_color = match mood {
+            Mood::Ready | Mood::Looking | Mood::Happy => GREEN,
+            Mood::Sending | Mood::Receiving | Mood::Offered => TEAL,
+            Mood::Waking | Mood::Drowsy | Mood::Wink => 0xd97706,
+            Mood::Trouble | Mood::Sad => RED,
+            Mood::Asleep => SUB,
+        };
         let text = words.map(|key| L::t(key)).unwrap_or_default();
         let text_w = if text.is_empty() { 0. } else {
-            (pages::measure_text(cx, &text, 12., FontWeight::NORMAL) + 10.).clamp(24., 112.)
+            (pages::measure_text(cx, &text, 11., FontWeight::NORMAL) + 10.).clamp(24., 96.)
         };
-        let full = start + cut.width + text_w + 20.;
+        let full = start + brand_w + 14. + text_w + 18.;
         let x = left();
         RIGHT.store((x + full).to_bits(), Relaxed);
         let entry = at(x, header_y + 6., full, 28.)
             .shape(Part::Chip, 7.)
             .when(opened, |d| d.bg(rgb(TINT)))
             .hover(|s| s.bg(rgb(TINT)))
-            .children(art)
-            .child(word(start, 14., cut, pose, iris, pupil))
+            .child(art)
+            .child(strong(txt(start, 14., brand_w + 2., brand, 13., INK)))
+            .child(
+                at(start + brand_w + 4., 11., 6., 6.)
+                    .rounded_full()
+                    .bg(rgb(dot_color)),
+            )
             .when(text_w > 0., |d| {
                 let color = if calm == Mood::Trouble { RED } else { SUB };
-                d.child(txt(start + cut.width + 8., 14., text_w - 6., text, 12., color))
+                d.child(txt(start + brand_w + 14., 14., text_w - 6., text, 11., color))
             })
             .child(icon(full - 10., 14., if opened { "\u{e70e}" } else { "\u{e70d}" }, 8., SUB));
-        // The rest of the bar, up to the appearance button, moves the window.
-        let grip = (width - if skin::mac() { 40. } else { 76. + touch::close_gap() } - x - full).max(0.);
+        let _ = (pose, iris, pupil);
+        // The rest of the bar, up to the theme switcher & appearance button, moves the window.
+        let switcher_reserve = if width >= 430. { 154. } else { 0. };
+        let grip = (width - if skin::mac() { 40. } else { 76. + touch::close_gap() } - switcher_reserve - x - full).max(0.);
         root.child(
             at(x + full, header_y, grip, 39.).window_control_area(WindowControlArea::Drag),
         )

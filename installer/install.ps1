@@ -490,7 +490,7 @@ function Get-AutoModules([string]$Dir) {
   if (Test-Path -LiteralPath (Join-Path $Dir 'nekodrop.exe')) {
     return [pscustomobject]@{ Spec = $legacy; Why = 'earlier install from before modules, existing parts kept on' }
   }
-  return [pscustomobject]@{ Spec = ''; Why = 'new install, AirDrop only (more in the plugin store)' }
+  return [pscustomobject]@{ Spec = 'quickshare,localsend,themes,radar,list,grid'; Why = 'new install: AirDrop, Quick Share, and LocalSend ready' }
 }
 
 function Resolve-NekoModules([string]$Spec) {
@@ -1820,7 +1820,7 @@ if ($SelfTest) {
   $autoDir = Join-Path ([IO.Path]::GetTempPath()) "nekodrop-auto-selftest-$PID"
   New-Item -ItemType Directory -Force $autoDir | Out-Null
   try {
-    if (((Resolve-NekoModules (Get-AutoModules $autoDir).Spec).Chosen -join ',') -ne 'radar') { $fail += 'auto: new install is not AirDrop only' }
+    if (((Resolve-NekoModules (Get-AutoModules $autoDir).Spec).Chosen -join ',') -ne 'quickshare,localsend,themes,radar,list,grid') { $fail += 'auto: new install did not enable AirDrop + Quick Share + LocalSend defaults' }
     $legacy = @($NekoModules | Where-Object { $_ -notin @('appleidplus', 'mtav1') }) -join ','
     Set-Content -LiteralPath (Join-Path $autoDir 'nekodrop.exe') 'x'
     $mods = Resolve-NekoModules (Get-AutoModules $autoDir).Spec
@@ -1925,8 +1925,8 @@ if (-not $DryRun) {
     }
   }
   if (-not (Test-Path -LiteralPath "$Source\nekodrop.exe" -PathType Leaf)) { throw 'Missing client executable' }
-  $components = if ($hasUnified) { 'engine','plugin-host','flclash-link','huaweishare' }
-                else { 'plugin-host','service-rs','cli','airdrop','localsend','quickshare','huaweishare','mta','xiaomi' }
+  $components = if ($hasUnified) { @('engine') }
+                else { @('service-rs','cli','airdrop','localsend','quickshare') }
   foreach ($name in $components) {
     $required = Join-Path $Source "nekodrop-$name.exe"
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Missing native component: $required" }

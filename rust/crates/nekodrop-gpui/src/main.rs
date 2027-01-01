@@ -849,7 +849,7 @@ fn main() {
         Ok(true) => return,
         Ok(false) => {}
         Err(e) => {
-            eprintln!("NekoDrop: {e}");
+            eprintln!("Anything Share: {e}");
             std::process::exit(1)
         }
     }
@@ -874,7 +874,7 @@ fn main() {
             Err(e) => {
                 if !background {
                     rfd::MessageDialog::new()
-                        .set_title("NekoDrop")
+                        .set_title("Anything Share")
                         .set_description(L::f("err.singleInstance", &[&e]))
                         .show();
                 }

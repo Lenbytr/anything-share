@@ -372,7 +372,29 @@ pub fn load_theme(cx: &gpui::App) {
                     .cloned()
             }
         }
-        None => before.iter().find(|n| n.eq_ignore_ascii_case(&asked)).cloned(),
+        None => {
+            let candidates: &[&str] = match asked.as_str() {
+                "SF Pro Text" => &[
+                    "SF Pro Text",
+                    "SF Pro Display",
+                    "Inter",
+                    "Segoe UI Variable Display",
+                    "Segoe UI Variable Text",
+                ],
+                "Roboto" => &[
+                    "Roboto",
+                    "Google Sans",
+                    "Noto Sans",
+                    "Candara",
+                    "Segoe UI Variable Text",
+                ],
+                _ => &[asked.as_str()],
+            };
+            candidates
+                .iter()
+                .find_map(|want| before.iter().find(|n| n.eq_ignore_ascii_case(want)))
+                .cloned()
+        }
     }
     // GPUI stops on a family it cannot find, so only confirmed names pass.
     .filter(|n| !n.starts_with('.'));

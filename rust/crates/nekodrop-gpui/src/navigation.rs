@@ -591,14 +591,69 @@ impl Ui {
         let mode = L::t(key);
         let control = at(right - 32., header_y + 5., 32., 30.)
             .group("appearance")
-            .when(room > 40., |d| {
-                d.child(txt(-room, 15., room - 6., mode, 11., SUB)
+            .when(room > 194., |d| {
+                d.child(txt(-room, 15., room - 160., mode, 11., SUB)
                     .justify_end().opacity(0.)
                     .group_hover("appearance", |s| s.opacity(1.)))
             })
             .shape(Part::Chip, 7.)
             .hover(|v| v.bg(rgb(TINT)))
             .child(icon(16., 15., glyph, 14., SUB));
+        let mut root = root;
+        // Compact OS theme switcher pill (Tahoe | Android | PC) right next to Light/Dark.
+        if width >= 430. {
+            let pill_w = 148.;
+            let pill_x = right - 32. - 6. - pill_w;
+            let active_id = if self.state.accent.is_empty() {
+                "tahoe"
+            } else {
+                self.state.accent.as_str()
+            };
+            let mut pill = at(pill_x, header_y + 7., pill_w, 26.)
+                .rounded(px(13.))
+                .bg(rgb(skin::DIALOG))
+                .border_1()
+                .border_color(rgb(EDGE));
+            let mut seg_x = 3.;
+            for (i, (id, label_txt, seg_w)) in [
+                ("tahoe", "Tahoe", 48.),
+                ("android", "Android", 58.),
+                ("pc", "PC", 36.),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let active = active_id.eq_ignore_ascii_case(id);
+                let item = at(seg_x, 2., seg_w, 20.)
+                    .rounded(px(10.))
+                    .when(active, |d| d.bg(rgb(TINT)).font_weight(FontWeight::SEMIBOLD))
+                    .when(!active, |d| d.hover(|s| s.bg(rgb(TINT)).opacity(0.8)))
+                    .child(center(
+                        seg_w / 2.,
+                        10.,
+                        seg_w,
+                        label_txt,
+                        11.,
+                        if active { TEAL } else { SUB },
+                    ));
+                pill = pill.child(
+                    press(item, 94035 + i, cx, move |s, _, cx| {
+                        s.quick_popup = None;
+                        s.plugin_peer = None;
+                        s.state.accent = id.into();
+                        s.accent = id.into();
+                        skin::activate(&s.state);
+                        if s.live.is_some() {
+                            s.dispatch(live::Action::Settings(serde_json::json!({"Accent": id})));
+                        }
+                        cx.refresh_windows();
+                    })
+                    .aria_label(format!("{} · {label_txt}", L::t("set.accent"))),
+                );
+                seg_x += seg_w;
+            }
+            root = root.child(pill);
+        }
         root.child(
             press(control, 94030, cx, move |s, _, cx| {
                 s.quick_popup = None;

@@ -21,6 +21,9 @@
     "titleBar": "windows",
     "corners": "round"
   },
+  "metrics": {
+    "uiFont": "Roboto"
+  },
   "accent": {
     "light": "#0D9488",
     "lightOn": "#FFFFFF",
