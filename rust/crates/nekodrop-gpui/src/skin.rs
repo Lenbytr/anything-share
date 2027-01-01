@@ -472,9 +472,15 @@ pub fn changed(prev: &live::Snapshot, s: &live::Snapshot) -> bool {
         || !std::sync::Arc::ptr_eq(&prev.themes, &s.themes)
 }
 fn selected(s: &live::Snapshot) -> &Value {
+    let wanted = if s.accent.eq_ignore_ascii_case("tahoe") || s.accent.is_empty() {
+        "dusk"
+    } else {
+        s.accent.as_str()
+    };
     s.themes
         .iter()
-        .find(|t| id(t).eq_ignore_ascii_case(&s.accent))
+        .find(|t| id(t).eq_ignore_ascii_case(wanted))
+        .or_else(|| s.themes.first())
         .unwrap_or(&Value::Null)
 }
 fn appearance(s:&live::Snapshot)->(bool,u32){
@@ -803,44 +809,47 @@ impl Ui {
         let mut cards=div();
         // Measure the actual swatches rather than guessing at ten per row.
 
-                for (i, t) in self.state.themes.iter().enumerate() {
+        for (i, t) in self.state.themes.iter().enumerate() {
             let key = id(t).to_owned();
-            let active = key == choice;
-            let width = if key.is_empty() { system_w } else { 26. };
+            let active = key == choice || (choice.is_empty() && key == "dusk");
+            let pill_name = title(t).to_owned();
+            let width = if key.is_empty() {
+                system_w
+            } else {
+                (text_width(&pill_name, 12.) + 36.).clamp(66., 128.)
+            };
             if x + width > 520. {
-                y += 32.;
+                y += 34.;
                 x = 32.;
             }
             let control = if key.is_empty() {
-                at(x, y, width, 26.)
-                    .rounded(px(6.))
-                    .when(active, |s| s.bg(rgb(TINT)))
+                at(x, y, width, 28.)
+                    .rounded_full()
+                    .when(active, |s| s.bg(rgb(TINT)).border_1().border_color(rgb(TEAL)))
+                    .when(!active, |s| s.bg(rgb(skin::DIALOG)).border_1().border_color(rgb(EDGE)))
                     .child(center(
                         width / 2.,
-                        13.,
+                        14.,
                         width,
                         system_label.clone(),
                         12.,
                         if active { TEAL } else { SUB },
                     ))
             } else {
-                at(x, y, width, 26.)
+                at(x, y, width, 28.)
                     .rounded_full()
-                    .when(active, |s| s.border_2().border_color(rgb(INK)))
+                    .bg(rgb(if active { TINT } else { skin::DIALOG }))
+                    .border_1()
+                    .border_color(rgb(if active { TEAL } else { EDGE }))
                     .flex()
                     .items_center()
-                    .justify_center()
+                    .gap(px(6.))
+                    .px(px(7.))
                     .child(swatch(t, appearance(&self.state)))
+                    .child(label(pill_name.clone(), 12., if active { TEAL } else { INK }).when(active, |d| d.font_weight(FontWeight::SEMIBOLD)))
             };
-            x += width
-                + if key == "colourful" {
-                    10.
-                } else if key.is_empty() {
-                    4.
-                } else {
-                    6.
-                };
-            let spoken = if key.is_empty() { system_label.clone() } else { title(t).to_owned() };
+            x += width + 8.;
+            let spoken = if key.is_empty() { system_label.clone() } else { pill_name };
             dots = dots.child(click(control, 18000 + i, cx, move |s, _, _| {
                 s.accent = key.clone()
             }).aria_label(format!("{} · {}", L::t("set.accent"), spoken))
@@ -1034,13 +1043,18 @@ mod tests {
         let find = |key: &str| builtins().into_iter().find(|v| id(v) == key).unwrap();
         let light = (false, 0x113355);
         let dark = (true, 0x113355);
-        assert_eq!(Palette::new(&find("pc"), light).map(TEAL), 0x113355);
-        let tahoe = Palette::new(&find("tahoe"), dark);
-        assert_eq!(tahoe.map(TEAL), 0x38bdf8);
-        assert_eq!(tahoe.map(ON_ACCENT), 0x07131f);
-        let android = Palette::new(&find("android"), dark);
-        assert_eq!(android.map(TEAL), 0x2dd4bf);
-        assert_eq!(android.map(ON_ACCENT), 0x042f2e);
+        let dusk_dark = Palette::new(&find("dusk"), dark);
+        assert_eq!(dusk_dark.map(TEAL), 0x5ea2ff);
+        assert_eq!(dusk_dark.map(ON_ACCENT), 0x061121);
+        assert_eq!(Palette::new(&find("dusk"), light).map(TEAL), 0x007aff);
+        let android_dark = Palette::new(&find("android"), dark);
+        assert_eq!(android_dark.map(TEAL), 0x34d399);
+        assert_eq!(android_dark.map(ON_ACCENT), 0x042419);
+        assert_eq!(Palette::new(&find("android"), light).map(TEAL), 0x059669);
+        let pc_dark = Palette::new(&find("pc"), dark);
+        assert_eq!(pc_dark.map(TEAL), 0xff5a5f);
+        assert_eq!(pc_dark.map(ON_ACCENT), 0x240608);
+        assert_eq!(Palette::new(&find("pc"), light).map(TEAL), 0xdc2626);
         let overrides = json!({"mode":"dark","colors":{"Text":"#FFFFFF","Accent":"#112233"},
             "dark":{"colors":{"Accent":"#123ABC","Border":"@Text:0.18"}}});
         let p = Palette::new(&overrides, light);
@@ -1048,7 +1062,7 @@ mod tests {
         assert_eq!(p.map(EDGE), mix(0x202226, 0xffffff, 0.18));
         assert_eq!(
             builtins().iter().map(id).collect::<Vec<_>>(),
-            ["tahoe", "android", "pc"]
+            ["dusk", "android", "pc"]
         );
     }
     #[test]

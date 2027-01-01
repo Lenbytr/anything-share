@@ -12,72 +12,81 @@
     "zh": "Android"
   },
   "description": {
-    "en": "Material Expressive tonal containers, rounded pill geometry, and crisp Android hierarchy",
-    "es": "Superficies tonales estilo Material Expressive, geometría redondeada e iconografía Android",
-    "zh": "Material Expressive 柔和色调容器与圆润胶囊几何"
+    "en": "Deep emerald-black Liquid Glass with vibrant green contrast and rounded pill geometry",
+    "es": "Base oscura esmeralda con contrastes verdes vibrantes y geometría redondeada",
+    "zh": "深邃暗绿基底与活力翠绿液态玻璃对比"
   },
   "chrome": {
-    "backdrop": "mica",
+    "backdrop": "acrylic",
     "titleBar": "windows",
     "corners": "round"
+  },
+  "layout": {
+    "rail": "bottom",
+    "header": "top",
+    "density": "comfortable"
   },
   "metrics": {
     "uiFont": "Roboto"
   },
   "accent": {
-    "light": "#0D9488",
+    "light": "#059669",
     "lightOn": "#FFFFFF",
-    "dark": "#2DD4BF",
-    "darkOn": "#042F2E"
+    "dark": "#34D399",
+    "darkOn": "#042419"
   },
   "swatch": {
     "type": "gradient",
     "angle": 135,
     "stops": [
-      { "color": "#14B8A6", "offset": 0.0 },
-      { "color": "#0F766E", "offset": 1.0 }
+      { "color": "#34D399", "offset": 0.0 },
+      { "color": "#059669", "offset": 1.0 }
     ]
   },
   "geometry": {
-    "cardRadius": 20,
+    "cardRadius": 22,
     "dialogRadius": 24,
-    "popupRadius": 18,
-    "buttonRadius": 14,
+    "popupRadius": 20,
+    "buttonRadius": 16,
     "inputRadius": 14,
-    "segmentRadius": 16,
+    "segmentRadius": 18,
     "menuItemRadius": 12,
     "listRowRadius": 16
   },
   "light": {
     "colors": {
-      "Window": "#F2F7F6",
-      "MicaSolid": "#F2F7F6",
-      "RadarBg": "#F7FAFA",
+      "Window": "#EEF9F3",
+      "MicaSolid": "#EEF9F3",
+      "RadarBg": "#F5FCF8",
       "Card": "#FFFFFF",
-      "CardHover": "#EFF7F6",
-      "DialogSurface": "#EDF5F4",
-      "Border": "#D2E4E1",
-      "BorderStrong": "#B2CFCB",
-      "Text": "#132120",
-      "Text2": "#4A615E",
-      "AccentSubtle": "#CCFBF1",
-      "Highlight": "#D8F6F0"
+      "CardHover": "#F0FAF5",
+      "DialogSurface": "#F4FBF7",
+      "Border": "#CBE6D8",
+      "BorderStrong": "#A6D4BD",
+      "Text": "#0B2017",
+      "Text2": "#48695B",
+      "Accent": "#059669",
+      "OnAccent": "#FFFFFF",
+      "AccentSubtle": "#D1FAE5",
+      "Highlight": "#BEF4DA"
     }
   },
   "dark": {
     "colors": {
-      "Window": "#101716",
-      "MicaSolid": "#101716",
-      "RadarBg": "#151E1D",
-      "Card": "#1B2625",
-      "CardHover": "#22302E",
-      "DialogSurface": "#182221",
-      "Border": "#2B3D3B",
-      "BorderStrong": "#3C5451",
-      "Text": "#ECFDF5",
-      "Text2": "#9BB5B1",
-      "AccentSubtle": "#133A36",
-      "Highlight": "#1A4742"
+      "Window": "#060A08",
+      "MicaSolid": "#060A08",
+      "RadarBg": "#0B1410",
+      "Card": "#111E18",
+      "CardHover": "#182B22",
+      "DialogSurface": "#0F1A15",
+      "Border": "#213D31",
+      "BorderStrong": "#2F5947",
+      "Text": "#F1FDF7",
+      "Text2": "#8FB3A2",
+      "Accent": "#34D399",
+      "OnAccent": "#042419",
+      "AccentSubtle": "#0F3326",
+      "Highlight": "#164635"
     }
   }
 }

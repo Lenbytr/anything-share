@@ -76,7 +76,8 @@ fn panel(x: f32, y: f32, w: f32, h: f32, r: f32, c: u32) -> Div {
     let surface=w>=200. && h>=40. && r>=8. && matches!(c,CARD|PANEL);
     let d=slab(x, y, w, h, c)
         // Hard copies sit under a pixel corner; a see-through fill would show them.
-        .when(surface && !parts::get(Part::Card).is_some_and(|s|s.stepped()), |d| d.bg(material::surface(c)));
+        .when(surface && !parts::get(Part::Card).is_some_and(|s|s.stepped()), |d| d.bg(material::surface(c)))
+        .when(surface, |d| d.border_color(material::glass_border()).shadow(material::glass_shadow(false)));
     if !surface { return d.shape(Part::Input, r); }
     let d=d.rounded(px(skin::card_radius(r)));
     let d=if c==CARD && r==8. { skin::card(d) } else { d };
@@ -158,11 +159,12 @@ fn strong(d: Div) -> Div {
 }
 fn button(x: f32, y: f32, w: f32, h: f32, t: impl Into<SharedString>, primary: bool) -> Div {
     slab(x, y, w, h, if primary { TEAL } else { skin::DIALOG })
-        .border_color(rgb(if primary { TEAL } else { 0xd6d6d6 }))
-        .shape(Part::Button, skin::button_radius().min(h/2.))
+        .border_color(if primary { rgb(TEAL) } else { material::glass_border() })
+        .when(!primary, |d| d.bg(material::glass_capsule()))
+        .rounded_full()
         .flex()
         .items_center()
-        .justify_center().overflow_hidden().px(px(4.)).child(label(t, 12., if primary { ON_ACCENT } else { INK }).min_w_0().truncate().when(primary, |a| a.font_weight(FontWeight::SEMIBOLD)),
+        .justify_center().overflow_hidden().px(px(10.)).child(label(t, 12., if primary { ON_ACCENT } else { INK }).min_w_0().truncate().when(primary, |a| a.font_weight(FontWeight::SEMIBOLD)),
         )
 }
 // A synchronous Win32 file chooser pumps messages while GPUI still has
@@ -374,7 +376,7 @@ impl Ui {
             plugin_peer:None,
             gaze: Default::default(),
             contacts: false,
-            accent: if demo { "tahoe".into() } else { "tahoe".into() },
+            accent: "dusk".into(),
             hub: if has("--snapshot") { 2 } else { 0 },
             tray: 0,
             float_choice: None,
@@ -390,7 +392,7 @@ impl Ui {
         if demo {
             if let Some(code)=args.iter().find_map(|arg| arg.strip_prefix("--locale=")){L::use_lang(code);}
             ui.state.themes = std::sync::Arc::new(skin::builtins());
-            ui.state.accent = "tahoe".into();
+            ui.state.accent = "dusk".into();
             ui.state.system = (has("--dark"), 0x0067c0);
             if has("--dark") { ui.state.color_mode="dark".into(); }
             ui.state.materials = !ui.frozen && material::supported();
@@ -604,7 +606,7 @@ impl Ui {
                 win.set_window_title(&if child.demo {
                     L::t("demo.windowTitle")
                 } else {
-                    "nekodrop".to_owned()
+                    "Anything Share".to_owned()
                 });
                 #[cfg(test)]
                 if let Ok(title)=std::env::var("NEKODROP_QA_TITLE"){win.set_window_title(&title);}
@@ -724,12 +726,56 @@ impl Ui {
         let layout=if self.page==Main{skin::layout()}else{skin::Layout::default()};
         let header_y=layout.header_y(height);
         let bottom_header=self.page==Main && layout.header==skin::HeaderPosition::Bottom;
+        let dark = skin::style().dark;
+        let ambient_a = {
+            let mut c = rgb(TEAL);
+            c.a = if dark { 0.16 } else { 0.11 };
+            c
+        };
+        let ambient_b = {
+            let mut c = rgb(skin::mix(skin::raw(TEAL), if dark { 0x6366f1 } else { 0x38bdf8 }, 0.35));
+            c.a = if dark { 0.11 } else { 0.08 };
+            c
+        };
+        let clear_stop = {
+            let mut c = rgb(TEAL);
+            c.a = 0.;
+            c
+        };
+        let base_top = rgb(skin::mix(skin::raw(BG), if dark { 0x0b1020 } else { 0xffffff }, if dark { 0.35 } else { 0.25 }));
+        let base_bot = rgb(skin::mix(skin::raw(BG), if dark { 0x020306 } else { skin::raw(TINT) }, if dark { 0.4 } else { 0.22 }));
         let root = div()
             .size_full()
             .relative()
             .overflow_hidden()
             .text_color(rgb(INK))
             .font_family(ui_face())
+            .child(
+                div().absolute().inset_0().bg(linear_gradient(
+                    155.,
+                    linear_color_stop(base_top, 0.),
+                    linear_color_stop(base_bot, 1.),
+                )),
+            )
+            // Atmospheric Liquid Glass glow orbs tinted by active theme (Dusk blue / Android green / PC red).
+            .child(
+                at(-90., -110., 420., 420.)
+                    .rounded_full()
+                    .bg(linear_gradient(
+                        135.,
+                        linear_color_stop(ambient_a, 0.),
+                        linear_color_stop(clear_stop, 0.78),
+                    )),
+            )
+            .child(
+                at(width - 260., height - 240., 400., 400.)
+                    .rounded_full()
+                    .bg(linear_gradient(
+                        315.,
+                        linear_color_stop(ambient_b, 0.),
+                        linear_color_stop(clear_stop, 0.8),
+                    )),
+            )
             .children(parts::window_art(width, height))
             .when(self.page!=Main,|d|d
                 .child(at(0., 0., width - 42., 39.).window_control_area(WindowControlArea::Drag))

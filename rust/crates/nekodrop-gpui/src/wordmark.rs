@@ -509,9 +509,9 @@ fn word(x: f32, y: f32, cut: Cut, pose: Pose, iris: u32, pupil: u32) -> Div {
     )
 }
 
-/// Left edge of the title button; the quick menu lines up with it.
+/// Left edge of the title capsule; the quick menu lines up with it.
 pub fn left() -> f32 {
-    if skin::mac() { 98. } else { 42. }
+    if skin::mac() { 76. } else { 14. }
 }
 
 /// Right edge of the title button. The window procedure reads it to tell
@@ -619,28 +619,32 @@ impl Ui {
         let text_w = if text.is_empty() { 0. } else {
             (pages::measure_text(cx, &text, 11., FontWeight::NORMAL) + 10.).clamp(24., 96.)
         };
-        let full = start + brand_w + 14. + text_w + 18.;
+        let full = start + brand_w + 14. + text_w + 20.;
         let x = left();
         RIGHT.store((x + full).to_bits(), Relaxed);
-        let entry = at(x, header_y + 6., full, 28.)
-            .shape(Part::Chip, 7.)
+        let entry = at(x, header_y + 5., full, 32.)
+            .rounded_full()
+            .bg(material::glass_capsule())
+            .border_1()
+            .border_color(if opened { rgb(TEAL) } else { material::glass_border() })
+            .shadow(material::glass_shadow(false))
             .when(opened, |d| d.bg(rgb(TINT)))
-            .hover(|s| s.bg(rgb(TINT)))
+            .hover(|s| s.border_color(rgb(TEAL)))
             .child(art)
-            .child(strong(txt(start, 14., brand_w + 2., brand, 13., INK)))
+            .child(strong(txt(start, 16., brand_w + 2., brand, 12.5, INK)))
             .child(
-                at(start + brand_w + 4., 11., 6., 6.)
+                at(start + brand_w + 4., 13., 6., 6.)
                     .rounded_full()
                     .bg(rgb(dot_color)),
             )
             .when(text_w > 0., |d| {
                 let color = if calm == Mood::Trouble { RED } else { SUB };
-                d.child(txt(start + brand_w + 14., 14., text_w - 6., text, 11., color))
+                d.child(txt(start + brand_w + 14., 16., text_w - 6., text, 11., color))
             })
-            .child(icon(full - 10., 14., if opened { "\u{e70e}" } else { "\u{e70d}" }, 8., SUB));
+            .child(icon(full - 12., 16., if opened { "\u{e70e}" } else { "\u{e70d}" }, 8., SUB));
         let _ = (pose, iris, pupil);
-        // The rest of the bar, up to the theme switcher & appearance button, moves the window.
-        let switcher_reserve = if width >= 430. { 154. } else { 0. };
+        // The rest of the bar, up to the right floating capsule, moves the window.
+        let switcher_reserve = if width >= 430. { 196. } else { 0. };
         let grip = (width - if skin::mac() { 40. } else { 76. + touch::close_gap() } - switcher_reserve - x - full).max(0.);
         root.child(
             at(x + full, header_y, grip, 39.).window_control_area(WindowControlArea::Drag),

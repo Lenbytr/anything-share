@@ -206,7 +206,7 @@ fn squares(win:&mut Window,center:Point<Pixels>,side:f32,color:Rgba,points:impl 
 }
 fn styled_guide(x:f32,y:f32,r:f32,look:parts::Radar,labels:&[Caption])->Div {
     let blocked=labels.to_vec();
-    let color=look.color.map_or_else(||rgb(EDGE),gpui::rgb);
+    let color=look.color.map_or_else(||gpui::rgb(skin::mix(skin::raw(EDGE),skin::raw(TEAL),0.26)),gpui::rgb);
     at(x-r,y-r,2.*r,2.*r).child(canvas(|_,_,_|(),move |b,_,win,_|{
         let steps=(r*6.).ceil() as usize;
         let place=|i:usize|{
@@ -1289,8 +1289,21 @@ impl Ui {
         if views.len() > 1 {
             let slot=views.iter().position(|&v|v==self.mode).unwrap_or(0);
             let x=motion::slide(win,cx,"view-selection",slot_w*slot as f32,self.still);
-            nearby_block=nearby_block.child(panel(strip_x,stage_top/2.-15.,strip_width,30.,8.,CARD))
-                .child(at(strip_x+4.+x,stage_top/2.-12.,slot_w,24.).shape(Part::Chip, 6.).bg(rgb(TINT)));
+            nearby_block=nearby_block.child(
+                at(strip_x,stage_top/2.-15.,strip_width,30.)
+                    .rounded_full()
+                    .bg(material::glass_capsule())
+                    .border_1()
+                    .border_color(material::glass_border())
+                    .shadow(material::glass_shadow(false)),
+            )
+            .child(
+                at(strip_x+4.+x,stage_top/2.-12.,slot_w,24.)
+                    .rounded_full()
+                    .bg(rgb(TINT))
+                    .border_1()
+                    .border_color(rgb(TEAL)),
+            );
         }
         for (i, (glyph, title)) in [
             ("\u{eb44}", titles[0].clone()),
@@ -1439,7 +1452,14 @@ impl Ui {
                     SUB,
                 ))
             })
-            .child(panel(side, recent_top, 8.+tab_w*2., 32., 8., CARD))
+            .child(
+                at(side, recent_top, 8.+tab_w*2., 32.)
+                    .rounded_full()
+                    .bg(material::glass_capsule())
+                    .border_1()
+                    .border_color(material::glass_border())
+                    .shadow(material::glass_shadow(false)),
+            )
             .child(click(
                 txt(width-140.,recent_top+16.,128.,L::t("main.allHistory"),12.,TEAL).justify_end(),
                 16,
@@ -1447,7 +1467,7 @@ impl Ui {
                 |s, w, cx| s.navigate(Some(navigation::HISTORY), w, cx),
             ));
         let x=motion::slide(win,cx,"recent-selection",tab_w*self.tab as f32,self.still);
-        body=body.child(at(16.+x,recent_top+4.,tab_w,24.).shape(Part::Chip, 6.).bg(rgb(TINT)));
+        body=body.child(at(16.+x,recent_top+4.,tab_w,24.).rounded_full().bg(rgb(TINT)).border_1().border_color(rgb(TEAL)));
         for (i, t) in tabs.into_iter().enumerate() {
             body = body.child(click(
                 at(16. + i as f32 * tab_w, recent_top+4., tab_w, 24.)

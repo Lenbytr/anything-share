@@ -386,7 +386,7 @@ mod tests {
             zip.finish().unwrap();
         };
         let args = json!({"path":path});
-        pack("tahoe", "1");
+        pack("dusk", "1");
         assert!(d.call("theme_file", &args).await.is_err());
         assert_eq!(d.core.settings().unwrap().accent, "Old");
         pack("pearl", "1");
@@ -438,7 +438,7 @@ mod tests {
         let done = d.theme_tool("theme_apply", &json!({"theme":theme})).unwrap();
         assert_eq!((&done["applied"], &done["verified"]), (&json!("pixel"), &json!(true)));
         assert_eq!(d.theme_tool("theme_get", &json!({"id":"pixel"})).unwrap()["theme"]["shape"], theme["shape"]);
-        assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"tahoe"}})), Err("theme_id"));
+        assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"dusk"}})), Err("theme_id"));
         pack("store", "1");
         d.call("theme_file", &args).await.unwrap();
         assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"store"}})), Err("theme_taken"));

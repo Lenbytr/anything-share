@@ -164,8 +164,8 @@ fn wash(mode: Mode, dark: bool, active: bool) -> f32 {
     match mode {
         Mode::Solid => 1.,
         Mode::Acrylic if !active => 1.,
-        Mode::Acrylic if dark => 0.95,
-        Mode::Acrylic => 0.925,
+        Mode::Acrylic if dark => 0.94,
+        Mode::Acrylic => 0.92,
         Mode::Mica | Mode::Tabbed => 0.,
     }
 }
@@ -176,20 +176,92 @@ pub fn surface(key: u32) -> Background {
     if style.mode == Mode::Solid || !matches!(key, CARD | PANEL) {
         return solid_background(base);
     }
-    // A single fill per surface. The falloff is intentionally subtle so
-    // neighbouring cards don't look like separate panes of coloured glass.
+    // 145-degree Liquid Glass sheen: subtle lit specular top-left fading into translucent body.
     let mut top = base;
-    let amount = if style.dark { 0.012 } else { 0.34 };
+    let amount = if style.dark { 0.085 } else { 0.42 };
     top.r += (1. - base.r) * amount;
     top.g += (1. - base.g) * amount;
     top.b += (1. - base.b) * amount;
-    top.a = 0.98;
-    base.a = if key == PANEL { 0.945 } else { 0.93 };
+    top.a = if style.dark { 0.88 } else { 0.90 };
+    base.a = if key == PANEL {
+        if style.dark { 0.78 } else { 0.84 }
+    } else if style.dark {
+        0.74
+    } else {
+        0.86
+    };
     linear_gradient(
-        160.,
+        145.,
         linear_color_stop(top, 0.),
         linear_color_stop(base, 1.),
     )
+}
+
+pub fn glass_capsule() -> Background {
+    let style = skin::style();
+    let mut base = rgb(CARD);
+    let mut top = base;
+    let lift = if style.dark { 0.11 } else { 0.55 };
+    top.r += (1. - base.r) * lift;
+    top.g += (1. - base.g) * lift;
+    top.b += (1. - base.b) * lift;
+    top.a = if style.dark { 0.86 } else { 0.92 };
+    base.a = if style.dark { 0.76 } else { 0.86 };
+    linear_gradient(
+        145.,
+        linear_color_stop(top, 0.),
+        linear_color_stop(base, 1.),
+    )
+}
+
+pub fn glass_border() -> Rgba {
+    let style = skin::style();
+    if style.dark {
+        let mut c = rgb(EDGE);
+        c.r += (1. - c.r) * 0.22;
+        c.g += (1. - c.g) * 0.22;
+        c.b += (1. - c.b) * 0.22;
+        c.a = 0.72;
+        c
+    } else {
+        let mut c = rgb(EDGE);
+        c.a = 0.85;
+        c
+    }
+}
+
+pub fn glass_shadow(heavy: bool) -> Vec<gpui::BoxShadow> {
+    let dark = skin::style().dark;
+    let (a1, a2) = match (dark, heavy) {
+        (true, true) => (0.48, 0.22),
+        (true, false) => (0.34, 0.16),
+        (false, true) => (0.14, 0.06),
+        (false, false) => (0.09, 0.04),
+    };
+    let top_rim = if dark { 0.22 } else { 0.65 };
+    vec![
+        gpui::BoxShadow {
+            inset: false,
+            color: gpui::hsla(0., 0., 0., a1),
+            offset: gpui::point(gpui::px(0.), gpui::px(if heavy { 12. } else { 6. })),
+            blur_radius: gpui::px(if heavy { 28. } else { 16. }),
+            spread_radius: gpui::px(-2.),
+        },
+        gpui::BoxShadow {
+            inset: false,
+            color: gpui::hsla(0., 0., 0., a2),
+            offset: gpui::point(gpui::px(0.), gpui::px(2.)),
+            blur_radius: gpui::px(6.),
+            spread_radius: gpui::px(0.),
+        },
+        gpui::BoxShadow {
+            inset: true,
+            color: gpui::hsla(0., 0., 1., top_rim),
+            offset: gpui::point(gpui::px(0.), gpui::px(1.)),
+            blur_radius: gpui::px(0.),
+            spread_radius: gpui::px(0.),
+        },
+    ]
 }
 
 #[cfg(test)]
@@ -223,7 +295,7 @@ mod tests {
     fn builtins_and_overrides_respect_system_policy() {
         for t in skin::builtins() {
             let expected = match skin::id(&t) {
-                "tahoe" | "macos" => Mode::Acrylic,
+                "dusk" | "android" | "pc" | "macos" => Mode::Acrylic,
                 "ink" | "comic" => Mode::Solid,
                 _ => Mode::Mica,
             };

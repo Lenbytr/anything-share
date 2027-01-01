@@ -12,37 +12,81 @@
     "zh": "PC"
   },
   "description": {
-    "en": "Native Windows 11 Fluent Mica surfaces, Segoe UI Variable typography, and system accent",
-    "es": "Superficies nativas Windows 11 Fluent Mica, tipografía Segoe UI Variable y color de acento del sistema",
-    "zh": "原生 Windows 11 Fluent Mica 材质与系统强调色"
+    "en": "Deep obsidian-crimson Liquid Glass with bold red contrast and crisp Windows typography",
+    "es": "Base oscura obsidiana con contrastes rojos vibrantes y tipografía nítida",
+    "zh": "深邃暗红基底与醒目绯红液态玻璃对比"
   },
   "chrome": {
-    "backdrop": "mica",
+    "backdrop": "acrylic",
     "titleBar": "windows",
     "corners": "round"
+  },
+  "layout": {
+    "rail": "bottom",
+    "header": "top",
+    "density": "comfortable"
   },
   "metrics": {
     "uiFont": "Segoe UI Variable Text"
   },
   "accent": {
-    "system": true
+    "light": "#DC2626",
+    "lightOn": "#FFFFFF",
+    "dark": "#FF5A5F",
+    "darkOn": "#240608"
   },
   "swatch": {
     "type": "gradient",
     "angle": 135,
     "stops": [
-      { "color": "#0067C0", "offset": 0.0 },
-      { "color": "#60CDFF", "offset": 1.0 }
+      { "color": "#FF5A5F", "offset": 0.0 },
+      { "color": "#DC2626", "offset": 1.0 }
     ]
   },
   "geometry": {
-    "cardRadius": 8,
-    "dialogRadius": 8,
-    "popupRadius": 8,
-    "buttonRadius": 5,
-    "inputRadius": 5,
-    "segmentRadius": 6,
-    "menuItemRadius": 4,
-    "listRowRadius": 6
+    "cardRadius": 16,
+    "dialogRadius": 18,
+    "popupRadius": 16,
+    "buttonRadius": 12,
+    "inputRadius": 10,
+    "segmentRadius": 14,
+    "menuItemRadius": 9,
+    "listRowRadius": 12
+  },
+  "light": {
+    "colors": {
+      "Window": "#FCF2F3",
+      "MicaSolid": "#FCF2F3",
+      "RadarBg": "#FFF7F8",
+      "Card": "#FFFFFF",
+      "CardHover": "#FDF2F3",
+      "DialogSurface": "#FFF8F8",
+      "Border": "#EED0D4",
+      "BorderStrong": "#E0B1B8",
+      "Text": "#240B0E",
+      "Text2": "#704A50",
+      "Accent": "#DC2626",
+      "OnAccent": "#FFFFFF",
+      "AccentSubtle": "#FEE2E2",
+      "Highlight": "#FECACA"
+    }
+  },
+  "dark": {
+    "colors": {
+      "Window": "#0B0607",
+      "MicaSolid": "#0B0607",
+      "RadarBg": "#140B0D",
+      "Card": "#1E1114",
+      "CardHover": "#2A171B",
+      "DialogSurface": "#190E11",
+      "Border": "#44232A",
+      "BorderStrong": "#63313B",
+      "Text": "#FFF4F5",
+      "Text2": "#C4989F",
+      "Accent": "#FF5A5F",
+      "OnAccent": "#240608",
+      "AccentSubtle": "#3B1419",
+      "Highlight": "#521B22"
+    }
   }
 }

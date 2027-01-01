@@ -579,64 +579,50 @@ impl Ui {
     pub(super) fn appearance_button(&self, root: Div, width: f32, height: f32, cx: &mut Context<Self>) -> Div {
         let header_y = skin::layout().header_y(height);
         // A finger aiming at close must not land here; a mouse needs no gap.
-        let right = width - if skin::mac() { 6. } else { 42. + touch::close_gap() };
+        let right = width - if skin::mac() { 12. } else { 44. + touch::close_gap() };
         let (glyph, key, next) = match self.state.color_mode.as_str() {
             "dark" => ("\u{e708}", "nav.dark", "light"),
-            "light" => ("\u{e706}", "nav.light", "system"),
-            _ => ("\u{e7f4}", "set.accent.system", "dark"),
+            "light" => ("\u{e706}", "nav.light", "dark"),
+            _ if skin::style().dark => ("\u{e708}", "nav.dark", "light"),
+            _ => ("\u{e706}", "nav.light", "dark"),
         };
-        // Keep hover feedback inside this title bar. No deferred tooltip
-        // entity can outlive the palette or panel it was hovering over.
-        let room = right - 32. - if skin::mac() { 336. } else { 280. };
-        let mode = L::t(key);
-        let control = at(right - 32., header_y + 5., 32., 30.)
-            .group("appearance")
-            .when(room > 194., |d| {
-                d.child(txt(-room, 15., room - 160., mode, 11., SUB)
-                    .justify_end().opacity(0.)
-                    .group_hover("appearance", |s| s.opacity(1.)))
-            })
-            .shape(Part::Chip, 7.)
-            .hover(|v| v.bg(rgb(TINT)))
-            .child(icon(16., 15., glyph, 14., SUB));
+        let active_id = match self.state.accent.to_ascii_lowercase().as_str() {
+            "" | "tahoe" => "dusk",
+            other => other,
+        };
+        // Unified Liquid Glass right-side system cluster capsule:
+        // [ ● Dusk | ● Android | ● PC  |  ☀/☾ ]
         let mut root = root;
-        // Compact OS theme switcher pill (Tahoe | Android | PC) right next to Light/Dark.
         if width >= 430. {
-            let pill_w = 148.;
-            let pill_x = right - 32. - 6. - pill_w;
-            let active_id = if self.state.accent.is_empty() {
-                "tahoe"
-            } else {
-                self.state.accent.as_str()
-            };
-            let mut pill = at(pill_x, header_y + 7., pill_w, 26.)
-                .rounded(px(13.))
-                .bg(rgb(skin::DIALOG))
+            let cap_w = 216.;
+            let cap_x = right - cap_w;
+            let mut cap = at(cap_x, header_y + 5., cap_w, 32.)
+                .rounded_full()
+                .bg(material::glass_capsule())
                 .border_1()
-                .border_color(rgb(EDGE));
-            let mut seg_x = 3.;
-            for (i, (id, label_txt, seg_w)) in [
-                ("tahoe", "Tahoe", 48.),
-                ("android", "Android", 58.),
-                ("pc", "PC", 36.),
+                .border_color(material::glass_border())
+                .shadow(material::glass_shadow(false));
+            let mut seg_x = 4.;
+            for (i, (id, label_txt, dot_hex, seg_w)) in [
+                ("dusk", "Dusk", 0x5ea2ff, 54.),
+                ("android", "Android", 0x34d399, 68.),
+                ("pc", "PC", 0xff5a5f, 44.),
             ]
             .into_iter()
             .enumerate()
             {
-                let active = active_id.eq_ignore_ascii_case(id);
-                let item = at(seg_x, 2., seg_w, 20.)
-                    .rounded(px(10.))
-                    .when(active, |d| d.bg(rgb(TINT)).font_weight(FontWeight::SEMIBOLD))
-                    .when(!active, |d| d.hover(|s| s.bg(rgb(TINT)).opacity(0.8)))
-                    .child(center(
-                        seg_w / 2.,
-                        10.,
-                        seg_w,
-                        label_txt,
-                        11.,
-                        if active { TEAL } else { SUB },
-                    ));
-                pill = pill.child(
+                let active = active_id == id;
+                let item = at(seg_x, 3., seg_w, 24.)
+                    .rounded_full()
+                    .when(active, |d| d.bg(rgb(TINT)).border_1().border_color(rgb(TEAL)).font_weight(FontWeight::SEMIBOLD))
+                    .when(!active, |d| d.hover(|s| s.bg(rgb(TINT)).opacity(0.75)))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .gap(px(4.))
+                    .child(div().w(px(6.)).h(px(6.)).rounded_full().bg(gpui::rgb(dot_hex)))
+                    .child(label(label_txt, 11., if active { TEAL } else { SUB }));
+                cap = cap.child(
                     press(item, 94035 + i, cx, move |s, _, cx| {
                         s.quick_popup = None;
                         s.plugin_peer = None;
@@ -650,24 +636,54 @@ impl Ui {
                     })
                     .aria_label(format!("{} · {label_txt}", L::t("set.accent"))),
                 );
-                seg_x += seg_w;
+                seg_x += seg_w + 2.;
             }
-            root = root.child(pill);
+            cap = cap.child(at(seg_x + 2., 8., 1., 14.).bg(material::glass_border()));
+            let mode_btn = at(seg_x + 7., 3., 28., 24.)
+                .rounded_full()
+                .hover(|v| v.bg(rgb(TINT)))
+                .child(icon(14., 12., glyph, 13., SUB));
+            cap = cap.child(
+                press(mode_btn, 94030, cx, move |s, _, cx| {
+                    s.quick_popup = None;
+                    s.plugin_peer = None;
+                    s.state.color_mode = next.into();
+                    skin::activate(&s.state);
+                    if s.live.is_some() {
+                        s.dispatch(live::Action::Settings(
+                            serde_json::json!({"ColorMode":next}),
+                        ));
+                    }
+                    cx.refresh_windows();
+                })
+                .aria_label(format!("{} · {}", L::t("nav.appearance"), L::t(key))),
+            );
+            root = root.child(cap);
+            root
+        } else {
+            let control = at(right - 32., header_y + 5., 32., 30.)
+                .rounded_full()
+                .bg(material::glass_capsule())
+                .border_1()
+                .border_color(material::glass_border())
+                .hover(|v| v.bg(rgb(TINT)))
+                .child(icon(16., 15., glyph, 14., SUB));
+            root.child(
+                press(control, 94030, cx, move |s, _, cx| {
+                    s.quick_popup = None;
+                    s.plugin_peer = None;
+                    s.state.color_mode = next.into();
+                    skin::activate(&s.state);
+                    if s.live.is_some() {
+                        s.dispatch(live::Action::Settings(
+                            serde_json::json!({"ColorMode":next}),
+                        ));
+                    }
+                    cx.refresh_windows();
+                })
+                .aria_label(format!("{} · {}", L::t("nav.appearance"), L::t(key))),
+            )
         }
-        root.child(
-            press(control, 94030, cx, move |s, _, cx| {
-                s.quick_popup = None;
-                s.plugin_peer = None;
-                s.state.color_mode = next.into();
-                skin::activate(&s.state);
-                if s.live.is_some() {
-                    s.dispatch(live::Action::Settings(
-                        serde_json::json!({"ColorMode":next}),
-                    ));
-                }
-                cx.refresh_windows();
-            }).aria_label(format!("{} · {}",L::t("nav.appearance"),L::t(key))),
-        )
     }
     pub(super) fn workspace(
         &mut self,
@@ -689,27 +705,33 @@ impl Ui {
         let horizontal = layout.rail.is_horizontal();
         let right_rail = layout.rail == skin::RailPosition::Right;
         let wide = self.nav.tab.is_some();
-        let menu = at(if skin::mac() { 64. } else { 10. }, header_y + 5., 32., 30.)
-            .shape(Part::Chip, 7.)
-            .hover(|d| d.bg(rgb(TINT)))
-            .child(icon(16., 15., "\u{e700}", 14., SUB));
-        root = root.child(press(menu, 94031, cx, |s, w, cx| {
-            s.nav.hidden = !s.nav.hidden;
-            s.nav.hot = None;
-            s.quick_popup = None;
-            placement::set_hidden(s.demo, s.nav.hidden);
-            if !skin::layout().rail.is_horizontal() {
-                s.nav.resize(w, s.nav.tab.is_some(), s.demo, s.still, cx);
-            }
-        }).aria_label(L::t("set.title")).aria_expanded(!self.nav.hidden));
-        let mut visible = motion::glide_to(
-            w,
-            cx,
-            "rail-visibility",
-            if self.nav.hidden { 0. } else { 1. },
-            self.still,
-            0.23,
-        );
+        if !horizontal {
+            let menu = at(if skin::mac() { 64. } else { 10. }, header_y + 5., 32., 30.)
+                .shape(Part::Chip, 7.)
+                .hover(|d| d.bg(rgb(TINT)))
+                .child(icon(16., 15., "\u{e700}", 14., SUB));
+            root = root.child(press(menu, 94031, cx, |s, w, cx| {
+                s.nav.hidden = !s.nav.hidden;
+                s.nav.hot = None;
+                s.quick_popup = None;
+                placement::set_hidden(s.demo, s.nav.hidden);
+                if !skin::layout().rail.is_horizontal() {
+                    s.nav.resize(w, s.nav.tab.is_some(), s.demo, s.still, cx);
+                }
+            }).aria_label(L::t("set.title")).aria_expanded(!self.nav.hidden));
+        }
+        let mut visible = if horizontal {
+            1.
+        } else {
+            motion::glide_to(
+                w,
+                cx,
+                "rail-visibility",
+                if self.nav.hidden { 0. } else { 1. },
+                self.still,
+                0.23,
+            )
+        };
         // The actual native width is the clock for a rail-only reveal.
         // Growing the window and the rail by exactly the same amount keeps
         // the radar, staged files and history from stretching or rewrapping.
@@ -772,7 +794,7 @@ impl Ui {
             .map_or(if wide { 1. } else { 0. }, |p| p.progress(width));
         let dark = skin::style().dark;
         let mut wash = rgb(PANEL);
-        wash.a = if dark { 0.36 } else { 0.46 };
+        wash.a = 0.;
         let radius = skin::card_radius(15.);
         let scale = w.scale_factor();
         let snap = |v: f32| (v * scale).round() / scale;
@@ -783,44 +805,53 @@ impl Ui {
         clear.a = 0.;
         let mut hint = None;
         let (ws_x, ws_w, rail_for_pages, hide_for_pages) = if horizontal {
-            let bar_h = snap(TOP_RAIL * visible);
+            let bar_h = snap(60.);
             self.nav.bar_h = bar_h;
-            let bar_y = layout.horizontal_bar_y(height, bar_h);
-            let (top_inset, bottom_inset) = layout.vertical_insets(bar_h);
+            let bar_y = if layout.rail == skin::RailPosition::Top {
+                header_y + 42.
+            } else {
+                height - bar_h
+            };
+            let slot_step = 46.;
             let mut positions: Vec<(usize, f32)> = Vec::with_capacity(order.len());
-            let mut seps = Vec::new();
-            let mut cx_pos = 10.;
-            for (rank, &i) in order.iter().enumerate() {
-                if rank == 1 || rank == 5 || rank + 2 == order.len() {
-                    seps.push(cx_pos + 2.);
-                    cx_pos += 7.;
-                }
+            let mut cx_pos = 8.;
+            for &i in &order {
                 positions.push((i, cx_pos));
-                cx_pos += 38.;
+                cx_pos += slot_step;
             }
-            let total_w = (cx_pos + 6.).max(width);
+            let pill_w = cx_pos + 4.;
+            let pill_x = ((width - pill_w) * 0.5).max(8.);
             let active_target = positions
                 .iter()
                 .find(|(i, _)| *i == current)
-                .map_or(10., |(_, x)| *x);
+                .map_or(8., |(_, x)| *x);
             let ax = motion::glide_to(w, cx, "rail-active-x", active_target, self.still, 0.22);
             let trailing = motion::glide_to(w, cx, "rail-tail-x", active_target, self.still, 0.28);
-            let length = (trailing - ax).clamp(-12., 12.);
-            let mut bar = div()
-                .child(at(ax, 6., 34., 32.).shape(Part::Chip, 9.).bg(rgb(TINT)))
+            let length = (trailing - ax).clamp(-10., 10.);
+            // iOS 26 Floating Liquid Glass Bottom Dock
+            let mut dock = at(pill_x, bar_y + 6., pill_w, 46.)
+                .rounded_full()
+                .bg(material::glass_capsule())
+                .border_1()
+                .border_color(material::glass_border())
+                .shadow(material::glass_shadow(true))
+                .child(
+                    at(ax - 1., 4., 42., 36.)
+                        .rounded_full()
+                        .bg(rgb(TINT))
+                        .border_1()
+                        .border_color(rgb(TEAL)),
+                )
                 .child(
                     at(
-                        ax + 9. + length.min(0.),
-                        35.,
+                        ax + 12. + length.min(0.),
+                        36.,
                         16. + length.abs(),
-                        3.,
+                        2.5,
                     )
-                    .shape(Part::Progress, parts::ROUND)
+                    .rounded_full()
                     .bg(rgb(TEAL)),
                 );
-            for sx in seps {
-                bar = bar.child(at(sx, 12., 1., 20.).bg(rgb(EDGE)));
-            }
             for (i, item_x) in positions {
                 let (label, glyph) = if let Some((_, name, glyph)) = app_tabs.iter().find(|t| t.0 == i) {
                     (name.clone(), *glyph)
@@ -839,40 +870,30 @@ impl Ui {
                     self.still,
                 );
                 let lift = if self.still { 0. } else { t };
-                let mut row = at(item_x, 6., 34., 32.).shape(Part::Chip, 9.).overflow_hidden();
-                let covered = (1. - (ax - item_x).abs() / 34.).clamp(0., 1.);
-                let hover_a = 0.68 * t * (1. - covered);
-                if hover_a > 0.005 {
-                    row = row.child(
-                        at(0., 0., 34., 32.)
-                            .shape(Part::Chip, 9.)
-                            .bg(rgb(PANEL))
-                            .opacity(hover_a),
-                    )
-                }
+                let mut row = at(item_x - 1., 4., 42., 36.).rounded_full().overflow_hidden();
                 row = row.child(icon(
-                    17.,
-                    16. - 1.5 * lift,
+                    21.,
+                    17. - 1.5 * lift,
                     glyph,
-                    15.5 + lift * 1.5,
+                    16. + lift * 1.2,
                     if sel || hot { TEAL } else { SUB },
                 ));
                 if i == WIFI + 1 && !self.state.wifi["ssid"].as_str().unwrap_or("").is_empty() {
-                    row = row.child(radar::disc(24., 22., 3., GREEN))
+                    row = row.child(radar::disc(29., 24., 3., GREEN))
                 }
-                if hot && visible >= 0.99 && self.nav.pages.is_none() && t > 0.85 {
-                    let size = (pages::measure_text(cx, &label, 12., FontWeight::NORMAL) + 20.)
-                        .clamp(44., (width - 16.).clamp(44., 300.));
-                    let hx = (item_x + 17. - size * 0.5).clamp(6., (width - size - 6.).max(6.));
-                    let hy = if layout.rail == skin::RailPosition::Top {
-                        bar_y + bar_h + 5.
-                    } else {
-                        (bar_y - 33.).max(6.)
-                    };
+                if hot && self.nav.pages.is_none() && t > 0.7 {
+                    let size = (pages::measure_text(cx, &label, 11.5, FontWeight::MEDIUM) + 20.)
+                        .clamp(48., (width - 16.).clamp(48., 260.));
+                    let hx = (pill_x + item_x + 20. - size * 0.5).clamp(8., (width - size - 8.).max(8.));
+                    let hy = (bar_y - 30.).max(6.);
                     hint = Some(
-                        panel(hx, hy, size, 28., 7., CARD)
-                            .child(txt(9., 14., size - 18., label.clone(), 12., INK))
-                            .opacity(((t - 0.85) / 0.15).min(1.)),
+                        at(hx, hy, size, 26.)
+                            .rounded_full()
+                            .bg(material::glass_capsule())
+                            .border_1()
+                            .border_color(material::glass_border())
+                            .shadow(material::glass_shadow(false))
+                            .child(center(size / 2., 13., size - 14., label.clone(), 11.5, INK)),
                     );
                 }
                 let suppress_click = self.nav.rail_hold.as_ref().is_some_and(|h|
@@ -909,48 +930,10 @@ impl Ui {
                         }
                         cx.notify()
                     }));
-                bar = bar.child(rail_button(button, i, &self.state.apps, self.nav.rail_hold.as_ref(), cx));
+                dock = dock.child(rail_button(button, i, &self.state.apps, self.nav.rail_hold.as_ref(), cx));
             }
-            let plane_h = (height - top_inset - bottom_inset - 56. * expansion).max(1.);
-            let plane = at(0., top_inset, width, plane_h).bg(wash);
-            if visible > 0. {
-                let offset_y = if layout.rail == skin::RailPosition::Top {
-                    bar_h - TOP_RAIL
-                } else {
-                    0.
-                };
-                root = root.child(plane.opacity(visible)).child(
-                    at(0., bar_y, width, bar_h.max(1.))
-                        .opacity(visible)
-                        .id("app-rail")
-                        .overflow_x_scroll()
-                        .child(
-                            div()
-                                .relative()
-                                .w(px(total_w))
-                                .h(px(TOP_RAIL))
-                                .flex_shrink_0()
-                                .child(at(0., offset_y, total_w, TOP_RAIL).child(bar)),
-                        ),
-                );
-                let seam_y = if layout.rail == skin::RailPosition::Top {
-                    snap(bar_y + bar_h)
-                } else {
-                    snap(bar_y)
-                };
-                let mid = snap(width / 2.);
-                for (start, end, from, to) in [(0., mid, clear, ink), (mid, width, ink, clear)] {
-                    if end > start {
-                        root = root.child(at(start, seam_y, end - start, 1. / scale).bg(
-                            linear_gradient(
-                                90.,
-                                linear_color_stop(from, 0.),
-                                linear_color_stop(to, 1.),
-                            ),
-                        ));
-                    }
-                }
-            }
+            let _ = (wash, ink, clear, scale, snap, expansion);
+            root = root.child(dock);
             (0., width.max(1.), 0., true)
         } else {
             self.nav.bar_h = 0.;

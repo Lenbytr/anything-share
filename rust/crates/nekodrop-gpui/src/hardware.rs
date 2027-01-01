@@ -276,6 +276,7 @@ fn all_cards_blocked(found: bool, cards: &[ManagedCard]) -> bool {
 #[derive(Clone, Default)]
 pub struct Options {
     pub open: Option<usize>,
+    pub advanced: bool,
     card: Option<String>,
     model: Option<String>,
     flags: [Option<bool>; 5],
@@ -644,28 +645,9 @@ impl Ui {
         let hint=thai::wrap(cx,L::t("set.card.hint"),488.,12.);
         let hint_h=forms::height(cx,&hint,488.);
         let has_width = !choices(frame, 3).is_empty();
-        let mut tuning = div();
-        let mut row_y = [0.; 2];
-        let mut top = 29.;
-        for (n, key) in ["set.pinChannel", "set.channelWidth"].into_iter().enumerate() {
-            if n == 1 && !has_width { break; }
-            if n == 1 {
-                tuning = tuning.child(at(31.,top,490.,1.).bg(rgb(EDGE)));
-                top += 13.;
-            }
-            let hint = forms::wrap_hint(cx, L::t(&format!("{key}.short")), 330.);
-            let lines = wrapped_height(cx, &hint, 330., 12.).max(17.) * 16. / 17.;
-            let height = 24. + lines;
-            row_y[n] = top + (height - 28.) / 2.;
-            tuning = tuning
-                .child(txt(31., top + 8., 334., L::t(key), 13., INK))
-                .child(copy(31., top + 23., 330., lines, hint))
-                .child(self.combo(n + 2, 377., row_y[n], 144., cx));
-            top += height + 14.;
-        }
-        // Shift the full adapter section, including allow-list and manual pickers, as one unit.
-        let shift = top - 16. + 12.;
-        let card_top = shift + 16.;
+        // Clean iOS-style layout: detected Wi-Fi card FIRST, advanced radio tuning collapsed by default.
+        let card_top = 16.;
+        let shift = card_top - 16.;
         let mut card_body = div();
         let status_h = if all_blocked {
             forms::height(cx, &status, 488.)
@@ -847,12 +829,38 @@ impl Ui {
         } else {
             (L::t("set.card.unrecognized"), SUB, BG)
         };
+        let disc_y = card_top + card_h + 12.;
+        let disc_h = 48.;
+        let adv_open = options.advanced;
+        let adv_title = if L::code() == "es" {
+            "Opciones avanzadas de radio"
+        } else {
+            "Advanced radio options"
+        };
+        let disc = click(
+            panel(16., disc_y, 520., disc_h, 12., CARD)
+                .child(icon(38., disc_h / 2., "\u{e713}", 14., TEAL))
+                .child(strong(txt(56., disc_h / 2., 390., adv_title, 13., INK)))
+                .child(icon(
+                    496.,
+                    disc_h / 2.,
+                    if adv_open { "\u{e70e}" } else { "\u{e70d}" },
+                    10.,
+                    SUB,
+                )),
+            80399,
+            cx,
+            |s, _, _| {
+                s.prefs.hardware.advanced = !s.prefs.hardware.advanced;
+                if !s.prefs.hardware.advanced {
+                    s.prefs.hardware.open = None;
+                }
+            },
+        );
         let mut d = div()
             .relative()
             .w_full()
-            .child(panel(16., 16., 520., top - 16., 8., CARD))
-            .child(tuning)
-            .child(panel(16., card_top, 520., card_h, 8., CARD))
+            .child(panel(16., card_top, 520., card_h, 12., CARD))
             .child(strong(txt(31., shift + 40., 316., L::t("set.card"), 13., INK)))
             .child(
                 at(415., shift + 30., 106., 20.).flex().justify_end().child(
@@ -862,8 +870,40 @@ impl Ui {
                         .px(px(8.)),
                 ),
             )
-            .child(card_body);
-        let base = card_top + card_h + 12.;
+            .child(card_body)
+            .child(disc);
+        if !adv_open {
+            let extent = disc_y + disc_h + 16.;
+            d = d.h(px(extent));
+            if let Some(i) = options.open.filter(|&i| show && i < 2) {
+                return self.picker(d, i, 32., combo_top + 36. * i as f32, 488., extent, cx);
+            }
+            return d;
+        }
+        let tuning_card_top = disc_y + disc_h + 12.;
+        let mut tuning = div();
+        let mut row_y = [0.; 2];
+        let mut top = tuning_card_top + 13.;
+        for (n, key) in ["set.pinChannel", "set.channelWidth"].into_iter().enumerate() {
+            if n == 1 && !has_width { break; }
+            if n == 1 {
+                tuning = tuning.child(at(31., top, 490., 1.).bg(rgb(EDGE)));
+                top += 13.;
+            }
+            let hint = forms::wrap_hint(cx, L::t(&format!("{key}.short")), 330.);
+            let lines = wrapped_height(cx, &hint, 330., 12.).max(17.) * 16. / 17.;
+            let height = 24. + lines;
+            row_y[n] = top + (height - 28.) / 2.;
+            tuning = tuning
+                .child(txt(31., top + 8., 334., L::t(key), 13., INK))
+                .child(copy(31., top + 23., 330., lines, hint))
+                .child(self.combo(n + 2, 377., row_y[n], 144., cx));
+            top += height + 14.;
+        }
+        d = d
+            .child(panel(16., tuning_card_top, 520., top - tuning_card_top, 12., CARD))
+            .child(tuning);
+        let base = top + 12.;
         let mut y = base + 43.;
         let mut controls = div().child(strong(txt(
             31.,

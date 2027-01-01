@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 3,
+  "id": "dusk",
+  "order": 1,
+  "kind": "skin",
+  "base": "fluent",
+  "mode": "auto",
+  "brandMark": "airdrop",
+  "name": {
+    "en": "Dusk",
+    "es": "Dusk",
+    "zh": "Dusk"
+  },
+  "description": {
+    "en": "Deep obsidian black with electric blue Liquid Glass contrast and macOS-inspired chrome",
+    "es": "Negro obsidiana profundo con contrastes azul eléctrico estilo Liquid Glass",
+    "zh": "深邃黑夜与电光蓝液态玻璃对比"
+  },
+  "chrome": {
+    "backdrop": "acrylic",
+    "titleBar": "macos",
+    "corners": "round"
+  },
+  "layout": {
+    "rail": "bottom",
+    "header": "top",
+    "density": "comfortable"
+  },
+  "metrics": {
+    "uiFont": "SF Pro Text"
+  },
+  "accent": {
+    "light": "#007AFF",
+    "lightOn": "#FFFFFF",
+    "dark": "#5EA2FF",
+    "darkOn": "#061121"
+  },
+  "swatch": {
+    "type": "gradient",
+    "angle": 135,
+    "stops": [
+      { "color": "#5EA2FF", "offset": 0.0 },
+      { "color": "#2563EB", "offset": 1.0 }
+    ]
+  },
+  "geometry": {
+    "cardRadius": 20,
+    "dialogRadius": 22,
+    "popupRadius": 18,
+    "buttonRadius": 14,
+    "inputRadius": 12,
+    "segmentRadius": 16,
+    "menuItemRadius": 10,
+    "listRowRadius": 14
+  },
+  "light": {
+    "colors": {
+      "Window": "#EEF4FC",
+      "MicaSolid": "#EEF4FC",
+      "RadarBg": "#F5F9FF",
+      "Card": "#FFFFFF",
+      "CardHover": "#F2F7FF",
+      "DialogSurface": "#F6FAFF",
+      "Border": "#D0DFF2",
+      "BorderStrong": "#B3C9E8",
+      "Text": "#0B1324",
+      "Text2": "#4A5D7A",
+      "Accent": "#007AFF",
+      "OnAccent": "#FFFFFF",
+      "AccentSubtle": "#DCEBFF",
+      "Highlight": "#CFE4FF"
+    }
+  },
+  "dark": {
+    "colors": {
+      "Window": "#06070B",
+      "MicaSolid": "#06070B",
+      "RadarBg": "#0C101B",
+      "Card": "#121827",
+      "CardHover": "#192236",
+      "DialogSurface": "#101624",
+      "Border": "#23324D",
+      "BorderStrong": "#334A70",
+      "Text": "#F4F7FF",
+      "Text2": "#96A8C8",
+      "Accent": "#5EA2FF",
+      "OnAccent": "#061121",
+      "AccentSubtle": "#132744",
+      "Highlight": "#1A355C"
+    }
+  }
+}

@@ -108,66 +108,41 @@ pub fn taskbar_is_light() -> bool {
     }
 }
 
-/// Draws the monochrome cat-head glyph at `size`x`size` in straight BGRA (`len = size * size * 4`).
+/// Draws the monochrome Anything Share tri-arc + swap emblem at `size`x`size` in straight BGRA (`len = size * size * 4`).
 pub fn draw_glyph_bgra(size: u32, color: RgbaColor) -> windows::core::Result<Vec<u8>> {
     ensure_com_sta();
     let env = D2dEnv::new()?;
     let scale = size as f32 / 32.0;
 
-    // 1. Render head + two ears
-    let (bmp_head, rt_head) = env.create_wic_target(size, size, 96.0)?;
+    // 1. Render outer ring
+    let (bmp_ring, rt_ring) = env.create_wic_target(size, size, 96.0)?;
     unsafe {
-        let b = rt_head.CreateSolidColorBrush(&d2d_color(color), None)?;
-        rt_head.BeginDraw();
-        rt_head.Clear(Some(&D2D1_COLOR_F {
+        let b = rt_ring.CreateSolidColorBrush(&d2d_color(color), None)?;
+        rt_ring.BeginDraw();
+        rt_ring.Clear(Some(&D2D1_COLOR_F {
             r: 0.0,
             g: 0.0,
             b: 0.0,
             a: 0.0,
         }));
-        rt_head.FillEllipse(
+        rt_ring.FillEllipse(
             &D2D1_ELLIPSE {
                 point: D2D_POINT_2F {
                     x: 16.0 * scale,
-                    y: 19.25 * scale,
+                    y: 16.0 * scale,
                 },
-                radiusX: 13.0 * scale,
-                radiusY: 9.75 * scale,
+                radiusX: 13.5 * scale,
+                radiusY: 13.5 * scale,
             },
             &b,
         );
-        for tri in [
-            [(4.0f32, 18.0f32), (6.0, 2.5), (15.5, 11.0)],
-            [(28.0, 18.0), (26.0, 2.5), (16.5, 11.0)],
-        ] {
-            let path = env.d2d.CreatePathGeometry()?;
-            let sink = path.Open()?;
-            sink.BeginFigure(
-                D2D_POINT_2F {
-                    x: tri[0].0 * scale,
-                    y: tri[0].1 * scale,
-                },
-                D2D1_FIGURE_BEGIN_FILLED,
-            );
-            sink.AddLine(D2D_POINT_2F {
-                x: tri[1].0 * scale,
-                y: tri[1].1 * scale,
-            });
-            sink.AddLine(D2D_POINT_2F {
-                x: tri[2].0 * scale,
-                y: tri[2].1 * scale,
-            });
-            sink.EndFigure(D2D1_FIGURE_END_CLOSED);
-            sink.Close()?;
-            rt_head.FillGeometry(&path, &b, None);
-        }
-        rt_head.EndDraw(None, None)?;
+        rt_ring.EndDraw(None, None)?;
     }
 
-    // 2. Render eyes coverage mask
-    let (bmp_eyes, rt_eyes) = env.create_wic_target(size, size, 96.0)?;
+    // 2. Cut inner circle + 3 radial notches (forming the tri-arc ring) + diagonal swap bars
+    let (bmp_cut, rt_cut) = env.create_wic_target(size, size, 96.0)?;
     unsafe {
-        let eb = rt_eyes.CreateSolidColorBrush(
+        let eb = rt_cut.CreateSolidColorBrush(
             &D2D1_COLOR_F {
                 r: 0.0,
                 g: 0.0,
@@ -176,41 +151,119 @@ pub fn draw_glyph_bgra(size: u32, color: RgbaColor) -> windows::core::Result<Vec
             },
             None,
         )?;
-        rt_eyes.BeginDraw();
-        rt_eyes.Clear(Some(&D2D1_COLOR_F {
+        rt_cut.BeginDraw();
+        rt_cut.Clear(Some(&D2D1_COLOR_F {
             r: 0.0,
             g: 0.0,
             b: 0.0,
             a: 0.0,
         }));
-        for (ex, ey) in [(11.5f32, 19.4f32), (20.5f32, 19.4f32)] {
-            rt_eyes.FillEllipse(
-                &D2D1_ELLIPSE {
-                    point: D2D_POINT_2F {
-                        x: ex * scale,
-                        y: ey * scale,
-                    },
-                    radiusX: 2.3 * scale,
-                    radiusY: 2.3 * scale,
+        // Inner hollow
+        rt_cut.FillEllipse(
+            &D2D1_ELLIPSE {
+                point: D2D_POINT_2F {
+                    x: 16.0 * scale,
+                    y: 16.0 * scale,
                 },
-                &eb,
+                radiusX: 9.2 * scale,
+                radiusY: 9.2 * scale,
+            },
+            &eb,
+        );
+        // 3 radial gaps separating the 3 protocol arcs (AirDrop / Quick Share / LocalSend)
+        for angle_deg in [-90.0f32, 30.0, 150.0] {
+            let a = angle_deg.to_radians();
+            let p = (-a.sin(), a.cos());
+            let (x0, y0) = (16.0 + 7.5 * a.cos(), 16.0 + 7.5 * a.sin());
+            let (x1, y1) = (16.0 + 15.0 * a.cos(), 16.0 + 15.0 * a.sin());
+            let w = 2.0f32;
+            let pts = [
+                (x0 - p.0 * w, y0 - p.1 * w),
+                (x1 - p.0 * w, y1 - p.1 * w),
+                (x1 + p.0 * w, y1 + p.1 * w),
+                (x0 + p.0 * w, y0 + p.1 * w),
+            ];
+            let path = env.d2d.CreatePathGeometry()?;
+            let sink = path.Open()?;
+            sink.BeginFigure(
+                D2D_POINT_2F {
+                    x: pts[0].0 * scale,
+                    y: pts[0].1 * scale,
+                },
+                D2D1_FIGURE_BEGIN_FILLED,
             );
+            for pt in &pts[1..] {
+                sink.AddLine(D2D_POINT_2F {
+                    x: pt.0 * scale,
+                    y: pt.1 * scale,
+                });
+            }
+            sink.EndFigure(D2D1_FIGURE_END_CLOSED);
+            sink.Close()?;
+            rt_cut.FillGeometry(&path, &eb, None);
         }
-        rt_eyes.EndDraw(None, None)?;
+        rt_cut.EndDraw(None, None)?;
     }
 
-    let mut head_px = copy_wic_bgra(&env, &bmp_head, size)?;
-    let eyes_px = copy_wic_bgra(&env, &bmp_eyes, size)?;
-
-    for i in (0..head_px.len()).step_by(4) {
-        let cut = eyes_px[i + 3] as u32;
-        if cut == 0 {
-            continue;
+    // 3. Draw center solid swap diamond/dot so the emblem reads clearly even at 16x16
+    let (bmp_core, rt_core) = env.create_wic_target(size, size, 96.0)?;
+    unsafe {
+        let b = rt_core.CreateSolidColorBrush(&d2d_color(color), None)?;
+        rt_core.BeginDraw();
+        rt_core.Clear(Some(&D2D1_COLOR_F {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 0.0,
+        }));
+        let path = env.d2d.CreatePathGeometry()?;
+        let sink = path.Open()?;
+        let pts = [
+            (16.0f32, 9.6f32),
+            (22.4, 16.0),
+            (16.0, 22.4),
+            (9.6, 16.0),
+        ];
+        sink.BeginFigure(
+            D2D_POINT_2F {
+                x: pts[0].0 * scale,
+                y: pts[0].1 * scale,
+            },
+            D2D1_FIGURE_BEGIN_FILLED,
+        );
+        for pt in &pts[1..] {
+            sink.AddLine(D2D_POINT_2F {
+                x: pt.0 * scale,
+                y: pt.1 * scale,
+            });
         }
-        let a = head_px[i + 3] as u32;
-        head_px[i + 3] = ((a * (255 - cut)) / 255) as u8;
+        sink.EndFigure(D2D1_FIGURE_END_CLOSED);
+        sink.Close()?;
+        rt_core.FillGeometry(&path, &b, None);
+        rt_core.EndDraw(None, None)?;
     }
-    Ok(head_px)
+
+    let mut ring_px = copy_wic_bgra(&env, &bmp_ring, size)?;
+    let cut_px = copy_wic_bgra(&env, &bmp_cut, size)?;
+    let core_px = copy_wic_bgra(&env, &bmp_core, size)?;
+
+    for i in (0..ring_px.len()).step_by(4) {
+        let cut = cut_px[i + 3] as u32;
+        if cut > 0 {
+            let a = ring_px[i + 3] as u32;
+            ring_px[i + 3] = ((a * (255 - cut)) / 255) as u8;
+        }
+        let ca = core_px[i + 3] as u32;
+        if ca > 0 {
+            let a = ring_px[i + 3] as u32;
+            let out_a = (ca + (a * (255 - ca)) / 255).min(255);
+            ring_px[i] = color.b;
+            ring_px[i + 1] = color.g;
+            ring_px[i + 2] = color.r;
+            ring_px[i + 3] = out_a as u8;
+        }
+    }
+    Ok(ring_px)
 }
 
 /// Draws `Waiting` or `Receiving` icon at `size`x`size` in straight BGRA.
