@@ -4,7 +4,7 @@
 
 ## Local Ports & LAN Traffic
 
-- **LocalSend v2.1:** UDP multicast `224.0.0.167:53317` (discovery) and TCP `53317` (HTTPS/mTLS transfer). Direct LAN only.
+- **LocalSend v2.1:** UDP multicast `224.0.0.167:53317` (discovery) and TCP `53317` (HTTPS transfer, with server certificate fingerprint verification; receiver does not require client TLS certificates). Direct LAN only.
 - **Quick Share:** mDNS (`5353/UDP`) and LAN transfer port negotiated per session.
 - **AirDrop:** AWDL / BLE wake and direct peer link (`8771` local receiver when active in AirDrop mode).
 

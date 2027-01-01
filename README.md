@@ -22,7 +22,7 @@ Building on those foundations, Anything Share preserves the essential protocols 
 - **3 Active Protocols (enabled in the default Windows installer):**
   - **Apple AirDrop** (`nekodrop-airdrop`) — AWDL + BLE wake with C/C++ Wi-Fi radio backends (Concurrent, On-Demand, and LAN-Only modes). Hardware compatibility varies by adapter and driver; see [docs/anything-share/QA.md](docs/anything-share/QA.md).
   - **Google Quick Share** (`nekodrop-quickshare`) — mDNS LAN + BLE/RFCOMM with UKEY2 verification. Enabled by default (`QuickShareOn: true` in `settings.rs` since `9e4d629`, subject to `modules.json`).
-  - **LocalSend v2.1** (`nekodrop-localsend`) — mTLS / HTTPS + UDP multicast (`224.0.0.167:53317`) on port `53317`. Enabled by default (`LocalSendOn: true` in `settings.rs` since `9e4d629`, subject to `modules.json`).
+  - **LocalSend v2.1** (`nekodrop-localsend`) — HTTPS + server certificate fingerprint verification and UDP multicast (`224.0.0.167:53317`) on port `53317`. Enabled by default (`LocalSendOn: true` in `settings.rs` since `9e4d629`, subject to `modules.json`).
 - **Liquid Glass UI & 3 Themes (`Dusk` · `Forest` · `Vulcan`) + Light / Dark Mode:**
   - **Dusk:** obsidian black with electric blue accent (`#5EA2FF` / `#007AFF`), `SF Pro Text`, macOS-style title bar.
   - **Forest:** emerald dark with forest green accent (`#34D399` / `#059669`), `Roboto`, Windows title bar.

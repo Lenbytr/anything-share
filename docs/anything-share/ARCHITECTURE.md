@@ -12,7 +12,7 @@
 4. **Unified Engine (`nekodrop-engine`) & Workers**:
    - `nekodrop-airdrop` + `awdld.exe` + Wintun + C/C++ radio backends (`aicradio`, `iwmradio`, `iwxradio`, `mtkradio`, `mtradio`, `qcaradio`, `rtw89radio`, `radiocommon`).
    - `nekodrop-quickshare` (mDNS LAN + BLE/RFCOMM, UKEY2).
-   - `nekodrop-localsend` (LocalSend v2.1, UDP multicast `224.0.0.167:53317`, HTTPS/mTLS TCP `53317`).
+   - `nekodrop-localsend` (LocalSend v2.1, UDP multicast `224.0.0.167:53317`, HTTPS TCP `53317`, with server certificate fingerprint verification (receiver does not require client TLS certificates)).
 
 ## Clean-Install & Module Gating Note
 
