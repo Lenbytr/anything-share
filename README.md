@@ -2,7 +2,7 @@
 
 **Clean, Liquid Glass file sharing for Windows** — unifying **Apple AirDrop**, **Google Quick Share**, and **LocalSend v2.1** in a native **Rust + GPUI `=0.3.0`** desktop app.
 
-> A reimagined file-sharing experience for Windows, built on the open-source foundations of [NekoDrop](https://github.com/zheznanohana/nekodrop) and inspired by [LocalSend](https://github.com/localsend/localsend) (`GPL-2.0-only`).
+> A reimagined file-sharing experience for Windows, built on the open-source foundations of [NekoDrop](https://github.com/zheznanohana/nekodrop) and inspired by [LocalSend](https://github.com/localsend/localsend) (Apache-2.0). Anything Share retains the `GPL-2.0-only` license of its NekoDrop codebase.
 > **Current status:** pre-release candidate (`AppVersion 1.0.0` in `installer/nekodrop.iss`, Cargo workspace `0.1.0`, no official GitHub Release published yet).
 
 ## Why Anything Share?
