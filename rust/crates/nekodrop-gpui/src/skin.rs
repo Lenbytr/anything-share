@@ -472,7 +472,8 @@ pub fn changed(prev: &live::Snapshot, s: &live::Snapshot) -> bool {
         || !std::sync::Arc::ptr_eq(&prev.themes, &s.themes)
 }
 fn selected(s: &live::Snapshot) -> &Value {
-    let wanted = match s.accent.to_ascii_lowercase().as_str() {
+    let accent_lc = s.accent.to_ascii_lowercase();
+    let wanted = match accent_lc.as_str() {
         "" | "tahoe" => "dusk",
         "android" => "forest",
         "pc" => "vulcan",
