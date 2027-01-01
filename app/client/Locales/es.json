@@ -690,7 +690,7 @@
   "wifi.unsupported.enterprise": "Conéctate a la red de empresa o del campus en Windows antes de elegir el modo simultáneo. Se necesita un perfil 802.1X de confianza.",
   "wifi.unsupported.wapi": "No hay un método WAPI-PSK compatible ni un perfil WAPI-CERT válido. Consulta al administrador de la red.",
   "wifi.unsupported.fix": ". También puedes usar el modo bajo demanda.",
-  "ls.on": "Activar LocalSend (una red similar)",
+  "ls.on": "Activar LocalSend (misma red)",
   "ls.onHint": "Enviar y recibir desde teléfonos y computadoras que funcionan con LocalSend (Android, iPhone, Mac, Windows, Linux) en la misma red Wi-Fi o local.",
   "ls.err.pin": "El destinatario solicita un PIN, que aún no está supportado",
   "ls.err.unreachable": "No puede llegar al LocalSend del receptor: asegúrese de que LocalSend está abierto en él y en el antegrado (puede dejar de recibir cuando está cerrado o en el fondo), en la misma red",

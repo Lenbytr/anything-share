@@ -256,8 +256,8 @@ impl Default for Settings {
             ui_font: String::new(),
             mta_on: false,
             mta_v1_on: false,
-            local_send_on: false,
-            quick_share_on: false,
+            local_send_on: true,
+            quick_share_on: true,
             huawei_share_on: false,
             xiaomi_share_on: false,
             xiaomi_mode: "account".to_string(),
@@ -516,6 +516,8 @@ mod tests {
         assert_eq!(settings.receive, "everyone");
         assert!(settings.start_with_windows);
         assert!(settings.discoverable);
+        assert!(settings.local_send_on);
+        assert!(settings.quick_share_on);
         assert!(settings.check_updates);
         assert!(settings.preview_updates);
         assert!(settings.delete_installer_after_install);
