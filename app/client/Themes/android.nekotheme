@@ -1,9 +1,10 @@
 {
+  "schemaVersion": 3,
   "id": "android",
   "order": 2,
   "kind": "skin",
   "base": "fluent",
-  "mode": "system",
+  "mode": "auto",
   "brandMark": "airdrop",
   "name": {
     "en": "Android",

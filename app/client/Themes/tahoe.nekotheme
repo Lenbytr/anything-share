@@ -1,9 +1,10 @@
 {
+  "schemaVersion": 3,
   "id": "tahoe",
   "order": 1,
   "kind": "skin",
-  "base": "macos",
-  "mode": "system",
+  "base": "fluent",
+  "mode": "auto",
   "brandMark": "airdrop",
   "name": {
     "en": "Tahoe",

@@ -427,7 +427,7 @@ mod tests {
         let doc: Value =
             serde_json::from_slice(&fs::read(&d.core.paths().settings).unwrap()).unwrap();
         assert_eq!(doc["unknown"], 27);
-        assert_eq!(d.themes().len(), 9);
+        assert_eq!(d.themes().len(), 3);
 
         // The assistant's tools: a bad field is reported, not fatal.
         let theme = json!({"id":"pixel","name":"Pixel","colors":{"Card":"nope("},
@@ -438,7 +438,7 @@ mod tests {
         let done = d.theme_tool("theme_apply", &json!({"theme":theme})).unwrap();
         assert_eq!((&done["applied"], &done["verified"]), (&json!("pixel"), &json!(true)));
         assert_eq!(d.theme_tool("theme_get", &json!({"id":"pixel"})).unwrap()["theme"]["shape"], theme["shape"]);
-        assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"rose"}})), Err("theme_id"));
+        assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"tahoe"}})), Err("theme_id"));
         pack("store", "1");
         d.call("theme_file", &args).await.unwrap();
         assert_eq!(d.theme_tool("theme_apply", &json!({"theme":{"id":"store"}})), Err("theme_taken"));
