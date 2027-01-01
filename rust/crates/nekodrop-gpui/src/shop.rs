@@ -193,27 +193,8 @@ fn settings_tab(module: &str) -> Option<usize> {
 }
 
 fn official() -> &'static [Value] {
-    static M: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
-    macro_rules! load {($($m:literal),*)=>{vec![$(serde_json::from_str(include_str!(concat!("../../../../app/client/modules/",$m,"/plugin.json"))).expect($m)),*]}}
-    M.get_or_init(|| {
-        load!(
-            "themes",
-            "dragfloat",
-            "finder",
-            "radar",
-            "list",
-            "grid",
-            "quickshare",
-            "huaweishare",
-            "xiaomi",
-            "localsend",
-            "mta",
-            "mtav1",
-            "relay",
-            "clash",
-            "appleidplus"
-        )
-    })
+    // Plugin store and built-in module installer are removed in Anything Share.
+    &[]
 }
 impl Ui {
     pub fn fetch(&mut self, cx: &mut Context<Self>) {

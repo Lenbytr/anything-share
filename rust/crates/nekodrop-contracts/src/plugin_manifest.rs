@@ -975,56 +975,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn parses_all_fifteen_builtin_manifests() {
-        let dir = repo_root().join("app").join("client").join("modules");
-        let mut paths: Vec<PathBuf> = std::fs::read_dir(&dir)
-            .unwrap_or_else(|e| panic!("read {}: {e}", dir.display()))
-            .filter_map(|entry| entry.ok())
-            .map(|entry| entry.path().join("plugin.json"))
-            .filter(|path| path.is_file())
-            .collect();
-        paths.sort();
-        assert_eq!(paths.len(), 15, "expected 15 built-in manifests, got {paths:?}");
-
-        for path in paths {
-            let json = std::fs::read_to_string(&path)
-                .unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
-            let manifest = PluginManifest::parse(&json, true)
-                .unwrap_or_else(|e| panic!("parse {}: {e}", path.display()));
-            assert_eq!(manifest.api, PluginManifest::CURRENT_API);
-            assert!(manifest.builtin);
-            assert!(!manifest.id.is_empty());
-            assert!(manifest.id.starts_with("org.nekodrop."));
-            assert!(!manifest.module.is_empty(), "{} has no module", path.display());
-            assert!(
-                PluginManifest::pick_text(&manifest.name, "en").is_some(),
-                "{} has no display name",
-                path.display()
-            );
-            assert!(matches!(
-                manifest.kind.as_str(),
-                "transport" | "ui" | "account" | "integration"
-            ));
-        }
-    }
-
-    #[test]
-    fn builtin_manifest_texts_are_ui_string_keys() {
-        let path = repo_root()
-            .join("app")
-            .join("client")
-            .join("modules")
-            .join("clash")
-            .join("plugin.json");
-        let json = std::fs::read_to_string(path).unwrap();
-        let manifest = PluginManifest::parse(&json, true).unwrap();
-        assert_eq!(
-            PluginManifest::pick_text(&manifest.name, "en"),
-            Some("store.item.clash")
-        );
-    }
-
     const V1: &str = r#"{
         "api": 1,
         "id": "com.example.v1",
