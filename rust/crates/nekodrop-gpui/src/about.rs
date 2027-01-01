@@ -174,7 +174,7 @@ fn project(art: &Art, github: bool, cx: &mut Context<Ui>) -> Div {
         (
             926_010,
             "about.repo",
-            "zheznanohana/nekodrop",
+            "Lenbytr/anything-share",
             "",
             [
                 ("about.issues", "/issues"),
@@ -186,7 +186,7 @@ fn project(art: &Art, github: bool, cx: &mut Context<Ui>) -> Div {
         (
             926_020,
             "about.site",
-            "nekodrop.studiozhe.com",
+            "github.com/Lenbytr/anything-share",
             SITE,
             [
                 ("about.download", "/releases/latest"),
@@ -282,8 +282,8 @@ impl Ui {
         };
         head = head
             .child(logo)
-            .child(strong(txt(80., 29., 102., "nekodrop", 19., INK)))
-            .child(txt(184., 31., 140., nekodrop_core::APP_VERSION, 12., SUB))
+            .child(strong(txt(80., 29., 148., "Anything Share", 17., INK)))
+            .child(txt(230., 31., 110., nekodrop_core::APP_VERSION, 12., SUB))
             .child(forms::note(80., 47., 280., detail, status))
             .child(action)
             .child(link(

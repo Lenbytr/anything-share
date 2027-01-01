@@ -644,7 +644,7 @@ impl Ui {
             .child(icon(full - 12., 16., if opened { "\u{e70e}" } else { "\u{e70d}" }, 8., SUB));
         let _ = (pose, iris, pupil);
         // The rest of the bar, up to the right floating capsule, moves the window.
-        let switcher_reserve = if width >= 430. { 196. } else { 0. };
+        let switcher_reserve = if width >= 430. { 256. } else { 0. };
         let grip = (width - if skin::mac() { 40. } else { 76. + touch::close_gap() } - switcher_reserve - x - full).max(0.);
         root.child(
             at(x + full, header_y, grip, 39.).window_control_area(WindowControlArea::Drag),

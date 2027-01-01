@@ -128,7 +128,7 @@ fn is_sha256_hex(s: &str) -> bool {
 
 /// Parses GitHub `/releases` JSON and returns the newest eligible installer release
 /// strictly newer than `current`. Never returns a release without a `sha256:` digest
-/// or a valid `github.com/zheznanohana/nekodrop/releases/download/` asset URL.
+/// or a valid `github.com/Lenbytr/anything-share/releases/download/` asset URL.
 pub fn parse_releases(
     json: &str,
     current: NumericVersion,
@@ -164,7 +164,9 @@ pub fn parse_releases(
         };
         for a in assets {
             let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            if !name.starts_with("nekodrop-") || !name.ends_with("-setup.exe") {
+            if !(name.starts_with("AnythingShare-") || name.starts_with("nekodrop-"))
+                || !name.ends_with("-setup.exe")
+            {
                 continue;
             }
             let digest = a.get("digest").and_then(|v| v.as_str()).unwrap_or("");
@@ -597,7 +599,9 @@ fn parse_releases_with_prefix(
         };
         for a in assets {
             let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            if !name.starts_with("nekodrop-") || !name.ends_with("-setup.exe") {
+            if !(name.starts_with("AnythingShare-") || name.starts_with("nekodrop-"))
+                || !name.ends_with("-setup.exe")
+            {
                 continue;
             }
             let digest = a.get("digest").and_then(|v| v.as_str()).unwrap_or("");
@@ -876,6 +880,7 @@ async fn find_newer_from_web(
             return (true, None, None, None);
         }
         let mut sha = parse_html_sha256(&body);
+        let mut asset_name = format!("AnythingShare-{ver}-setup.exe");
         if sha.is_none() {
             let expanded_url = format!("{}/expanded_assets/{tag}", endpoints.releases_page);
             if let Ok(resp) = http
@@ -886,14 +891,22 @@ async fn find_newer_from_web(
             {
                 if resp.status().is_success() {
                     if let Ok(frag) = resp.text().await {
-                        sha = digest_from_expanded_assets(&frag, &format!("nekodrop-{ver}-setup.exe"));
+                    let new_name = format!("AnythingShare-{ver}-setup.exe");
+                    let old_name = format!("nekodrop-{ver}-setup.exe");
+                    if let Some(s) = digest_from_expanded_assets(&frag, &new_name) {
+                        asset_name = new_name;
+                        sha = Some(s);
+                    } else if let Some(s) = digest_from_expanded_assets(&frag, &old_name) {
+                        asset_name = old_name;
+                        sha = Some(s);
+                    }
                     }
                 }
             }
         }
         if let Some(sha) = sha {
             let dl_url = format!(
-                "{}{tag}/nekodrop-{ver}-setup.exe",
+                "{}{tag}/{asset_name}",
                 endpoints.download_url_prefix
             );
             return (
@@ -924,7 +937,7 @@ pub async fn download_verified_installer(
     progress: Option<&(dyn Fn(DownloadProgress) + Send + Sync)>,
 ) -> Result<PathBuf, String> {
     fs::create_dir_all(dest_dir).map_err(|e| format!("create update dir: {e}"))?;
-    let path = dest_dir.join(format!("nekodrop-{}-setup.exe", release.version));
+    let path = dest_dir.join(format!("AnythingShare-{}-setup.exe", release.version));
     let http = build_http_client(Duration::from_secs(600), "nekodrop-updater")?;
     let mut errors = Vec::new();
 

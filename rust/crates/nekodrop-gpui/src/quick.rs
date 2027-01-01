@@ -197,6 +197,23 @@ impl Ui {
             }));
             y += 30.;
         }
+        let has_update = self.state.update_tag.is_some();
+        let update_arg = self.state.update_tag.clone();
+        let update_lbl = L::t(if has_update { "update.now" } else { "store.checkUpdates" });
+        let update_row = at(10., y, 240., 30.)
+            .rounded_full()
+            .when(has_update, |d| d.bg(rgb(TINT)).border_1().border_color(rgb(TEAL)))
+            .hover(|s| s.bg(rgb(TINT)))
+            .child(icon(20., 15., "\u{e895}", 12., TEAL))
+            .child(strong(txt(34., 15., 200., update_lbl, 12., if has_update { TEAL } else { INK })));
+        menu = menu.child(click(update_row, 71127, cx, move |s, w, cx| {
+            s.quick_popup = None;
+            if !s.demo {
+                s.dispatch(live::Action::Update(update_arg.clone()));
+            }
+            s.navigate(Some(8), w, cx);
+        }));
+        y += 34.;
         let status = if lan_only { "LAN".to_owned() } else { channel_tip(wifi, self.demo) };
         menu = menu
             .child(at(12., y + 8., 238., 1.).bg(rgb(EDGE)))

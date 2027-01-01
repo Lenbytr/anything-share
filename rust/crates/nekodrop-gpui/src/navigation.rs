@@ -586,15 +586,18 @@ impl Ui {
             _ if skin::style().dark => ("\u{e708}", "nav.dark", "light"),
             _ => ("\u{e706}", "nav.light", "dark"),
         };
-        let active_id = match self.state.accent.to_ascii_lowercase().as_str() {
+        let accent_lc = self.state.accent.to_ascii_lowercase();
+        let active_id = match accent_lc.as_str() {
             "" | "tahoe" => "dusk",
             other => other,
         };
+        let has_update = self.state.update_tag.is_some();
+        let update_arg = self.state.update_tag.clone();
         // Unified Liquid Glass right-side system cluster capsule:
-        // [ ● Dusk | ● Android | ● PC  |  ☀/☾ ]
+        // [ ● Dusk | ● Android | ● PC  |  ↻  |  ☀/☾ ]
         let mut root = root;
         if width >= 430. {
-            let cap_w = 216.;
+            let cap_w = 248.;
             let cap_x = right - cap_w;
             let mut cap = at(cap_x, header_y + 5., cap_w, 32.)
                 .rounded_full()
@@ -639,7 +642,29 @@ impl Ui {
                 seg_x += seg_w + 2.;
             }
             cap = cap.child(at(seg_x + 2., 8., 1., 14.).bg(material::glass_border()));
-            let mode_btn = at(seg_x + 7., 3., 28., 24.)
+            // Update button (checks GitHub Releases or downloads available update)
+            let upd_btn = at(seg_x + 6., 3., 28., 24.)
+                .rounded_full()
+                .hover(|v| v.bg(rgb(TINT)))
+                .child(icon(14., 12., "\u{e895}", 12.5, if has_update { TEAL } else { SUB }))
+                .when(has_update, |d| {
+                    d.child(at(20., 3., 6., 6.).rounded_full().bg(rgb(TEAL)))
+                });
+            let upd_label = L::t(if has_update { "update.now" } else { "store.checkUpdates" });
+            cap = cap.child(
+                press(upd_btn, 94039, cx, move |s, w, cx| {
+                    s.quick_popup = None;
+                    s.plugin_peer = None;
+                    if s.demo {
+                        s.navigate(Some(8), w, cx);
+                    } else {
+                        s.dispatch(live::Action::Update(update_arg.clone()));
+                        s.navigate(Some(8), w, cx);
+                    }
+                })
+                .aria_label(upd_label),
+            );
+            let mode_btn = at(seg_x + 36., 3., 28., 24.)
                 .rounded_full()
                 .hover(|v| v.bg(rgb(TINT)))
                 .child(icon(14., 12., glyph, 13., SUB));
