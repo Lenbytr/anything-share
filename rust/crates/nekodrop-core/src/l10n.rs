@@ -40,6 +40,7 @@ const PACK_TR: &str = include_str!("../../../../app/client/Locales/tr.json");
 
 fn embedded_pack_json(code: &str) -> Option<&'static str> {
     match code {
+        "en" => Some(PACK_EN),
         "zh-Hant" => Some(PACK_ZH_HANT),
         "fr" => Some(PACK_FR),
         "es" => Some(PACK_ES),
@@ -58,7 +59,7 @@ fn packs() -> &'static HashMap<&'static str, HashMap<String, String>> {
     static PACKS: OnceLock<HashMap<&'static str, HashMap<String, String>>> = OnceLock::new();
     PACKS.get_or_init(|| {
         let mut map = HashMap::new();
-        for code in ["zh-Hant", "fr", "es", "ko", "ja", "ru", "uk", "th", "ar", "tr"] {
+        for code in ["en", "zh-Hant", "fr", "es", "ko", "ja", "ru", "uk", "th", "ar", "tr"] {
             if let Some(raw) = embedded_pack_json(code) {
                 let mut parsed: HashMap<String, String> = serde_json::from_str(raw).unwrap_or_default();
                 if code == "th" {
@@ -301,7 +302,7 @@ impl L {
 
         let all_packs = packs();
         let all_strings = strings_map();
-        for &code in &["zh-Hant", "fr", "es", "ko", "ja", "ru", "uk", "th", "ar", "tr"] {
+        for &code in &["en", "zh-Hant", "fr", "es", "ko", "ja", "ru", "uk", "th", "ar", "tr"] {
             if Self::detect(code, "de-DE") != code {
                 failures.push(format!("explicit locale {code} was not applied"));
             }
@@ -324,21 +325,6 @@ impl L {
                     failures.push(format!("{code}: unknown key {key}"));
                 }
             }
-        }
-
-        match serde_json::from_str::<HashMap<String, String>>(PACK_EN) {
-            Ok(exported) => {
-                if exported.len() != all_strings.len()
-                    || STRINGS
-                        .iter()
-                        .any(|&(k, _, en)| exported.get(k).map(String::as_str) != Some(en))
-                {
-                    failures.push(
-                        "Locales/en.json is out of date: run --export-locale-source".to_string(),
-                    );
-                }
-            }
-            Err(e) => failures.push(format!("invalid embedded en.json: {e}")),
         }
 
         if failures.is_empty() {
