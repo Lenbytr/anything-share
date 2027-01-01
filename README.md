@@ -2,16 +2,18 @@
 
 **Clean, Liquid Glass file sharing for Windows** — unifying **Apple AirDrop**, **Google Quick Share**, and **LocalSend v2.1** in a native **Rust + GPUI `=0.3.0`** desktop app.
 
-> Built as a focused fork of [zheznanohana/nekodrop](https://github.com/zheznanohana/nekodrop) (`GPL-2.0-only`).
+> A reimagined file-sharing experience for Windows, built on the open-source foundations of [NekoDrop](https://github.com/zheznanohana/nekodrop) and inspired by [LocalSend](https://github.com/localsend/localsend) (`GPL-2.0-only`).
 > **Current status:** pre-release candidate (`AppVersion 1.0.0` in `installer/nekodrop.iss`, Cargo workspace `0.1.0`, no official GitHub Release published yet).
 
 ## Why Anything Share?
 
 **Share without switching ecosystems.**
 
-Anything Share grew out of the need to bring together devices from different ecosystems. Instead of relying on a separate app for each transfer method, it aims to unite **AirDrop**, **Quick Share**, and **LocalSend** in a simple, cohesive Windows experience.
+Anything Share grew out of an everyday reality: a Windows PC as the central workstation, an iPhone as a daily companion, and the frequent need to receive files from Android phones (such as Samsung, Xiaomi, and other devices supporting Quick Share or LocalSend). Moving a photo or document used to mean sending it to yourself through WhatsApp, reaching for a USB drive or external disk, or juggling a separate app for each ecosystem.
 
-It builds on [NekoDrop](https://github.com/zheznanohana/nekodrop), keeping the essential protocols while simplifying the interface and features that do not contribute to everyday file sharing. Its goal is to make sending and receiving files between nearby devices more natural, direct, and accessible, with a visual experience consistent with [Anything Convert](https://github.com/Lenbytr/anything-convert). Cross-ecosystem interoperability is treated as a goal and an actively validated capability: **LocalSend transfers have already been tested on real devices**, while physical AirDrop and Quick Share hardware tests have not yet been completed.
+Apple AirDrop, Google Quick Share, and LocalSend each solve a distinct part of that problem. Anything Share reimagines them into one direct, intuitive Windows hub—eliminating messaging intermediaries and physical drives, while keeping a visual language consistent with [Anything Convert](https://github.com/Lenbytr/anything-convert).
+
+LocalSend played a direct role in shaping that vision as a favorite everyday tool for simple, local-first transfers. Building on the open-source foundations of NekoDrop, Anything Share preserves the essential protocols while stripping away interface clutter and focusing on the everyday sharing experience. Cross-ecosystem interoperability is approached transparently as a goal under active validation: **LocalSend transfers have already been tested on real devices**, while physical AirDrop and Quick Share hardware tests have not yet been completed (no universal compatibility or Xiaomi Share support is claimed).
 
 ## Features
 
@@ -48,6 +50,11 @@ GitHub Actions (`windows-2025`) runs:
 
 Minimum Windows target declared in `installer/nekodrop.iss`: `10.0.19041` (not yet independently verified on a clean Windows 10 VM).
 
+## Acknowledgements
+
+- **[LocalSend](https://github.com/localsend/localsend)** — Special thanks to **Tien Nam Do (`@Tienisto`)** and the LocalSend community for creating an extraordinary open-source app that directly inspired this hub's focus on simple, reliable, local-first sharing.
+- **[NekoDrop](https://github.com/zheznanohana/nekodrop)** — Heartfelt thanks to **`zheznanohana`** and all NekoDrop contributors for the open-source codebase foundation, protocol implementations, and Windows radio backends that make Anything Share possible.
+
 ## License
 
-Licensed under **GPL-2.0-only** (with the GPUI Apache-2.0 linking exception preserved from upstream `docs/GPUI.md`). Full credit to [zheznanohana/nekodrop](https://github.com/zheznanohana/nekodrop) and its upstream driver/protocol contributors.
+Licensed under **GPL-2.0-only** (with the GPUI Apache-2.0 linking exception preserved from upstream `docs/GPUI.md`). All upstream notices, credits, and applicable attributions to [zheznanohana/nekodrop](https://github.com/zheznanohana/nekodrop) and its driver/protocol contributors are preserved in full.
