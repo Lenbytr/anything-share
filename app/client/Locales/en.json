@@ -519,7 +519,7 @@
   "mode.ondemand.short": "AirDrop only when sharing",
   "mode.off.short": "AirDrop off",
   "mode.recommended": "Recommended",
-  "mode.concurrent.more": "Switch Wi-Fi networks from the Wi-Fi panel in Anything Share.",
+  "mode.concurrent.more": "Switch Wi-Fi here (for enterprise Wi-Fi, connect in Windows first).",
   "mode.ondemand.more": "Windows regains Wi-Fi automatically right after the transfer.",
   "mode.concurrent.unsupported": "This card can’t stay online while using AirDrop",
   "mode.fallback.card": "This card can’t do both at once, so Anything Share is running as “AirDrop only when sharing”.",

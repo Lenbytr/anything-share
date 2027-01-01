@@ -452,7 +452,7 @@
   "mode.ondemand.short": "Bajo demanda",
   "mode.off.short": "Solo LAN",
   "mode.recommended": "Recomendado",
-  "mode.concurrent.more": "Cambia de red Wi-Fi desde el panel Wi-Fi de Anything Share.",
+  "mode.concurrent.more": "Cambia de Wi-Fi aquí (en redes de empresa, conéctate primero en Windows).",
   "mode.ondemand.more": "Al terminar la transferencia, Windows recupera tu Wi-Fi automáticamente.",
   "mode.concurrent.unsupported": "Esta tarjeta no puede mantener la conexión mientras usa AirDrop",
   "mode.fallback.card": "Esta tarjeta usa modo «Bajo demanda» automáticamente.",
