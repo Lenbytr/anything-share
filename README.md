@@ -13,7 +13,9 @@ Anything Share grew out of an everyday reality: a Windows PC as the central work
 
 Apple AirDrop, Google Quick Share, and LocalSend each solve a distinct part of that problem. Anything Share reimagines them into one direct, intuitive Windows hub—eliminating messaging intermediaries and physical drives, while keeping a visual language consistent with [Anything Convert](https://github.com/Lenbytr/anything-convert).
 
-LocalSend played a direct role in shaping that vision as a favorite everyday tool for simple, local-first transfers. Building on the open-source foundations of NekoDrop, Anything Share preserves the essential protocols while stripping away interface clutter and focusing on the everyday sharing experience. Cross-ecosystem interoperability is approached transparently as a goal under active validation: **LocalSend transfers have already been tested on real devices**, while physical AirDrop and Quick Share hardware tests have not yet been completed (no universal compatibility or Xiaomi Share support is claimed).
+LocalSend played both a creative and a technical role in shaping this project: beyond inspiring the hub's focus on simple, local-first transfers, its open protocol is part of Anything Share's interoperability. Anything Share includes a native Rust engine (`nekodrop-localsend`) compatible with the **LocalSend v2.1 protocol specification**, enabling direct transfers with the official LocalSend app on other devices. To keep provenance clear: this refers to protocol compatibility rather than reusing the official Flutter app's source code—the Rust implementation originates from the open-source foundations of NekoDrop.
+
+Building on those foundations, Anything Share preserves the essential protocols while stripping away interface clutter and focusing on the everyday sharing experience. Cross-ecosystem interoperability is approached transparently as a goal under active validation: **LocalSend transfers have already been tested on real devices**, while physical AirDrop and Quick Share hardware tests have not yet been completed (no universal compatibility or Xiaomi Share support is claimed).
 
 ## Features
 
@@ -52,7 +54,7 @@ Minimum Windows target declared in `installer/nekodrop.iss`: `10.0.19041` (not y
 
 ## Acknowledgements
 
-- **[LocalSend](https://github.com/localsend/localsend)** — Special thanks to **Tien Nam Do (`@Tienisto`)** and the LocalSend community for creating an extraordinary open-source app that directly inspired this hub's focus on simple, reliable, local-first sharing.
+- **[LocalSend](https://github.com/localsend/localsend)** — Special thanks to **Tien Nam Do (`@Tienisto`)** and the LocalSend community for creating an extraordinary open-source app and defining the open **LocalSend v2.1 protocol**. LocalSend both inspired this hub and powers part of its interoperability through a protocol-compatible native Rust engine (`nekodrop-localsend`, originating from NekoDrop rather than the official Flutter codebase) that communicates directly with the official LocalSend app on other devices.
 - **[NekoDrop](https://github.com/zheznanohana/nekodrop)** — Heartfelt thanks to **`zheznanohana`** and all NekoDrop contributors for the open-source codebase foundation, protocol implementations, and Windows radio backends that make Anything Share possible.
 
 ## License
