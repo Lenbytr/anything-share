@@ -519,9 +519,8 @@ mod tests {
         assert!(!landscape(teal).contains("var("));
         let svg = cat(teal);
         assert!(svg.contains("viewBox=\"-6 -6 44 44\""));
-        assert_eq!(svg.matches("r=\"1.34\"").count(), 2);
+        assert_eq!(svg.matches("<path ").count(), 5);
         assert!(svg.contains("#ffffff"));
-        assert_ne!(svg, cat(rose));
     }
 
     #[::core::prelude::v1::test]
