@@ -589,15 +589,17 @@ impl Ui {
         let accent_lc = self.state.accent.to_ascii_lowercase();
         let active_id = match accent_lc.as_str() {
             "" | "tahoe" => "dusk",
+            "android" => "forest",
+            "pc" => "vulcan",
             other => other,
         };
         let has_update = self.state.update_tag.is_some();
         let update_arg = self.state.update_tag.clone();
         // Unified Liquid Glass right-side system cluster capsule:
-        // [ ● Dusk | ● Android | ● PC  |  ↻  |  ☀/☾ ]
+        // [ ● Dusk | ● Forest | ● Vulcan  |  ↻  |  ☀/☾ ]
         let mut root = root;
         if width >= 430. {
-            let cap_w = 248.;
+            let cap_w = 266.;
             let cap_x = right - cap_w;
             let mut cap = at(cap_x, header_y + 5., cap_w, 32.)
                 .rounded_full()
@@ -607,9 +609,9 @@ impl Ui {
                 .shadow(material::glass_shadow(false));
             let mut seg_x = 4.;
             for (i, (id, label_txt, dot_hex, seg_w)) in [
-                ("dusk", "Dusk", 0x5ea2ff, 54.),
-                ("android", "Android", 0x34d399, 68.),
-                ("pc", "PC", 0xff5a5f, 44.),
+                ("dusk", "Dusk", 0x5ea2ff, 56.),
+                ("forest", "Forest", 0x34d399, 64.),
+                ("vulcan", "Vulcan", 0xff5a5f, 64.),
             ]
             .into_iter()
             .enumerate()

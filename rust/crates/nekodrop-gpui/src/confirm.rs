@@ -117,7 +117,7 @@ fn show(
                 placement::place(win, rect);
             }
             placement::install_caption(win, false, false);
-            win.set_window_title("NekoDrop");
+            win.set_window_title("Anything Share");
             cx.new(move |cx| {
                 let focus = cx.focus_handle();
                 focus.focus(win,cx);

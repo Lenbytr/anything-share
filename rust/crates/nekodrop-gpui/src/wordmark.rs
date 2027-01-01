@@ -580,32 +580,23 @@ impl Ui {
         }
         let header_y = skin::layout().header_y(height);
         let opened = self.quick_popup.is_some();
-        // Official Anything Share emblem (adapts to light/dark mode) or custom theme art.
+        // Official Anything Share white frosted glass emblem (used in both light and dark modes).
         let art = parts::brand_art(17., 14., 22.).unwrap_or_else(|| {
-            static LIGHT: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
-            static DARK: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
-            let logo = if skin::style().dark {
-                DARK.get_or_init(|| {
-                    std::sync::Arc::new(Image::from_bytes(
-                        ImageFormat::Png,
-                        include_bytes!("../../../../app/assets/anything-share-dark.png").to_vec(),
-                    ))
-                })
-            } else {
-                LIGHT.get_or_init(|| {
+            static LOGO: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
+            let logo = LOGO
+                .get_or_init(|| {
                     std::sync::Arc::new(Image::from_bytes(
                         ImageFormat::Png,
                         include_bytes!("../../../../app/assets/anything-share-light.png").to_vec(),
                     ))
                 })
-            }
-            .clone();
-            at(6., 4., 20., 20.)
-                .rounded(px(5.))
+                .clone();
+            at(6., 5., 22., 22.)
+                .rounded(px(6.))
                 .overflow_hidden()
                 .child(img(logo).size_full().object_fit(ObjectFit::Contain))
         });
-        let start = 30.;
+        let start = 33.;
         let brand = "Anything Share";
         let brand_w = pages::measure_text(cx, brand, 13., FontWeight::SEMIBOLD).clamp(88., 118.);
         let dot_color = match mood {
@@ -644,7 +635,7 @@ impl Ui {
             .child(icon(full - 12., 16., if opened { "\u{e70e}" } else { "\u{e70d}" }, 8., SUB));
         let _ = (pose, iris, pupil);
         // The rest of the bar, up to the right floating capsule, moves the window.
-        let switcher_reserve = if width >= 430. { 256. } else { 0. };
+        let switcher_reserve = if width >= 430. { 274. } else { 0. };
         let grip = (width - if skin::mac() { 40. } else { 76. + touch::close_gap() } - switcher_reserve - x - full).max(0.);
         root.child(
             at(x + full, header_y, grip, 39.).window_control_area(WindowControlArea::Drag),

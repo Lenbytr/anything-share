@@ -6,8 +6,8 @@ pub(crate) fn builtins() -> &'static [Value] {
     PACKS.get_or_init(|| {
         packs!(
             "dusk",
-            "android",
-            "pc"
+            "forest",
+            "vulcan"
         )
     })
 }

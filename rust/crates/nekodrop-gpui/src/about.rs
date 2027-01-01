@@ -63,11 +63,8 @@ impl Art {
         CACHE.with_borrow_mut(|cache| {
             if cache.as_ref().is_none_or(|art| art.accent != accent || art.dark != dark) {
                 let svg = |s: String| Arc::new(Image::from_bytes(ImageFormat::Svg, s.into_bytes()));
-                let logo_bytes: &[u8] = if dark {
-                    include_bytes!("../../../../app/assets/anything-share-dark.png")
-                } else {
-                    include_bytes!("../../../../app/assets/anything-share-light.png")
-                };
+                let logo_bytes: &[u8] =
+                    include_bytes!("../../../../app/assets/anything-share-light.png");
                 *cache = Some(Arc::new(Self {
                     accent,
                     dark,

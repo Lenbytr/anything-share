@@ -427,7 +427,7 @@
   "set.followApp": "Follow app language",
   "set.sortReceivedFiles": "Organize received files by type",
   "set.folder": "Save received files to",
-  "set.accentHint": "Dusk (blue), Android (green), or PC (red)",
+  "set.accentHint": "Dusk (blue), Forest (green), or Vulcan (red)",
   "set.startup": "Start when I sign in to Windows",
   "set.quitOnHomeClose": "Quit when closing the Home panel",
   "set.quitOnHomeCloseHint": "Off: keeps running quietly in the tray",

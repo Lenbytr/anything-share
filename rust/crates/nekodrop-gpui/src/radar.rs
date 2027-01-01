@@ -1372,7 +1372,7 @@ impl Ui {
                     16.,
                     height - 25.,
                     250.,
-                    if self.demo{format!("{} · Win+Shift+D",L::t("send.hint"))}else if self.state.hotkey.is_empty(){L::t("send.hint")}else{format!("{} · {}",L::t("send.hint"),self.state.hotkey)},
+                    if self.demo{format!("{} · Ctrl+Alt+S",L::t("send.hint"))}else if self.state.hotkey.is_empty(){L::t("send.hint")}else{format!("{} · {}",L::t("send.hint"),self.state.hotkey)},
                     12.,
                     SUB,
                 ))

@@ -1,20 +1,20 @@
 {
   "schemaVersion": 3,
-  "id": "pc",
+  "id": "vulcan",
   "order": 3,
   "kind": "skin",
   "base": "fluent",
   "mode": "auto",
   "brandMark": "airdrop",
   "name": {
-    "en": "PC",
-    "es": "PC",
-    "zh": "PC"
+    "en": "Vulcan",
+    "es": "Vulcan",
+    "zh": "Vulcan"
   },
   "description": {
-    "en": "Deep obsidian-crimson Liquid Glass with bold red contrast and crisp Windows typography",
-    "es": "Base oscura obsidiana con contrastes rojos vibrantes y tipografía nítida",
-    "zh": "深邃暗红基底与醒目绯红液态玻璃对比"
+    "en": "Deep obsidian-crimson Liquid Glass with bold volcanic red contrast",
+    "es": "Base oscura obsidiana con contrastes rojo volcánico Liquid Glass",
+    "zh": "深邃暗红基底与醒目熔岩红液态玻璃对比"
   },
   "chrome": {
     "backdrop": "acrylic",

@@ -18,7 +18,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 
 pub const HOTKEY_ID: i32 = 0x6E6B; // "nk"
-pub const DEFAULT_HOTKEY: &str = "Win+Shift+D";
+pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+S";
 
 /// Parses `"Ctrl+Alt+K"` / `"Win+Shift+D"` into `(modifiers, vk)`.
 /// Requires at least one modifier and one non-modifier key.

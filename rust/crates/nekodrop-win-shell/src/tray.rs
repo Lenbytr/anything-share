@@ -548,9 +548,9 @@ pub fn tray_receive_status(snapshot: &ShellUiSnapshot) -> (TrayReceiveState, Str
 
 pub fn tray_hover_text(label: &str) -> String {
     if label.is_empty() {
-        "nekodrop".to_string()
+        "Anything Share".to_string()
     } else {
-        format!("nekodrop — {label}")
+        format!("Anything Share — {label}")
     }
 }
 

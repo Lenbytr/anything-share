@@ -472,10 +472,11 @@ pub fn changed(prev: &live::Snapshot, s: &live::Snapshot) -> bool {
         || !std::sync::Arc::ptr_eq(&prev.themes, &s.themes)
 }
 fn selected(s: &live::Snapshot) -> &Value {
-    let wanted = if s.accent.eq_ignore_ascii_case("tahoe") || s.accent.is_empty() {
-        "dusk"
-    } else {
-        s.accent.as_str()
+    let wanted = match s.accent.to_ascii_lowercase().as_str() {
+        "" | "tahoe" => "dusk",
+        "android" => "forest",
+        "pc" => "vulcan",
+        other => other,
     };
     s.themes
         .iter()
@@ -743,37 +744,23 @@ fn swatch(t: &Value, sys: (bool, u32)) -> Div {
                 .size_full(),
             );
         } else if !stops.is_empty() {
-            // A GPUI linear_gradient has only two stops. Generate a local vector
-            // disc from numeric channels, never concatenate supplied XML.
-            let coord = |key: &str, i: usize, default: f64| {
-                v[key][i].as_f64().unwrap_or(default).clamp(0., 1.)
-            };
-            let mut svg = format!(
-                r#"<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 18 18"><defs><linearGradient id="g" x1="{}" y1="{}" x2="{}" y2="{}">"#,
-                coord("start", 0, 0.),
-                coord("start", 1, 0.),
-                coord("end", 0, 1.),
-                coord("end", 1, 1.)
-            );
-            for stop in stops.iter().take(128) {
-                let offset = stop["offset"].as_f64().unwrap_or_default().clamp(0., 1.);
-                // GPUI 0.2.2 SVG ImageDecoder hands RGBA to the BGRA atlas
-                // without the channel swap used by its PNG path.
-                let color = hex(&stop["color"], base).unwrap_or(base).swap_bytes() >> 8;
-                svg.push_str(&format!(
-                    r##"<stop offset="{offset}" stop-color="#{color:06x}"/>"##
-                ));
-            }
-            svg.push_str(
-                r#"</linearGradient></defs><circle cx="9" cy="9" r="9" fill="url(#g)"/></svg>"#,
-            );
-            return div().size(px(18.)).child(
-                img(std::sync::Arc::new(Image::from_bytes(
-                    ImageFormat::Svg,
-                    svg.into_bytes(),
-                )))
-                .size_full(),
-            );
+            // Native GPUI gradient disc (avoids GPUI 0.2.2 SVG decoder BGRA channel swap).
+            let c0 = hex(&stops[0]["color"], base).unwrap_or(base);
+            let c1 = stops
+                .last()
+                .and_then(|s| hex(&s["color"], base))
+                .unwrap_or(c0);
+            let angle = v["angle"].as_f64().unwrap_or(135.) as f32;
+            return div()
+                .size(px(16.))
+                .rounded_full()
+                .bg(linear_gradient(
+                    angle,
+                    linear_color_stop(gpui::rgb(c0), 0.),
+                    linear_color_stop(gpui::rgb(c1), 1.),
+                ))
+                .border_1()
+                .border_color(gpui::hsla(0., 0., 1., 0.32));
         }
     }
     dot
@@ -856,57 +843,15 @@ impl Ui {
               .aria_toggled(if active { Toggled::True } else { Toggled::False }));
         }
         let dy=y-52.;
-        let h=124.+dy;
-        cards=cards.child(at(0.,0.,forms::WIDTH,h)
-             .drag_over::<ExternalPaths>(|style,drop,_,_| {
-                 let paths=Ui::paths(drop);
-                 if paths.len()==1 && [".nekotheme",".nekotheme.json"].iter().any(|ext|paths[0].to_ascii_lowercase().ends_with(ext)){
-                     style.bg(rgb(TINT))
-                 }else{style}
-             })).child(forms::rule(32.,0.)).child(dots)
-            .child(strong(txt(32., 20., 188., L::t("set.accent"), 13., INK)))
-            .child(txt(220., 20., 180., selected.map(title).unwrap_or_default().to_owned(), 12., SUB).justify_end())
-            .child(txt(32., 40., 490., L::t("set.accentHint"), 12., SUB))
-            .child(click(
-                txt(410., 20., 110., L::t("set.themeFolder"), 12., TEAL).justify_end(),
-                17002,
-                cx,
-                |s, _, cx| s.perform("open_themes", Value::Null, cx),
-            ))
-            .child(txt(
-                31.,
-                100. + dy,
-                hint_w,
-                L::t("set.themeDropHint"),
-                11.,
-                SUB,
-            ))
-            .child(click(
-                button(import_x, 86. + dy, import_w, 28., import_label, false),
-                17001,
-                cx,
-                |s, _, cx| s.perform("import_theme_dialog", Value::Null, cx),
-            ));
-        if let Some(remove_label) = remove_label {
-            let key = choice.to_owned();
-            let caption = title(selected.unwrap()).to_string();
-            cards = cards.child(click(
-                button(remove_x, 86. + dy, remove_w, 28., remove_label, false),
-                17003,
-                cx,
-                move |_s, w, cx| {
-                    let payload = json!({"id": key});
-                    confirm::open(
-                        cx,
-                        w,
-                        L::f("set.themeRemoveAsk", &[&caption]),
-                        L::t("set.themeRemove"),
-                        move |s, cx| s.perform("remove_custom_theme", payload, cx),
-                    );
-                },
-            ));
-        }
-        self.art_controls(cards, h, selected, cx)
+        let h = 94. + dy;
+        let _ = (import_label, import_x, import_w, remove_label, remove_x, remove_w, hint_w, custom);
+        cards = cards
+            .child(at(0., 0., forms::WIDTH, h))
+            .child(forms::rule(32., 0.))
+            .child(dots)
+            .child(strong(txt(32., 20., 220., L::t("set.accent"), 13., INK)))
+            .child(txt(32., 40., 490., L::t("set.accentHint"), 12., SUB));
+        (cards, h)
     }
     /// Pictures, icons and font of the current theme, each replaceable alone.
     fn art_controls(&self, mut d: Div, top: f32, theme: Option<&Value>, cx: &mut Context<Self>) -> (Div, f32) {
@@ -1047,14 +992,14 @@ mod tests {
         assert_eq!(dusk_dark.map(TEAL), 0x5ea2ff);
         assert_eq!(dusk_dark.map(ON_ACCENT), 0x061121);
         assert_eq!(Palette::new(&find("dusk"), light).map(TEAL), 0x007aff);
-        let android_dark = Palette::new(&find("android"), dark);
-        assert_eq!(android_dark.map(TEAL), 0x34d399);
-        assert_eq!(android_dark.map(ON_ACCENT), 0x042419);
-        assert_eq!(Palette::new(&find("android"), light).map(TEAL), 0x059669);
-        let pc_dark = Palette::new(&find("pc"), dark);
-        assert_eq!(pc_dark.map(TEAL), 0xff5a5f);
-        assert_eq!(pc_dark.map(ON_ACCENT), 0x240608);
-        assert_eq!(Palette::new(&find("pc"), light).map(TEAL), 0xdc2626);
+        let forest_dark = Palette::new(&find("forest"), dark);
+        assert_eq!(forest_dark.map(TEAL), 0x34d399);
+        assert_eq!(forest_dark.map(ON_ACCENT), 0x042419);
+        assert_eq!(Palette::new(&find("forest"), light).map(TEAL), 0x059669);
+        let vulcan_dark = Palette::new(&find("vulcan"), dark);
+        assert_eq!(vulcan_dark.map(TEAL), 0xff5a5f);
+        assert_eq!(vulcan_dark.map(ON_ACCENT), 0x240608);
+        assert_eq!(Palette::new(&find("vulcan"), light).map(TEAL), 0xdc2626);
         let overrides = json!({"mode":"dark","colors":{"Text":"#FFFFFF","Accent":"#112233"},
             "dark":{"colors":{"Accent":"#123ABC","Border":"@Text:0.18"}}});
         let p = Palette::new(&overrides, light);
@@ -1062,7 +1007,7 @@ mod tests {
         assert_eq!(p.map(EDGE), mix(0x202226, 0xffffff, 0.18));
         assert_eq!(
             builtins().iter().map(id).collect::<Vec<_>>(),
-            ["dusk", "android", "pc"]
+            ["dusk", "forest", "vulcan"]
         );
     }
     #[test]

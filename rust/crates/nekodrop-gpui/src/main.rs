@@ -729,12 +729,17 @@ impl Ui {
         let dark = skin::style().dark;
         let ambient_a = {
             let mut c = rgb(TEAL);
-            c.a = if dark { 0.16 } else { 0.11 };
+            c.a = if dark { 0.34 } else { 0.22 };
             c
         };
         let ambient_b = {
-            let mut c = rgb(skin::mix(skin::raw(TEAL), if dark { 0x6366f1 } else { 0x38bdf8 }, 0.35));
-            c.a = if dark { 0.11 } else { 0.08 };
+            let mut c = rgb(skin::mix(skin::raw(TEAL), if dark { 0x6366f1 } else { 0x38bdf8 }, 0.30));
+            c.a = if dark { 0.26 } else { 0.16 };
+            c
+        };
+        let ambient_c = {
+            let mut c = rgb(TEAL);
+            c.a = if dark { 0.18 } else { 0.10 };
             c
         };
         let clear_stop = {
@@ -742,8 +747,16 @@ impl Ui {
             c.a = 0.;
             c
         };
-        let base_top = rgb(skin::mix(skin::raw(BG), if dark { 0x0b1020 } else { 0xffffff }, if dark { 0.35 } else { 0.25 }));
-        let base_bot = rgb(skin::mix(skin::raw(BG), if dark { 0x020306 } else { skin::raw(TINT) }, if dark { 0.4 } else { 0.22 }));
+        let base_top = {
+            let mut c = rgb(skin::mix(skin::raw(BG), if dark { 0x0b1224 } else { 0xffffff }, if dark { 0.42 } else { 0.30 }));
+            c.a = if dark { 0.32 } else { 0.38 };
+            c
+        };
+        let base_bot = {
+            let mut c = rgb(skin::mix(skin::raw(BG), if dark { 0x020306 } else { skin::raw(TINT) }, if dark { 0.45 } else { 0.28 }));
+            c.a = if dark { 0.40 } else { 0.46 };
+            c
+        };
         let root = div()
             .size_full()
             .relative()
@@ -757,9 +770,9 @@ impl Ui {
                     linear_color_stop(base_bot, 1.),
                 )),
             )
-            // Atmospheric Liquid Glass glow orbs tinted by active theme (Dusk blue / Android green / PC red).
+            // Luminous Liquid Glass ambient silk orbs (Dusk blue / Forest green / Vulcan red).
             .child(
-                at(-90., -110., 420., 420.)
+                at(-110., -120., 480., 480.)
                     .rounded_full()
                     .bg(linear_gradient(
                         135.,
@@ -768,12 +781,21 @@ impl Ui {
                     )),
             )
             .child(
-                at(width - 260., height - 240., 400., 400.)
+                at(width - 290., height - 260., 440., 440.)
                     .rounded_full()
                     .bg(linear_gradient(
                         315.,
                         linear_color_stop(ambient_b, 0.),
-                        linear_color_stop(clear_stop, 0.8),
+                        linear_color_stop(clear_stop, 0.78),
+                    )),
+            )
+            .child(
+                at(width * 0.18, height * 0.28, 340., 340.)
+                    .rounded_full()
+                    .bg(linear_gradient(
+                        180.,
+                        linear_color_stop(ambient_c, 0.),
+                        linear_color_stop(clear_stop, 0.82),
                     )),
             )
             .children(parts::window_art(width, height))

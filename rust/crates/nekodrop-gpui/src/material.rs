@@ -164,8 +164,8 @@ fn wash(mode: Mode, dark: bool, active: bool) -> f32 {
     match mode {
         Mode::Solid => 1.,
         Mode::Acrylic if !active => 1.,
-        Mode::Acrylic if dark => 0.94,
-        Mode::Acrylic => 0.92,
+        Mode::Acrylic if dark => 0.72,
+        Mode::Acrylic => 0.74,
         Mode::Mica | Mode::Tabbed => 0.,
     }
 }
@@ -176,22 +176,29 @@ pub fn surface(key: u32) -> Background {
     if style.mode == Mode::Solid || !matches!(key, CARD | PANEL) {
         return solid_background(base);
     }
-    // 145-degree Liquid Glass sheen: subtle lit specular top-left fading into translucent body.
+    // Pronounced Apple Liquid Glass sheen: luminous frosted white specular wash
+    // tapering diagonally into a translucent tinted glass body.
     let mut top = base;
-    let amount = if style.dark { 0.085 } else { 0.42 };
+    let amount = if style.dark { 0.16 } else { 0.62 };
     top.r += (1. - base.r) * amount;
     top.g += (1. - base.g) * amount;
     top.b += (1. - base.b) * amount;
-    top.a = if style.dark { 0.88 } else { 0.90 };
-    base.a = if key == PANEL {
-        if style.dark { 0.78 } else { 0.84 }
-    } else if style.dark {
+    top.a = if style.dark {
+        if key == PANEL { 0.56 } else { 0.52 }
+    } else if key == PANEL {
         0.74
     } else {
-        0.86
+        0.78
+    };
+    base.a = if style.dark {
+        if key == PANEL { 0.36 } else { 0.32 }
+    } else if key == PANEL {
+        0.54
+    } else {
+        0.58
     };
     linear_gradient(
-        145.,
+        135.,
         linear_color_stop(top, 0.),
         linear_color_stop(base, 1.),
     )
@@ -201,14 +208,14 @@ pub fn glass_capsule() -> Background {
     let style = skin::style();
     let mut base = rgb(CARD);
     let mut top = base;
-    let lift = if style.dark { 0.11 } else { 0.55 };
+    let lift = if style.dark { 0.22 } else { 0.72 };
     top.r += (1. - base.r) * lift;
     top.g += (1. - base.g) * lift;
     top.b += (1. - base.b) * lift;
-    top.a = if style.dark { 0.86 } else { 0.92 };
-    base.a = if style.dark { 0.76 } else { 0.86 };
+    top.a = if style.dark { 0.62 } else { 0.84 };
+    base.a = if style.dark { 0.38 } else { 0.64 };
     linear_gradient(
-        145.,
+        135.,
         linear_color_stop(top, 0.),
         linear_color_stop(base, 1.),
     )
@@ -217,47 +224,49 @@ pub fn glass_capsule() -> Background {
 pub fn glass_border() -> Rgba {
     let style = skin::style();
     if style.dark {
-        let mut c = rgb(EDGE);
-        c.r += (1. - c.r) * 0.22;
-        c.g += (1. - c.g) * 0.22;
-        c.b += (1. - c.b) * 0.22;
-        c.a = 0.72;
-        c
+        // Bright specular rim matching Apple Liquid Glass
+        gpui::Rgba { r: 1., g: 1., b: 1., a: 0.26 }
     } else {
-        let mut c = rgb(EDGE);
-        c.a = 0.85;
-        c
+        gpui::Rgba { r: 1., g: 1., b: 1., a: 0.88 }
     }
 }
 
 pub fn glass_shadow(heavy: bool) -> Vec<gpui::BoxShadow> {
     let dark = skin::style().dark;
     let (a1, a2) = match (dark, heavy) {
-        (true, true) => (0.48, 0.22),
-        (true, false) => (0.34, 0.16),
-        (false, true) => (0.14, 0.06),
-        (false, false) => (0.09, 0.04),
+        (true, true) => (0.58, 0.28),
+        (true, false) => (0.42, 0.20),
+        (false, true) => (0.18, 0.08),
+        (false, false) => (0.11, 0.05),
     };
-    let top_rim = if dark { 0.22 } else { 0.65 };
+    let top_rim = if dark { 0.42 } else { 0.90 };
+    let bot_rim = if dark { 0.12 } else { 0.10 };
     vec![
         gpui::BoxShadow {
             inset: false,
             color: gpui::hsla(0., 0., 0., a1),
-            offset: gpui::point(gpui::px(0.), gpui::px(if heavy { 12. } else { 6. })),
-            blur_radius: gpui::px(if heavy { 28. } else { 16. }),
-            spread_radius: gpui::px(-2.),
+            offset: gpui::point(gpui::px(0.), gpui::px(if heavy { 14. } else { 8. })),
+            blur_radius: gpui::px(if heavy { 32. } else { 20. }),
+            spread_radius: gpui::px(-3.),
         },
         gpui::BoxShadow {
             inset: false,
             color: gpui::hsla(0., 0., 0., a2),
             offset: gpui::point(gpui::px(0.), gpui::px(2.)),
-            blur_radius: gpui::px(6.),
+            blur_radius: gpui::px(8.),
             spread_radius: gpui::px(0.),
         },
         gpui::BoxShadow {
             inset: true,
             color: gpui::hsla(0., 0., 1., top_rim),
             offset: gpui::point(gpui::px(0.), gpui::px(1.)),
+            blur_radius: gpui::px(1.),
+            spread_radius: gpui::px(0.),
+        },
+        gpui::BoxShadow {
+            inset: true,
+            color: gpui::hsla(0., 0., 0., bot_rim),
+            offset: gpui::point(gpui::px(0.), gpui::px(-1.)),
             blur_radius: gpui::px(0.),
             spread_radius: gpui::px(0.),
         },
@@ -287,7 +296,7 @@ mod tests {
                 assert_eq!(wash(Mode::Solid, dark, active), 1.);
                 assert_eq!(wash(Mode::Mica, dark, active), 0.);
             }
-            assert!((0.9..0.98).contains(&wash(Mode::Acrylic, dark, true)));
+            assert!((0.7..0.98).contains(&wash(Mode::Acrylic, dark, true)));
             assert_eq!(wash(Mode::Acrylic, dark, false), 1.);
         }
     }
@@ -295,7 +304,7 @@ mod tests {
     fn builtins_and_overrides_respect_system_policy() {
         for t in skin::builtins() {
             let expected = match skin::id(&t) {
-                "dusk" | "android" | "pc" | "macos" => Mode::Acrylic,
+                "dusk" | "forest" | "vulcan" | "android" | "pc" | "macos" => Mode::Acrylic,
                 "ink" | "comic" => Mode::Solid,
                 _ => Mode::Mica,
             };

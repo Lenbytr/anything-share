@@ -1,20 +1,20 @@
 {
   "schemaVersion": 3,
-  "id": "android",
+  "id": "forest",
   "order": 2,
   "kind": "skin",
   "base": "fluent",
   "mode": "auto",
   "brandMark": "airdrop",
   "name": {
-    "en": "Android",
-    "es": "Android",
-    "zh": "Android"
+    "en": "Forest",
+    "es": "Forest",
+    "zh": "Forest"
   },
   "description": {
-    "en": "Deep emerald-black Liquid Glass with vibrant green contrast and rounded pill geometry",
-    "es": "Base oscura esmeralda con contrastes verdes vibrantes y geometría redondeada",
-    "zh": "深邃暗绿基底与活力翠绿液态玻璃对比"
+    "en": "Deep emerald-black Liquid Glass with vibrant forest green contrast",
+    "es": "Base oscura esmeralda con contrastes verde bosque Liquid Glass",
+    "zh": "深邃暗绿基底与活力森林绿液态玻璃对比"
   },
   "chrome": {
     "backdrop": "acrylic",

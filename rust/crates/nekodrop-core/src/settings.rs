@@ -13,7 +13,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 /// The shortcut used when `HotkeyKeys` is missing from the file.
-pub const DEFAULT_HOTKEY: &str = "Win+Shift+D";
+pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+S";
 
 /// Explicit allowlist of PascalCase settings keys accepted by `SettingsRepository::update_and_load`.
 pub const KNOWN_SETTINGS_KEYS: &[&str] = &[
