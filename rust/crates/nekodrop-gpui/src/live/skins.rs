@@ -386,7 +386,7 @@ mod tests {
             zip.finish().unwrap();
         };
         let args = json!({"path":path});
-        pack("rose", "1");
+        pack("tahoe", "1");
         assert!(d.call("theme_file", &args).await.is_err());
         assert_eq!(d.core.settings().unwrap().accent, "Old");
         pack("pearl", "1");

@@ -21,11 +21,7 @@
     "corners": "round"
   },
   "accent": {
-    "system": true,
-    "light": "#0067C0",
-    "lightOn": "#FFFFFF",
-    "dark": "#60CDFF",
-    "darkOn": "#001E30"
+    "system": true
   },
   "swatch": {
     "type": "gradient",

@@ -201,7 +201,7 @@ mod tests {
         fs::create_dir_all(&folder).unwrap();
         let shot = dir.path().join("shot.png");
         image::RgbaImage::from_pixel(16, 16, image::Rgba([1, 2, 3, 200])).save(&shot).unwrap();
-        let builtin = crate::skin::builtins().into_iter().find(|t| t["id"] == "comic").unwrap();
+        let builtin = crate::skin::builtins().into_iter().find(|t| t["id"] == "tahoe").unwrap();
         let first = change(&folder, &builtin, "windowBackground", Some(&shot), &folder.join("my-theme.nekotheme")).unwrap();
         let t = packs::load(&first).unwrap();
         assert_eq!((&t["id"], &t["editable"]), (&json!("my-theme"), &json!(true)));
