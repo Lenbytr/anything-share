@@ -760,7 +760,7 @@ fn replace_ascii_case_insensitive(haystack: &str, needle: &str, replacement: &st
 mod tests {
     use super::*;
 
-    const PASSPHRASE: &str = "anything-share-test";
+    const PASSPHRASE: &str = "nekodrop-test"; // passphrase of the pre-encrypted RSA test fixture PEMs
 
     const TRADITIONAL_3DES: &str = "\
 -----BEGIN RSA PRIVATE KEY-----

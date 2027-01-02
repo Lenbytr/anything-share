@@ -1406,7 +1406,7 @@ cQ+AqXiXJedm8IsArr8jLAHAoB0y/NfWGojj+y/AwUbWa882LFxVb3r0qzrnyf8R
             validate_private_key_pem(TEST_ENCRYPTED_PKCS8, None),
             Err(PemKeyError::NeedsPassphrase)
         );
-        let enc8 = validate_private_key_pem(TEST_ENCRYPTED_PKCS8, Some("anything-share-test")).unwrap();
+        let enc8 = validate_private_key_pem(TEST_ENCRYPTED_PKCS8, Some("nekodrop-test")).unwrap();
         assert_eq!(enc8.kind, PemKeyKind::EncryptedPkcs8PrivateKey);
 
         // Traditional 3DES requires passphrase and parses 8-byte IV.
@@ -1414,7 +1414,7 @@ cQ+AqXiXJedm8IsArr8jLAHAoB0y/NfWGojj+y/AwUbWa882LFxVb3r0qzrnyf8R
             validate_private_key_pem(TEST_TRADITIONAL_3DES, None),
             Err(PemKeyError::NeedsPassphrase)
         );
-        let des = validate_private_key_pem(TEST_TRADITIONAL_3DES, Some("anything-share-test")).unwrap();
+        let des = validate_private_key_pem(TEST_TRADITIONAL_3DES, Some("nekodrop-test")).unwrap();
         assert_eq!(
             des.kind,
             PemKeyKind::EncryptedPkcs1RsaPrivateKey(TraditionalEncryption {
@@ -1425,7 +1425,7 @@ cQ+AqXiXJedm8IsArr8jLAHAoB0y/NfWGojj+y/AwUbWa882LFxVb3r0qzrnyf8R
 
         // Traditional AES-256 parses 16-byte IV.
         let aes =
-            validate_private_key_pem(TEST_TRADITIONAL_AES256, Some("anything-share-test")).unwrap();
+            validate_private_key_pem(TEST_TRADITIONAL_AES256, Some("nekodrop-test")).unwrap();
         assert_eq!(
             aes.kind,
             PemKeyKind::EncryptedPkcs1RsaPrivateKey(TraditionalEncryption {

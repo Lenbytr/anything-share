@@ -835,7 +835,7 @@ mod tests {
                 ("10.20.0.2".into(), 24));
             for candidates in [vec![wifi.clone()], vec![ethernet.clone(), wifi.clone()],
                 vec![wifi.clone(), ethernet.clone()]] {
-                assert_eq!(protocol_network(protocol, &candidates, "  ANYTHING_SHARE  "),
+                assert_eq!(protocol_network(protocol, &candidates, "  ANYTHING-SHARE  "),
                     ("10.20.0.2".into(), 24));
             }
             // A missing or unconfigured pinned interface never switches to Ethernet.
