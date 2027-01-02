@@ -24,10 +24,10 @@ $DriverSettings = @{
 # only the catalog is signed. It shares the register proxy's signing cert and
 # trust stores.
 $WinUsbSettings = @{
-  InfName      = 'nekodrop_winusb.inf'
+  InfName      = 'anything_share_winusb.inf'
   SourceDir    = "$repoRoot\driver\winusb"
   PackageDir   = "$repoRoot\driver\winusb\build\package"
-  PackageFiles = @('nekodrop_winusb.inf')
+  PackageFiles = @('anything_share_winusb.inf')
   CertSubject  = $DriverSettings.CertSubject
   CertFile     = $DriverSettings.CertFile
   # 'vendor:device' USB IDs the radio drives (TP-Link RTL8832CU, C8852C die;
@@ -129,8 +129,8 @@ function Switch-RealtekCdMode {
     Write-Warning 'Realtek driver CD is present but has no drive letter; cannot switch it to Wi-Fi mode.'
     return $false
   }
-  if (-not ('NekoDrop.UsbCdMode' -as [type])) {
-    Add-Type -Namespace NekoDrop -Name UsbCdMode -MemberDefinition '
+  if (-not ('AnythingShare.UsbCdMode' -as [type])) {
+    Add-Type -Namespace AnythingShare -Name UsbCdMode -MemberDefinition '
 [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
 public static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr sa, uint disp, uint flags, IntPtr tmpl);
 [DllImport("kernel32.dll", SetLastError = true)]
@@ -139,16 +139,16 @@ public static extern bool DeviceIoControl(IntPtr h, uint code, IntPtr inb, uint 
 public static extern bool CloseHandle(IntPtr h);
 '
   }
-  $h = [NekoDrop.UsbCdMode]::CreateFileW("\\.\$drive", 3221225472, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+  $h = [AnythingShare.UsbCdMode]::CreateFileW("\\.\$drive", 3221225472, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
   if ($h -eq [IntPtr]::Zero -or $h -eq [IntPtr](-1)) {
     Write-Warning "Cannot open the Realtek driver CD ($drive) to switch it to Wi-Fi mode."
     return $false
   }
   $ret = 0
-  [NekoDrop.UsbCdMode]::DeviceIoControl($h, 0x90018, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
-  [NekoDrop.UsbCdMode]::DeviceIoControl($h, 0x90020, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
-  [NekoDrop.UsbCdMode]::DeviceIoControl($h, 0x2D4808, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
-  [NekoDrop.UsbCdMode]::CloseHandle($h) | Out-Null
+  [AnythingShare.UsbCdMode]::DeviceIoControl($h, 0x90018, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
+  [AnythingShare.UsbCdMode]::DeviceIoControl($h, 0x90020, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
+  [AnythingShare.UsbCdMode]::DeviceIoControl($h, 0x2D4808, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$ret, [IntPtr]::Zero) | Out-Null
+  [AnythingShare.UsbCdMode]::CloseHandle($h) | Out-Null
   $deadline = (Get-Date).AddSeconds(10)
   while ((Get-Date) -lt $deadline) {
     if (Get-WinUsbCard) { return $true }

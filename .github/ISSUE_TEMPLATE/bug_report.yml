@@ -1,12 +1,12 @@
 name: 问题反馈 / Bug report
-description: nekodrop 用不了或出错 / nekodrop does not work or shows an error
+description: anything-share 用不了或出错 / anything-share does not work or shows an error
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        请先生成**诊断报告**：开始菜单 → **nekodrop - diagnostic report**（或托盘 → 生成诊断报告）。桌面上会出现两个文件，报告已复制到剪贴板。
-        Please create the **diagnostic report** first: Start menu → **nekodrop - diagnostic report** (or tray → Diagnostic report). Two files appear on the Desktop; the report is on the clipboard.
+        请先生成**诊断报告**：开始菜单 → **anything-share - diagnostic report**（或托盘 → 生成诊断报告）。桌面上会出现两个文件，报告已复制到剪贴板。
+        Please create the **diagnostic report** first: Start menu → **anything-share - diagnostic report** (or tray → Diagnostic report). Two files appear on the Desktop; the report is on the clipboard.
 
         SSID、MAC 地址、内网 IP、用户名和电脑名会自动替换成占位符，发出前请先看一眼。0.1.6 及更早的版本：下载 [report.ps1](https://github.com/Lenbytr/anything-share/blob/main/installer/report.ps1)，运行 `powershell -File report.ps1`。
         SSIDs, MAC and private IP addresses, your user name and computer name are replaced by placeholders; please look it over before posting. On 0.1.6 or older, download [report.ps1](https://github.com/Lenbytr/anything-share/blob/main/installer/report.ps1) and run `powershell -File report.ps1`.
@@ -15,7 +15,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: nekodrop 版本 / Version
+      label: anything-share 版本 / Version
       placeholder: "2.8.2"
     validations:
       required: true
@@ -43,6 +43,6 @@ body:
     id: report
     attributes:
       label: 诊断报告 / Diagnostic report
-      description: "可选：所有报告和附件均为自愿提交，请先检查不含个人或敏感信息后再粘贴 nekodrop-report-*.md 或附加 nekodrop-logs-*.txt / Optional: any report or attachment is strictly voluntary; review it for private or sensitive data before pasting nekodrop-report-*.md or attaching nekodrop-logs-*.txt"
+      description: "可选：所有报告和附件均为自愿提交，请先检查不含个人或敏感信息后再粘贴 anything-share-report-*.md 或附加 anything-share-logs-*.txt / Optional: any report or attachment is strictly voluntary; review it for private or sensitive data before pasting anything-share-report-*.md or attaching anything-share-logs-*.txt"
     validations:
       required: false

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # GitHub Actions: mocks only. Never enumerate or modify runner adapters.
 $ErrorActionPreference = 'Stop'
-$script = Join-Path $PSScriptRoot '..\rust\crates\nekodrop-service\src\adapter_properties.ps1'
+$script = Join-Path $PSScriptRoot '..\rust\crates\anything-share-service\src\adapter_properties.ps1'
 $env:ND_PNP = 'PCI\VEN_8086&DEV_2725\2'
 $env:ND_PROPERTIES = Join-Path $env:TEMP ("nd-" + [guid]::NewGuid() + '.json')
 $env:ND_RESTORE = ''

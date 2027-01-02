@@ -1,13 +1,13 @@
-# Builds every part of nekodrop, stages it in build\stage, and makes
-# build\nekodrop-<version>-setup.exe with Inno Setup 6 (or a zip without it).
+# Builds every part of anything-share, stages it in build\stage, and makes
+# build\anything-share-<version>-setup.exe with Inno Setup 6 (or a zip without it).
 #   radio\    nekodrop-radio.exe (Intel) + Intel firmware, nekodrop-radio-iwm.exe (Intel 8265/9260/9560),
 #             nekodrop-radio-rtl.exe (RTL8852CE), nekodrop-radio-rtw89.exe (RTL8922AE) + Realtek firmware,
 #             nekodrop-radio-mt.exe (MT7902) + nekodrop-radio-mtk.exe (MT7922/MT7921/MT7920) + MediaTek firmware
 #   awdl\     awdld.exe (winawdl's AWDL daemon, OWL) + wintun.dll
-#   nekodrop-airdrop.exe, nekodrop-localsend.exe, nekodrop-mta.exe, nekodrop-quickshare.exe,
-#   nekodrop-huaweishare.exe, nekodrop-xiaomi.exe  native Rust protocol workers
+#   anything-share-airdrop.exe, anything-share-localsend.exe, anything-share-mta.exe, anything-share-quickshare.exe,
+#   anything-share-huaweishare.exe, anything-share-xiaomi.exe  native Rust protocol workers
 #   driver\   the register-proxy UMDF driver package (signed on the target PC)
-#   nekodrop.exe (client), nekodrop-service-rs.exe (service), install/uninstall scripts
+#   anything-share.exe (client), anything-share-service-rs.exe (service), install/uninstall scripts
 # -Offline skips the downloads (TAP-Windows) and uses what
 # build\downloads already holds.
 # -ClientBackend wpf is only for Phase 4 rollback. Never publish its output as Rust.
@@ -24,7 +24,7 @@ if ($CiRust -and ($wpf -or $env:GITHUB_ACTIONS -ne 'true' -or !$env:GITHUB_RUN_I
 if ($CiRust -and ($Offline -or $BundleFirmware)) { throw '-CiRust does not carry the radio firmware' }
 $stageName = if ($wpf) { 'stage-wpf' } else { 'stage' }
 $stage = Join-Path "$repo\build" $stageName
-if ($wpf -and -not (Test-Path -LiteralPath "$repo\app\client\NekoDrop.csproj" -PathType Leaf)) {
+if ($wpf -and -not (Test-Path -LiteralPath "$repo\app\client\AnythingShare.csproj" -PathType Leaf)) {
   throw 'This checkout does not contain the Phase 4 WPF rollback client.'
 }
 $downloads = "$repo\build\downloads"
@@ -118,20 +118,20 @@ Copy-Item "$repo\third_party\winawdl\build\awdl\awdld.exe", "$repo\third_party\w
 New-Item -ItemType Directory -Force "$stage\driver" | Out-Null
 Copy-Item "$repo\driver\regproxy\build\winawdl_regproxy.inf", "$repo\driver\regproxy\build\winawdl_regproxy.dll" "$stage\driver\"
 # WinUSB proxy for the USB Realtek cards (RTL8832CU): static INF, system winusb.sys.
-Copy-Item "$repo\driver\winusb\nekodrop_winusb.inf" "$stage\driver\"
+Copy-Item "$repo\driver\winusb\anything_share_winusb.inf" "$stage\driver\"
 $now = Get-Date
 & $tools.StampInf -f "$stage\driver\winawdl_regproxy.inf" -d * -v "0.1.$(($now - [datetime]'2026-01-01').Days).$($now.Hour * 60 + $now.Minute)" | Out-Null
-& $tools.StampInf -f "$stage\driver\nekodrop_winusb.inf" -d * -v "0.1.$(($now - [datetime]'2026-01-01').Days).$($now.Hour * 60 + $now.Minute)" | Out-Null
+& $tools.StampInf -f "$stage\driver\anything_share_winusb.inf" -d * -v "0.1.$(($now - [datetime]'2026-01-01').Days).$($now.Hour * 60 + $now.Minute)" | Out-Null
 & $tools.Inf2Cat "/driver:$stage\driver" /os:10_X64 /uselocaltime | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Inf2Cat failed ($LASTEXITCODE)" }
 
 'Explorer context menu (Windows 11 first level)'
 $shellBuild = "$repo\build\shellext"
 New-Item -ItemType Directory -Force "$shellBuild\pkg\Assets" | Out-Null
-& $tools.Cl /nologo /utf-8 /O2 /EHsc /W4 /WX /LD /MT "$repo\app\shellext\shell.cpp" "/Fo$shellBuild\\" "/Fe$shellBuild\nekodrop-shell.dll" `
+& $tools.Cl /nologo /utf-8 /O2 /EHsc /W4 /WX /LD /MT "$repo\app\shellext\shell.cpp" "/Fo$shellBuild\\" "/Fe$shellBuild\anything-share-shell.dll" `
   /link /DEF:"$repo\app\shellext\shell.def" shell32.lib ole32.lib shlwapi.lib advapi32.lib user32.lib | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "context menu DLL build failed ($LASTEXITCODE)" }
-Copy-Item "$shellBuild\nekodrop-shell.dll" $stage
+Copy-Item "$shellBuild\anything-share-shell.dll" $stage
 Copy-Item "$repo\installer\sparse\AppxManifest.xml" "$shellBuild\pkg\"
 Copy-Item "$repo\app\assets\logo150.png" "$shellBuild\pkg\Assets\logo.png"
 # Windows resolves the manifest's images against the external location (the install folder).
@@ -139,7 +139,7 @@ New-Item -ItemType Directory -Force "$stage\Assets" | Out-Null
 Copy-Item "$repo\app\assets\logo150.png" "$stage\Assets\logo.png"
 $makeAppx = Join-Path (Split-Path $tools.SignTool) 'makeappx.exe'
 New-Item -ItemType Directory -Force "$stage\shell" | Out-Null
-& $makeAppx pack /o /nv /d "$shellBuild\pkg" /p "$stage\shell\nekodrop-shell.msix" | Out-Null
+& $makeAppx pack /o /nv /d "$shellBuild\pkg" /p "$stage\shell\anything-share-shell.msix" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)" }
 # install.ps1 signs the package on the target PC with the certificate it makes there.
 # signtool loads its signing and APPX libraries as side-by-side assemblies from its own folder.
@@ -156,13 +156,13 @@ foreach ($f in 'signtool.exe', 'signtool.exe.manifest', 'mssign32.dll', 'wintrus
 'Rust service and protocol workers'
 if (!$CiRust) { & "$PSScriptRoot\build-rust-client.ps1" }
 $release = if ($CiRust) { "$repo\build\ci-client" } else { "$repo\rust\target\release" }
-Copy-Item -LiteralPath "$release\nekodrop-engine.exe" -Destination $stage -Force
-Copy-Item -LiteralPath "$release\nekodrop-gpui.exe" -Destination "$stage\nekodrop.exe" -Force
-& "$stage\nekodrop-engine.exe" --selftest
-if ($LASTEXITCODE) { throw 'nekodrop-engine.exe self-test failed' }
-& "$stage\nekodrop-engine.exe" cli verify-manifests "$repo"
+Copy-Item -LiteralPath "$release\anything-share-engine.exe" -Destination $stage -Force
+Copy-Item -LiteralPath "$release\anything-share-gpui.exe" -Destination "$stage\anything-share.exe" -Force
+& "$stage\anything-share-engine.exe" --selftest
+if ($LASTEXITCODE) { throw 'anything-share-engine.exe self-test failed' }
+& "$stage\anything-share-engine.exe" cli verify-manifests "$repo"
 if ($LASTEXITCODE) { throw 'Manifest verification failed' }
-foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','nekodrop.dll','nekodrop-plugin-host.dll') {
+foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','anything-share.dll','anything-share-plugin-host.dll') {
   if (Test-Path -LiteralPath "$stage\$managed") { throw "Managed desktop artifact in staging: $managed" }
 }
 Copy-Item "$repo\installer\install.ps1", "$repo\installer\uninstall.ps1", "$repo\installer\setup-tap.ps1",
@@ -184,7 +184,7 @@ foreach ($script in 'install.ps1', 'uninstall.ps1', 'restore.ps1', 'report.ps1')
 
 # Refuse packages contaminated by legacy bridge or service outputs.
 $legacy = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
-  $_.Name -match '^(python(w|[0-9]+)?\.(exe|dll|zip)|NekoDropService\.(exe|dll))$|\.(py|pyc|pyd)$'
+  $_.Name -match '^(python(w|[0-9]+)?\.(exe|dll|zip)|AnythingShareService\.(exe|dll))$|\.(py|pyc|pyd)$'
 }
 if ($legacy) { throw "Legacy runtime in payload: $($legacy.FullName -join ', ')" }
 'downloads'
@@ -201,15 +201,15 @@ if (Test-Path $tap) {
 }
 
 'licenses'
-$intel = if ($env:NEKODROP_INTEL_FIRMWARE_ROOT) { $env:NEKODROP_INTEL_FIRMWARE_ROOT } else { "$repo\third_party\ForbiddenItlwm" }
+$intel = if ($env:ANYTHING_SHARE_INTEL_FIRMWARE_ROOT) { $env:ANYTHING_SHARE_INTEL_FIRMWARE_ROOT } else { "$repo\third_party\ForbiddenItlwm" }
 New-Item -ItemType Directory -Force "$stage\licenses" | Out-Null
 Copy-Item "$intel\LICENSE" "$stage\licenses\ForbiddenItlwm-GPL-2.0.txt"
 Copy-Item "$intel\iwlwifi-firmware-license" "$stage\licenses\iwlwifi-firmware.txt"
 Copy-Item "$repo\third_party\winawdl\LICENSE" "$stage\licenses\winawdl-MIT.txt"
 Copy-Item "$repo\third_party\winawdl\awdl\LICENSE" "$stage\licenses\awdld-GPL-3.0.txt"
 Copy-Item "$repo\third_party\winawdl\airdrop\LICENSE" "$stage\licenses\airdrop-engine-MIT.txt"
-Copy-Item "$repo\LICENSE" "$stage\licenses\nekodrop-GPL-2.0.txt"
-Copy-Item "$repo\rust\crates\nekodrop-airdrop\LICENSE.owly" "$stage\licenses\owly-airdrop-MIT.txt"
+Copy-Item "$repo\LICENSE" "$stage\licenses\anything-share-GPL-2.0.txt"
+Copy-Item "$repo\rust\crates\anything-share-airdrop\LICENSE.owly" "$stage\licenses\owly-airdrop-MIT.txt"
 if (-not $wpf) {
   # Keep the exception, its versioned inventory and the upstream license together.
   Copy-Item -LiteralPath "$repo\docs\GPUI.md", "$repo\docs\GPUI-dependencies.csv", "$repo\docs\GPUI-LICENSE-APACHE.txt" -Destination "$stage\licenses"
@@ -233,12 +233,12 @@ $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\P
 if ($iscc) {
   $defines = @()
   if ($wpf) { $defines += '/DWpfRollback' }
-  & $iscc @defines "$repo\installer\nekodrop.iss" | Out-Null
+  & $iscc @defines "$repo\installer\anything-share.iss" | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)" }
   $pattern = 'AnythingShare-*-setup.exe'
   Get-ChildItem "$repo\build\$pattern" | Select-Object Name, Length
 } else {
-  $iss = "$repo\installer\nekodrop.iss"
+  $iss = "$repo\installer\anything-share.iss"
   $definition = Select-String -LiteralPath $iss -Pattern '^\s*#define\s+AppVersion\s+"([^"]+)"' -CaseSensitive |
     Select-Object -First 1
   if (-not $definition) { throw "Could not parse #define AppVersion from $iss" }

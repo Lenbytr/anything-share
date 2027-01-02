@@ -49,7 +49,7 @@ static void check_slave_channel(struct awdl_chan chan, uint8_t expected_legacy_c
 	struct ether_addr master = {{0x4e, 0xa6, 0x2c, 0x07, 0x85, 0x30}};
 	uint64_t now = clock_time_us();
 
-	awdl_init_state(&st, "nekodrop", &self, chan, now);
+	awdl_init_state(&st, "anything-share", &self, chan, now);
 	ieee80211_init_state(&i802);
 	st.channel.current = chan;
 

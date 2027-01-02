@@ -233,16 +233,16 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--apply", action="store_true", help="run until Ctrl+C, changes saved profiles")
     modes.add_argument("--restore", action="store_true", help="restore pin 6 and high throughput off")
-    parser.add_argument("--mcp", type=Path, help="absolute path to your trusted nekodrop-mcp.exe")
+    parser.add_argument("--mcp", type=Path, help="absolute path to your trusted anything-share-mcp.exe")
     args = parser.parse_args()
     if os.name != "nt":
         parser.error("Requires Windows.")
     if args.apply or args.restore or args.mcp:
         if not (args.mcp and args.mcp.is_absolute() and args.mcp.is_file()
-                and args.mcp.name.lower() == "nekodrop-mcp.exe"):
+                and args.mcp.name.lower() == "anything-share-mcp.exe"):
             parser.error("Supply --mcp with the installed executable's absolute path.")
     try:
-        with open(r"\\.\pipe\nekodrop", "r+b", buffering=0) as stream:
+        with open(r"\\.\pipe\anything-share", "r+b", buffering=0) as stream:
             run(Pipe(stream), args)
     except KeyboardInterrupt:
         return

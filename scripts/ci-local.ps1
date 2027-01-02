@@ -44,11 +44,11 @@ Step 'Rust workspace tests (cargo test --locked --workspace)' {
 }
 
 Step 'AirDrop engine self-test and loopback transfer' {
-  cargo build --manifest-path rust\Cargo.toml --release --locked -p nekodrop-airdrop
+  cargo build --manifest-path rust\Cargo.toml --release --locked -p anything-share-airdrop
   if ($LASTEXITCODE) { throw 'build failed' }
-  & rust\target\release\nekodrop-airdrop.exe --selftest
+  & rust\target\release\anything-share-airdrop.exe --selftest
   if ($LASTEXITCODE) { throw 'self-test failed' }
-  python -I scripts\test-airdrop-loopback.py rust\target\release\nekodrop-airdrop.exe
+  python -I scripts\test-airdrop-loopback.py rust\target\release\anything-share-airdrop.exe
 }
 
 if (-not $Quick) {
@@ -57,21 +57,21 @@ if (-not $Quick) {
   Step 'WinUSB driver package' { .\scripts\package-driver.ps1 }
 
   Step 'staged AirDrop engine' {
-    if (-not (Test-Path build\stage\nekodrop-airdrop.exe)) { throw 'nekodrop-airdrop.exe is not staged' }
+    if (-not (Test-Path build\stage\anything-share-airdrop.exe)) { throw 'anything-share-airdrop.exe is not staged' }
     if (Test-Path build\stage\airdrop) { throw 'the Python AirDrop engine is still staged' }
-    & build\stage\nekodrop-airdrop.exe --selftest
+    & build\stage\anything-share-airdrop.exe --selftest
     if ($LASTEXITCODE) { throw 'staged self-test failed' }
-    python -I scripts\test-airdrop-loopback.py build\stage\nekodrop-airdrop.exe
+    python -I scripts\test-airdrop-loopback.py build\stage\anything-share-airdrop.exe
   }
 
   Step 'native sample module' {
-    cargo build --locked --manifest-path rust/Cargo.toml -p nekodrop-transfer --example folder-drop
+    cargo build --locked --manifest-path rust/Cargo.toml -p anything-share-transfer --example folder-drop
     if ($LASTEXITCODE) { throw "folder-drop failed to build" }
     Copy-Item rust/target/debug/examples/folder-drop.exe docs/plugins/folder-drop/ -Force
   }
 
-  Step 'client self-tests (nekodrop.exe --list-selftests)' {
-    $exe = 'build\stage\nekodrop.exe'
+  Step 'client self-tests (anything-share.exe --list-selftests)' {
+    $exe = 'build\stage\anything-share.exe'
     $tests = @(& $exe --list-selftests | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     if ($tests.Count -lt 10) { throw "only $($tests.Count) self-tests listed" }
     foreach ($t in $tests) {
@@ -86,10 +86,10 @@ if (-not $Quick) {
     [Security.Principal.WindowsBuiltInRole]::Administrator)
   if ($admin) {
     Step 'install, update and remove a third-party module' {
-      $exe = (Resolve-Path 'build\stage\nekodrop.exe').Path
+      $exe = (Resolve-Path 'build\stage\anything-share.exe').Path
       $id = 'org.nekodrop.sample.folder-drop'
       $root = Join-Path (Split-Path $exe) 'plugins'
-      $work = New-Item -ItemType Directory (Join-Path $env:TEMP ('nekodrop-module-op-' + [Guid]::NewGuid().ToString('N')))
+      $work = New-Item -ItemType Directory (Join-Path $env:TEMP ('anything-share-module-op-' + [Guid]::NewGuid().ToString('N')))
       function Pack($version) {
         $src = Join-Path $work "src-$version"
         Copy-Item docs\plugins\folder-drop $src -Recurse
@@ -106,7 +106,7 @@ if (-not $Quick) {
         "$($a[0]) -> $($p.ExitCode): $(Get-Content "$work\result.txt" -Raw)"
         if ($p.ExitCode -ne $want) { throw "$($a[0]): exit $($p.ExitCode), expected $want" }
       }
-      function Rules { @(Get-NetFirewallRule -DisplayName "nekodrop plugin $id *" -ErrorAction SilentlyContinue).Count }
+      function Rules { @(Get-NetFirewallRule -DisplayName "anything-share plugin $id *" -ErrorAction SilentlyContinue).Count }
       function Version { (Get-Content "$root\$id\plugin.json" -Raw | ConvertFrom-Json).version }
       function Sha($f) { (Get-FileHash $f -Algorithm SHA256).Hash }
       $one = Pack '1.0.0'; $two = Pack '1.1.0'
@@ -125,7 +125,7 @@ if (-not $Quick) {
   }
 
   Step 'SHA-256' {
-    Get-ChildItem build\nekodrop-*-setup.exe, build\nekodrop-*.zip -ErrorAction SilentlyContinue |
+    Get-ChildItem build\anything-share-*-setup.exe, build\anything-share-*.zip -ErrorAction SilentlyContinue |
       Get-FileHash -Algorithm SHA256 | Format-List | Out-String | Write-Host
   }
 }

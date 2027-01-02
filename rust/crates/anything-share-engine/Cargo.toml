@@ -1,0 +1,15 @@
+[package]
+name = "anything-share-engine"
+description = "Unified GPL-2.0-only multi-call binary for Anything Share (AirDrop, Quick Share, LocalSend, Service, CLI)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anything-share-airdrop = { path = "../anything-share-airdrop" }
+anything-share-cli = { path = "../anything-share-cli" }
+anything-share-core.workspace = true
+anything-share-localsend = { path = "../anything-share-localsend" }
+anything-share-quickshare = { path = "../anything-share-quickshare" }
+anything-share-service = { path = "../anything-share-service" }

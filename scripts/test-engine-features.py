@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Unit tests for nekodrop's patched AirDrop engine."""
+"""Unit tests for anything-share's patched AirDrop engine."""
 import gzip
 import http.client
 import io
@@ -221,15 +221,15 @@ class UploadCompletionTests(unittest.TestCase):
 
 class MediaCapabilitiesTests(unittest.TestCase):
     def tearDown(self):
-        os.environ.pop('NEKODROP_MEDIA_MODE', None)
+        os.environ.pop('ANYTHING_SHARE_MEDIA_MODE', None)
 
     def test_default_is_compatible_v1(self):
-        os.environ.pop('NEKODROP_MEDIA_MODE', None)
+        os.environ.pop('ANYTHING_SHARE_MEDIA_MODE', None)
         caps = json.loads(receiver._media_capabilities().decode())
         self.assertEqual(caps, {'Version': 1})
 
     def test_original_mode_advertises_heic_and_hevc(self):
-        os.environ['NEKODROP_MEDIA_MODE'] = 'original'
+        os.environ['ANYTHING_SHARE_MEDIA_MODE'] = 'original'
         caps = json.loads(receiver._media_capabilities().decode())
         self.assertEqual(caps['Version'], 3)
         self.assertTrue(caps['SupportsAdjustmentBaseResources'])
@@ -286,8 +286,8 @@ class BeaconCoordinationTests(unittest.TestCase):
         with mock.patch.object(sender.subprocess, 'Popen', side_effect=fake_popen):
             with sender.Beacon(standby_pulse=60, role='standby') as standby:
                 self.assertEqual(len(started), 1)
-                mode_file = started[0].env['NEKODROP_BEACON_MODE']
-                pulse_file = started[0].env['NEKODROP_BEACON_PULSE']
+                mode_file = started[0].env['ANYTHING_SHARE_BEACON_MODE']
+                pulse_file = started[0].env['ANYTHING_SHARE_BEACON_PULSE']
                 self.assertEqual(read_text(mode_file), 'standby')
                 self.assertFalse(os.path.exists(pulse_file))
                 with sender.Beacon(role='looking') as looking:
@@ -849,7 +849,7 @@ class DiscoverSpeedupTests(unittest.TestCase):
         with mock.patch.object(sender.subprocess, 'Popen', side_effect=FakeProc):
             with sender.Beacon(script='fake-beacon.ps1') as b:
                 self.assertTrue(b.on)
-        self.assertEqual(captured['env'].get('NEKODROP_BEACON_PARENT_PID'), str(os.getpid()))
+        self.assertEqual(captured['env'].get('ANYTHING_SHARE_BEACON_PARENT_PID'), str(os.getpid()))
 
 
 class OutboundFileIconTests(unittest.TestCase):

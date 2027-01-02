@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# NekoDrop workspace cargo-deny policy.
+# AnythingShare workspace cargo-deny policy.
 # Canonical check: `cargo deny --manifest-path rust/Cargo.toml check licenses`
 # Advisories: .github/workflows/advisories.yml runs `check advisories` on every Cargo.lock.
 
@@ -34,12 +34,12 @@ allow = [
     "0BSD",
     "Unlicense",
 ]
-# Forbidden everywhere: GPL-3.0-only (except standalone nekodrop-huaweishare binary),
+# Forbidden everywhere: GPL-3.0-only (except standalone anything-share-huaweishare binary),
 # MPL-2.0 (e.g., lightningcss / cssparser), and aws-lc-rs (banned below).
 exceptions = [
     # Port of anDrop's Huawei runtime built as a standalone binary that never
     # links the GPL-2.0-only crates of this workspace.
-    { allow = ["GPL-3.0-only"], crate = "nekodrop-huaweishare" },
+    { allow = ["GPL-3.0-only"], crate = "anything-share-huaweishare" },
 ]
 
 [bans]

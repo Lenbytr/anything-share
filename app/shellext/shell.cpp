@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
-// nekodrop's entry in the Windows 11 Explorer context menu ("用 nekodrop 发送"
+// anything-share's entry in the Windows 11 Explorer context menu ("用 anything-share 发送"
 // on the first level, not under "Show more options"). Windows 11 only shows
 // verbs from packaged apps there, so this IExplorerCommand is declared by a
 // sparse package (installer\sparse\AppxManifest.xml) whose external location
-// is the install folder. Invoking it starts nekodrop.exe --send with the
+// is the install folder. Invoking it starts anything-share.exe --send with the
 // selected paths; the client takes it from there.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -29,7 +29,7 @@ static std::wstring folder()
     return s.substr(0, s.find_last_of(L'\\'));
 }
 
-static std::wstring exe() { return folder() + L"\\nekodrop.exe"; }
+static std::wstring exe() { return folder() + L"\\anything-share.exe"; }
 
 // The running client writes the same localized label used by the classic
 // verb. Before first launch (or during an update), retain a Windows fallback.
@@ -37,26 +37,26 @@ static HRESULT menu_title(LPWSTR *name)
 {
     wchar_t label[96] = {};
     DWORD labelSize = sizeof label;
-    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\nekodrop", L"SendMenuTitle",
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\anything-share", L"SendMenuTitle",
                      RRF_RT_REG_SZ, nullptr, label, &labelSize) == ERROR_SUCCESS && label[0])
         return SHStrDupW(label, name);
     wchar_t v[8] = {};
     DWORD size = sizeof v;
-    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\nekodrop", L"Language", RRF_RT_REG_SZ, nullptr, v, &size) == ERROR_SUCCESS)
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\anything-share", L"Language", RRF_RT_REG_SZ, nullptr, v, &size) == ERROR_SUCCESS)
     {
-        if (lstrcmpW(v, L"zh") == 0) return SHStrDupW(L"用 nekodrop 发送", name);
-        if (lstrcmpW(v, L"en") == 0) return SHStrDupW(L"Send with nekodrop", name);
+        if (lstrcmpW(v, L"zh") == 0) return SHStrDupW(L"用 anything-share 发送", name);
+        if (lstrcmpW(v, L"en") == 0) return SHStrDupW(L"Send with anything-share", name);
     }
     LANGID lang = GetUserDefaultUILanguage();
     switch (PRIMARYLANGID(lang))
     {
         case LANG_CHINESE: return SHStrDupW(SUBLANGID(lang) == SUBLANG_CHINESE_SIMPLIFIED ||
-            SUBLANGID(lang) == SUBLANG_CHINESE_SINGAPORE ? L"用 nekodrop 发送" : L"使用 nekodrop 傳送", name);
-        case LANG_FRENCH: return SHStrDupW(L"Envoyer avec nekodrop", name);
-        case LANG_SPANISH: return SHStrDupW(L"Enviar con nekodrop", name);
-        case LANG_KOREAN: return SHStrDupW(L"nekodrop으로 보내기", name);
-        case LANG_JAPANESE: return SHStrDupW(L"nekodropで送信", name);
-        default: return SHStrDupW(L"Send with nekodrop", name);
+            SUBLANGID(lang) == SUBLANG_CHINESE_SINGAPORE ? L"用 anything-share 发送" : L"使用 anything-share 傳送", name);
+        case LANG_FRENCH: return SHStrDupW(L"Envoyer avec anything-share", name);
+        case LANG_SPANISH: return SHStrDupW(L"Enviar con anything-share", name);
+        case LANG_KOREAN: return SHStrDupW(L"anything-share으로 보내기", name);
+        case LANG_JAPANESE: return SHStrDupW(L"anything-shareで送信", name);
+        default: return SHStrDupW(L"Send with anything-share", name);
     }
 }
 

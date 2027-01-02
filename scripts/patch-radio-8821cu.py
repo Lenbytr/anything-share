@@ -74,7 +74,7 @@ GATE_NEW = (
     '      logger->error("radio: --usb {} is not a vid:pid", options->usb_id);' + NL +
     '      return 2;' + NL +
     '    }' + NL +
-    '    /* nekodrop (RTL8821CU/RTL8811CU): Kestrel ids keep their PID-first gate; the 8821C' + NL +
+    '    /* anything-share (RTL8821CU/RTL8811CU): Kestrel ids keep their PID-first gate; the 8821C' + NL +
     '     * ids (0bda:c820 RTL8821CU, 0bda:c811 RTL8811CU; Jaguar2 C8821C) are dispatched' + NL +
     '     * by WiFiDriver::CreateRadio from the SYS_CFG2 chip-id, like the 88xx PCIe chips. */' + NL +
     '    if (!kestrel::variant_for_usb_id(vid, pid) && !(vid == 0x0bda && (pid == 0xc820 || pid == 0xc811))) {' + NL +

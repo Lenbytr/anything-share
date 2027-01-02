@@ -1,5 +1,5 @@
 #Requires -RunAsAdministrator
-# Hands the Wi-Fi card back to the vendor's driver: removes nekodrop's driver
+# Hands the Wi-Fi card back to the vendor's driver: removes anything-share's driver
 # packages (the register proxy and WinUSB, so Windows rebinds the vendor
 # driver) and the certificate trust. -RemoveSigningKey also deletes the local
 # signing key. From winawdl's uninstall-driver.ps1.

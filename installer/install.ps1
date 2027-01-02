@@ -1,12 +1,12 @@
-# Installs nekodrop from the staged folder it sits in. Changes, in order:
-#   1. copies the files to %ProgramFiles%\nekodrop
+# Installs anything-share from the staged folder it sits in. Changes, in order:
+#   1. copies the files to %ProgramFiles%\anything-share
 #   2. makes a code-signing certificate on this PC, trusts it, signs the
 #      register-proxy driver with it and deletes its private key (nothing else
 #      can ever be signed with what this PC now trusts); adds the driver to the
 #      driver store, which takes over nothing by itself
 #   3. installs TAP-Windows if no tap0901 adapter exists (concurrent mode)
 #   4. two inbound firewall rules, link-local addresses only
-#   5. the NekoDropService service, started
+#   5. the AnythingShareService service, started
 # The Wi-Fi card is only taken by the service, and given back on uninstall.
 # -DryRun says what would happen and changes nothing.
 # -SelfTest checks the card classification and the refusal message below
@@ -25,7 +25,7 @@
 # only AirDrop (with the radar view) for a new install. Every module's files are
 # always installed; modules.json only says which are on, so the plugin store
 # turns modules on and off without downloading anything.
-param([switch]$DryRun, [string]$Target = "$env:ProgramFiles\nekodrop", [switch]$SelfTest, [string]$Modules = 'auto')
+param([switch]$DryRun, [string]$Target = "$env:ProgramFiles\anything-share", [switch]$SelfTest, [string]$Modules = 'auto')
 $ErrorActionPreference = 'Stop'
 $explicitPlusTrust = ($Modules -split ',' | ForEach-Object { $_.Trim() }) -contains 'appleidplus'
 
@@ -42,7 +42,7 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') {
 }
 
 # ------------------------------------------------ Wi-Fi card classification
-# Without a supported card the setup said only "no Intel Wi-Fi card nekodrop
+# Without a supported card the setup said only "no Intel Wi-Fi card anything-share
 # supports", so an RTL8852CE owner did not learn that winawdl runs their card,
 # and nobody learned which ID to post (docs/HARDWARE.md, step 4). The setup
 # runs this script from its own temporary folder, alone: the tables below match
@@ -87,7 +87,7 @@ $WifiChips = @{
   '8086:E340' = @('intel-be', 'Intel Wi-Fi 7 (CNVi)')
   '8086:D340' = @('intel-be', 'Intel Wi-Fi 7 (CNVi)')
   # Realtek (Linux rtw88/rtw89 device IDs). RTL8852BE/RTL8852CE are natively
-  # supported via nekodrop's built-in devourer backend (on-demand AirDrop).
+  # supported via anything-share's built-in devourer backend (on-demand AirDrop).
   '10EC:C852' = @('supported-rtl', 'Realtek RTL8852CE')
   # MediaTek MT7902: built-in mt76 port (nekodrop-radio-mt.exe, 5 GHz Wi-Fi beside AirDrop or on-demand).
   '14C3:7902' = @('supported-mtk', 'MediaTek MT7902')
@@ -151,29 +151,29 @@ $WifiChips = @{
 }
 # kind -> what the report says, and a hint for the reader (may be empty).
 $WifiKinds = @{
-  'supported'     = @('supported by nekodrop', '')
-  'supported-iwm' = @('supported by nekodrop (experimental, on-demand AirDrop; built-in Intel 8000/9000-series iwm backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers. The AC 9560 can also join Wi-Fi beside AirDrop when the router is on channel 44, 149 or 6. The AC 8265 path is not yet verified on hardware; please post a diagnostic report in an issue whether it works or not.')
-  'lan-share-only' = @('not supported for AirDrop; LAN-share-only mode is available', 'Keep the Windows Wi-Fi driver. Xiaomi HyperOS Share uses the normal LAN; nekodrop must not take over this card.')
-  'supported-mtk' = @('supported by nekodrop (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
-  'supported-mt7925' = @('supported by nekodrop (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek MT7925 backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
-  'supported-mt7927' = @('supported by nekodrop (experimental, on-demand AirDrop; built-in MediaTek MT7927 backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers. Please post a diagnostic report in an issue whether it works or not.')
-  'supported-rtl' = @('supported by nekodrop (on-demand AirDrop, built-in Realtek devourer backend: RTL8821CE/RTL8822CE/RTL8852BE/RTL8852CE)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers.')
-  'supported-rtw89' = @('supported by nekodrop (on-demand AirDrop, built-in RTL8922AE backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers.')
-  'supported-qca' = @('supported by nekodrop (on-demand AirDrop, plus opt-in experimental Concurrent Wi-Fi on E0E617AA; built-in Qualcomm WCN7850 backend; boards E0F7105B, 80001EAC and E0E617AA)', 'Runs on demand on E0F7105B and 80001EAC while Windows keeps Wi-Fi, and supports opt-in experimental Concurrent Wi-Fi (2.4 GHz DBS or 5 GHz) beside AirDrop on E0E617AA. Uses the exact BDF of the board (subsystem 105b:e0f7, 1eac:8000 or 17aa:e0e6, experimental; qmi-chip-id=2,qmi-board-id=255), never a generic one.')
+  'supported'     = @('supported by anything-share', '')
+  'supported-iwm' = @('supported by anything-share (experimental, on-demand AirDrop; built-in Intel 8000/9000-series iwm backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers. The AC 9560 can also join Wi-Fi beside AirDrop when the router is on channel 44, 149 or 6. The AC 8265 path is not yet verified on hardware; please post a diagnostic report in an issue whether it works or not.')
+  'lan-share-only' = @('not supported for AirDrop; LAN-share-only mode is available', 'Keep the Windows Wi-Fi driver. Xiaomi HyperOS Share uses the normal LAN; anything-share must not take over this card.')
+  'supported-mtk' = @('supported by anything-share (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
+  'supported-mt7925' = @('supported by anything-share (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek MT7925 backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
+  'supported-mt7927' = @('supported by anything-share (experimental, on-demand AirDrop; built-in MediaTek MT7927 backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers. Please post a diagnostic report in an issue whether it works or not.')
+  'supported-rtl' = @('supported by anything-share (on-demand AirDrop, built-in Realtek devourer backend: RTL8821CE/RTL8822CE/RTL8852BE/RTL8852CE)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers.')
+  'supported-rtw89' = @('supported by anything-share (on-demand AirDrop, built-in RTL8922AE backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers.')
+  'supported-qca' = @('supported by anything-share (on-demand AirDrop, plus opt-in experimental Concurrent Wi-Fi on E0E617AA; built-in Qualcomm WCN7850 backend; boards E0F7105B, 80001EAC and E0E617AA)', 'Runs on demand on E0F7105B and 80001EAC while Windows keeps Wi-Fi, and supports opt-in experimental Concurrent Wi-Fi (2.4 GHz DBS or 5 GHz) beside AirDrop on E0E617AA. Uses the exact BDF of the board (subsystem 105b:e0f7, 1eac:8000 or 17aa:e0e6, experimental; qmi-chip-id=2,qmi-board-id=255), never a generic one.')
   'qcom-unverified' = @('not supported: unverified Qualcomm WCN7850 OEM board (keeping qcwlan)', 'Automatic takeover is currently restricted to subsystems E0F7105B, 80001EAC and E0E617AA. Keep Qualcomm qcwlan in place on other OEM boards until an exact BDF and hand-back are verified.')
-  'supported-rtl-usb' = @('supported by nekodrop (on-demand AirDrop, USB WinUSB backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the adapter only during AirDrop transfers.')
-  'supported-aic-usb' = @('supported by nekodrop (experimental, on-demand AirDrop, 2.4 GHz channel 6; USB WinUSB backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the adapter only during AirDrop transfers.')
-  'intel-fw'      = @('not supported: its firmware is not shipped upstream', 'nekodrop runs the Intel cards whose firmware ForbiddenItlwm ships (API 68); this one has none there.')
-  'intel-old'     = @('not supported: an older Intel generation that needs a separate radio driver', 'Adding its ID is not enough, so nekodrop has no plan for it. An Intel AX200 or AX210 works if the laptop accepts another card.')
-  'intel-be-exp'  = @('supported by nekodrop (experimental, Concurrent Wi-Fi beside AirDrop or on-demand)', 'Joins Wi-Fi beside AirDrop or runs on demand while Windows keeps Wi-Fi. Please post a diagnostic report in an issue whether it works or not.')
+  'supported-rtl-usb' = @('supported by anything-share (on-demand AirDrop, USB WinUSB backend)', 'Windows keeps Wi-Fi normally; anything-share takes the adapter only during AirDrop transfers.')
+  'supported-aic-usb' = @('supported by anything-share (experimental, on-demand AirDrop, 2.4 GHz channel 6; USB WinUSB backend)', 'Windows keeps Wi-Fi normally; anything-share takes the adapter only during AirDrop transfers.')
+  'intel-fw'      = @('not supported: its firmware is not shipped upstream', 'anything-share runs the Intel cards whose firmware ForbiddenItlwm ships (API 68); this one has none there.')
+  'intel-old'     = @('not supported: an older Intel generation that needs a separate radio driver', 'Adding its ID is not enough, so anything-share has no plan for it. An Intel AX200 or AX210 works if the laptop accepts another card.')
+  'intel-be-exp'  = @('supported by anything-share (experimental, Concurrent Wi-Fi beside AirDrop or on-demand)', 'Joins Wi-Fi beside AirDrop or runs on demand while Windows keeps Wi-Fi. Please post a diagnostic report in an issue whether it works or not.')
   'intel-be211'   = @('not supported: Intel BE211 uses an unported WH radio', 'The BE211 needs different firmware from the BE201 despite sharing PCI ID 8086:A840.')
-  'intel-be'      = @('not supported: this Intel Wi-Fi 7 card is not ported yet', 'Among Intel Wi-Fi 7 cards nekodrop runs only the BE200, the BE201 and the Panther Lake BE211, all experimental; others need a port (docs/BE200.md).')
-  'intel-other'   = @('not supported: an Intel device ID nekodrop does not know', 'Please post this report in an issue: if upstream ships firmware for this card, its ID can be added.')
-  'rtl'           = @('not supported: Realtek', 'Among Realtek chips, nekodrop currently has built-in support for RTL8852BE (10EC:B852/B85B), RTL8852CE (10EC:C852), and RTL8922AE (10EC:8922) only.')
-  'mtk'           = @('not supported: MediaTek', 'Among MediaTek chips, nekodrop currently has built-in support for MT7902, MT7920, MT7921 (RZ608), MT7922 (RZ616), MT7925 (14C3:7925 / RZ717 14C3:0717), and MT7927 (14C3:7927 / 6639 / RZ738 14C3:0738, experimental) only.')
-  'qcom'          = @('not supported: Qualcomm', 'Among Qualcomm chips, nekodrop currently has built-in support for WCN7850 (17CB:1107) only.')
+  'intel-be'      = @('not supported: this Intel Wi-Fi 7 card is not ported yet', 'Among Intel Wi-Fi 7 cards anything-share runs only the BE200, the BE201 and the Panther Lake BE211, all experimental; others need a port (docs/BE200.md).')
+  'intel-other'   = @('not supported: an Intel device ID anything-share does not know', 'Please post this report in an issue: if upstream ships firmware for this card, its ID can be added.')
+  'rtl'           = @('not supported: Realtek', 'Among Realtek chips, anything-share currently has built-in support for RTL8852BE (10EC:B852/B85B), RTL8852CE (10EC:C852), and RTL8922AE (10EC:8922) only.')
+  'mtk'           = @('not supported: MediaTek', 'Among MediaTek chips, anything-share currently has built-in support for MT7902, MT7920, MT7921 (RZ608), MT7922 (RZ616), MT7925 (14C3:7925 / RZ717 14C3:0717), and MT7927 (14C3:7927 / 6639 / RZ738 14C3:0738, experimental) only.')
+  'qcom'          = @('not supported: Qualcomm', 'Among Qualcomm chips, anything-share currently has built-in support for WCN7850 (17CB:1107) only.')
   'bcm'           = @('not supported: Broadcom', 'There is no open Windows driver path for Broadcom Wi-Fi.')
-  'usb'           = @('not supported: USB adapter', 'nekodrop drives PCIe cards only.')
+  'usb'           = @('not supported: USB adapter', 'anything-share drives PCIe cards only.')
   'other'         = @('not supported: unrecognized wireless adapter', '')
 }
 $WifiVendors = @{ '8086' = 'Intel'; '10EC' = 'Realtek'; '14C3' = 'MediaTek'; '17CB' = 'Qualcomm'; '168C' = 'Qualcomm Atheros'; '14E4' = 'Broadcom'
@@ -194,7 +194,7 @@ function Classify-WifiCard([string]$InstanceId, [string]$FriendlyName = '') {
   elseif ($id -match '^USB\\VID_([0-9A-F]{4})&PID_([0-9A-F]{4})(?:&|\\|$)') { $vendor = $Matches[1]; $device = $Matches[2] }
   $kind = 'other'; $chip = ''
   if ($bus -eq 'USB') {
-    # A USB adapter nekodrop drives (its ID is in the table with a supported
+    # A USB adapter anything-share drives (its ID is in the table with a supported
     # kind); every other USB adapter stays unsupported.
     $key = $vendor + ':' + $device
     # 0BDA:C820 is composite: MI_02 is the WLAN function; MI_00 is Bluetooth
@@ -236,7 +236,7 @@ function Classify-WifiCard([string]$InstanceId, [string]$FriendlyName = '') {
     }
   }
   $vendorName = if ($WifiVendors.ContainsKey($vendor)) { $WifiVendors[$vendor] } elseif ($vendor) { "vendor $vendor" } else { 'unknown vendor' }
-  if (-not $chip) { $chip = if ($device) { "$vendorName $device (not in nekodrop's table)" } else { "$vendorName (not in nekodrop's table)" } }
+  if (-not $chip) { $chip = if ($device) { "$vendorName $device (not in anything-share's table)" } else { "$vendorName (not in anything-share's table)" } }
   return [pscustomobject]@{
     Bus = $bus; Vendor = $vendorName; VendorId = $vendor; DeviceId = $device
     HardwareId = $(if ($parts.Count -gt 1) { $parts[1] } else { $id })
@@ -268,7 +268,7 @@ function Test-UnportedCnviRadio($dev) {
 }
 function Format-CnviWifi7Message($dev) {
   $name = (ConvertTo-AsciiText "$($dev.FriendlyName)").Trim()
-  return "This PC's Intel card ($name, PCI\VEN_8086&DEV_7740) carries a Wi-Fi 7 radio. On this ID nekodrop runs only the AX203, AX211 and BE201 radios; nekodrop cannot run here."
+  return "This PC's Intel card ($name, PCI\VEN_8086&DEV_7740) carries a Wi-Fi 7 radio. On this ID anything-share runs only the AX203, AX211 and BE201 radios; anything-share cannot run here."
 }
 function Test-NonWifiRtl8821Function([string]$InstanceId) {
   return ("$InstanceId" -match '^USB\\VID_0BDA&PID_(C820|B851)&MI_(?!02(?=&|\\|$))[0-9A-F]{2}(?=&|\\|$)')
@@ -326,8 +326,8 @@ function Get-RadioPlan($Devices) {
   $cards = @($Devices | Where-Object { $null -ne $_ -and (Test-SupportedWifiCard $_) })
   return [pscustomobject]@{ Cards = $cards; LanOnly = ($cards.Count -eq 0) }
 }
-$Be211UnsupportedMessage = 'This PC has an Intel BE211 (PCI\VEN_8086&DEV_A840). It uses a WH radio and different firmware from the BE201; nekodrop does not support it.'
-$NoSupportedCard = 'This PC has no Wi-Fi card nekodrop supports (Intel AX201, AX200, AX203, AX210, AX211, AX411, 9560 on Qu, BE200/BE201 (experimental), Realtek RTL8821CE/RTL8852BE/RTL8852CE/RTL8922AE, MediaTek MT7902/MT7920/MT7921/MT7922/MT7925/MT7927 (experimental), or Qualcomm WCN7850); nekodrop cannot run here.'
+$Be211UnsupportedMessage = 'This PC has an Intel BE211 (PCI\VEN_8086&DEV_A840). It uses a WH radio and different firmware from the BE201; anything-share does not support it.'
+$NoSupportedCard = 'This PC has no Wi-Fi card anything-share supports (Intel AX201, AX200, AX203, AX210, AX211, AX411, 9560 on Qu, BE200/BE201 (experimental), Realtek RTL8821CE/RTL8852BE/RTL8852CE/RTL8922AE, MediaTek MT7902/MT7920/MT7921/MT7922/MT7925/MT7927 (experimental), or Qualcomm WCN7850); anything-share cannot run here.'
 $ReportUrl = 'https://github.com/Lenbytr/anything-share/blob/main/installer/report.ps1'
 $IssuesUrl = 'https://github.com/Lenbytr/anything-share/issues'
 # Adapter names that say wireless. As report.ps1: not bare "Killer" (its
@@ -374,7 +374,7 @@ function ConvertTo-AsciiText([string]$Text) {
 }
 
 # The refusal: which wireless cards are there, their IDs without the instance
-# part (a USB adapter's serial is often its MAC address), why nekodrop does not
+# part (a USB adapter's serial is often its MAC address), why anything-share does not
 # run on them, winawdl for an RTL8852CE, and how to get a card supported.
 function Format-UnsupportedCardMessage($Devices) {
   $lines = @($NoSupportedCard)
@@ -398,7 +398,7 @@ function Format-UnsupportedCardMessage($Devices) {
   } else {
     $lines += 'No wireless card was found on this PC (a card turned off in the BIOS or by a hardware switch does not show up).'
   }
-  $lines += 'To get a card supported, run the diagnostic report (it needs no nekodrop install):'
+  $lines += 'To get a card supported, run the diagnostic report (it needs no anything-share install):'
   $lines += '  download:'
   $lines += "  $ReportUrl"
   $lines += '  run: powershell -File report.ps1'
@@ -408,16 +408,16 @@ function Format-UnsupportedCardMessage($Devices) {
   return ($lines | ForEach-Object { ConvertTo-AsciiText $_ }) -join "`r`n"
 }
 
-# Match Windows Firewall application-filter paths that point at nekodrop's own
+# Match Windows Firewall application-filter paths that point at anything-share's own
 # executables (e.g. a user clicking Cancel on a Windows Firewall prompt creates
 # an explicit Inbound Block rule for python\python.exe, which overrides every
 # port-based Allow rule and silently drops IPv6 multicast loopback, #277).
-function Test-NekoDropFirewallProgram([string]$program, [string]$installDir) {
+function Test-AnythingShareFirewallProgram([string]$program, [string]$installDir) {
   if ([string]::IsNullOrWhiteSpace($program) -or [string]::IsNullOrWhiteSpace($installDir)) { return $false }
   $expanded = [Environment]::ExpandEnvironmentVariables($program.Trim().Trim('"')).Replace('/', '\')
   $root = [Environment]::ExpandEnvironmentVariables($installDir.Trim().Trim('"')).Replace('/', '\').TrimEnd('\')
   if ($root.Length -le 3) { return $false }
-  foreach ($rel in 'nekodrop-engine.exe', 'nekodrop-airdrop.exe', 'python\python.exe', 'NekoDrop.exe', 'awdld.exe', 'nekodrop-service-rs.exe', 'NekoDropService.exe') {
+  foreach ($rel in 'anything-share-engine.exe', 'anything-share-airdrop.exe', 'python\python.exe', 'AnythingShare.exe', 'awdld.exe', 'anything-share-service-rs.exe', 'AnythingShareService.exe') {
     if ($expanded.Equals("$root\$rel", [StringComparison]::OrdinalIgnoreCase)) { return $true }
   }
   return $false
@@ -425,7 +425,7 @@ function Test-NekoDropFirewallProgram([string]$program, [string]$installDir) {
 
 # NetSecurity reports a missing group as a query miss on a clean install.
 # Other lookup errors must not be mistaken for an empty set of rules.
-function Get-NekoDropFirewallGroup([string]$group, [scriptblock]$query = {
+function Get-AnythingShareFirewallGroup([string]$group, [scriptblock]$query = {
   param($name)
   Get-NetFirewallRule -Group $name -ErrorAction Stop
 }) {
@@ -439,7 +439,7 @@ function Get-NekoDropFirewallGroup([string]$group, [scriptblock]$query = {
 
 # A group query can return a rule that disappeared before removal (#923).
 # Only tolerate that exact provider error, and verify the postcondition.
-function Clear-NekoDropFirewallGroup([string]$group, $rules, [scriptblock]$remove, [scriptblock]$readBack) {
+function Clear-AnythingShareFirewallGroup([string]$group, $rules, [scriptblock]$remove, [scriptblock]$readBack) {
   $verify = $false
   foreach ($rule in $rules) {
     if ($rule.Group -ne $group) { continue }
@@ -457,12 +457,12 @@ function Clear-NekoDropFirewallGroup([string]$group, $rules, [scriptblock]$remov
   }
 }
 
-function Select-BlockingNekoDropFirewallRules($rules, [string]$installDir) {
+function Select-BlockingAnythingShareFirewallRules($rules, [string]$installDir) {
   $hit = @()
   foreach ($r in @($rules)) {
     if (-not $r) { continue }
     if ("$($r.Action)" -ne 'Block') { continue }
-    if (Test-NekoDropFirewallProgram "$($r.Program)" $installDir) { $hit += $r }
+    if (Test-AnythingShareFirewallProgram "$($r.Program)" $installDir) { $hit += $r }
   }
   return $hit
 }
@@ -486,7 +486,7 @@ function Get-AutoModules([string]$Dir) {
       return [pscustomobject]@{ Spec = ($list -join ','); Why = 'kept from the current install' }
     } catch { return [pscustomobject]@{ Spec = $safeDefaults; Why = 'modules.json unreadable, falling back to safe default modules' } }
   }
-  if (Test-Path -LiteralPath (Join-Path $Dir 'nekodrop.exe')) {
+  if (Test-Path -LiteralPath (Join-Path $Dir 'anything-share.exe')) {
     return [pscustomobject]@{ Spec = $safeDefaults; Why = 'earlier install from before modules, falling back to safe default modules' }
   }
   return [pscustomobject]@{ Spec = $safeDefaults; Why = 'new install: AirDrop, Quick Share, and LocalSend ready' }
@@ -520,7 +520,7 @@ function Get-LanShareModules([string]$Spec, [bool]$Fresh) {
 function Test-FreshLanModules([string]$Dir, [bool]$LanOnly, [bool]$HasService, [bool]$Arm64 = $false) {
   if (-not $LanOnly) { return $false }
   $modFile = Join-Path $Dir 'modules.json'
-  $exeFile = Join-Path $Dir 'nekodrop.exe'
+  $exeFile = Join-Path $Dir 'anything-share.exe'
   if (!(Test-Path -LiteralPath $modFile) -and !(Test-Path -LiteralPath $exeFile)) { return $true }
   if (-not $Arm64 -or $HasService -or (Test-Path -LiteralPath (Join-Path $Dir 'lan-share-only'))) { return $false }
   if (!(Test-Path -LiteralPath $modFile)) { return $false }
@@ -547,9 +547,9 @@ function Get-NekoPayloadFiles([string]$Root) {
 # Fixed list from the old self-contained Windows x64 client/service publish.
 # Do not trust paths in the installed deps.json, and never touch shared .NET.
 function Clear-NekoManagedDesktop([IO.DirectoryInfo]$Base, [string]$Stage) {
-  if (-not $Stage -or -not (Test-Path -LiteralPath (Join-Path $Stage 'nekodrop-engine.exe') -PathType Leaf) -or
-      (Test-Path -LiteralPath (Join-Path $Stage 'nekodrop.dll'))) { return }
-  $markers = 'nekodrop.deps.json','nekodrop.runtimeconfig.json'
+  if (-not $Stage -or -not (Test-Path -LiteralPath (Join-Path $Stage 'anything-share-engine.exe') -PathType Leaf) -or
+      (Test-Path -LiteralPath (Join-Path $Stage 'anything-share.dll'))) { return }
+  $markers = 'anything-share.deps.json','anything-share.runtimeconfig.json'
   foreach ($name in $markers) {
     if (-not (Test-Path -LiteralPath (Join-Path $Base.FullName $name) -PathType Leaf)) { return }
   }
@@ -574,7 +574,7 @@ Microsoft.Extensions.Options.dll Microsoft.Extensions.Primitives.dll Microsoft.V
 Microsoft.VisualBasic.dll Microsoft.VisualBasic.Forms.dll Microsoft.Win32.Primitives.dll
 Microsoft.Win32.Registry.AccessControl.dll Microsoft.Win32.Registry.dll Microsoft.Win32.SystemEvents.dll
 Microsoft.Windows.SDK.NET.dll mscordaccore.dll mscordbi.dll mscorlib.dll mscorrc.dll msquic.dll
-nekodrop-flclash-link.dll NekoDrop.Contracts.dll NekoDrop.Core.dll nekodrop.dll netstandard.dll PenImc_cor3.dll
+anything-share-flclash-link.dll AnythingShare.Contracts.dll AnythingShare.Core.dll anything-share.dll netstandard.dll PenImc_cor3.dll
 PresentationCore.dll PresentationFramework-SystemCore.dll PresentationFramework-SystemData.dll
 PresentationFramework-SystemDrawing.dll PresentationFramework-SystemXml.dll
 PresentationFramework-SystemXmlLinq.dll PresentationFramework.Aero.dll PresentationFramework.Aero2.dll
@@ -642,7 +642,7 @@ System.Xml.XDocument.dll System.Xml.XmlDocument.dll System.Xml.XmlSerializer.dll
 System.Xml.XPath.XDocument.dll UIAutomationClient.dll UIAutomationClientSideProviders.dll
 UIAutomationProvider.dll UIAutomationTypes.dll vcruntime140_cor3.dll WindowsBase.dll WindowsFormsIntegration.dll
 WinRT.Runtime.dll wpfgfx_cor3.dll YamlDotNet.dll
-createdump.exe nekodrop-flclash-link.deps.json nekodrop-flclash-link.runtimeconfig.json
+createdump.exe anything-share-flclash-link.deps.json anything-share-flclash-link.runtimeconfig.json
 '@ -split '\s+'
   $resources = @'
 Microsoft.VisualBasic.Forms.resources.dll PresentationCore.resources.dll PresentationFramework.resources.dll
@@ -709,17 +709,17 @@ function Clear-NekoLegacyPayload([string]$Root, [string]$Stage = '') {
     }
     Remove-Item -LiteralPath $dir.FullName -Force -Recurse -ErrorAction Stop
   }
-  foreach ($file in "NekoDropService.exe","NekoDropService.dll","NekoDropService.deps.json","NekoDropService.runtimeconfig.json") {
+  foreach ($file in "AnythingShareService.exe","AnythingShareService.dll","AnythingShareService.deps.json","AnythingShareService.runtimeconfig.json") {
     $path = Join-Path $base.FullName $file
     if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }
   }
-  # Upgrades from multi-exe Rust builds to unified nekodrop-engine.exe: reclaim ~25 MB.
-  if (Test-Path -LiteralPath (Join-Path $base.FullName 'nekodrop-engine.exe') -PathType Leaf) {
-    foreach ($file in 'nekodrop-airdrop.exe', 'nekodrop-localsend.exe', 'nekodrop-mta.exe',
-                      'nekodrop-quickshare.exe', 'nekodrop-xiaomi.exe',
-                      'nekodrop-service-rs.exe', 'nekodrop-cli.exe',
-                      'nekodrop-plugin-host.dll',
-                      'nekodrop-plugin-host.deps.json', 'nekodrop-plugin-host.runtimeconfig.json') {
+  # Upgrades from multi-exe Rust builds to unified anything-share-engine.exe: reclaim ~25 MB.
+  if (Test-Path -LiteralPath (Join-Path $base.FullName 'anything-share-engine.exe') -PathType Leaf) {
+    foreach ($file in 'anything-share-airdrop.exe', 'anything-share-localsend.exe', 'anything-share-mta.exe',
+                      'anything-share-quickshare.exe', 'anything-share-xiaomi.exe',
+                      'anything-share-service-rs.exe', 'anything-share-cli.exe',
+                      'anything-share-plugin-host.dll',
+                      'anything-share-plugin-host.deps.json', 'anything-share-plugin-host.runtimeconfig.json') {
       $path = Join-Path $base.FullName $file
       if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }
     }
@@ -728,7 +728,7 @@ function Clear-NekoLegacyPayload([string]$Root, [string]$Stage = '') {
 
 function Clear-NekoImageBackups([string]$Root) {
   Get-NekoPayloadFiles $Root | Where-Object {
-    $_.Name -match '^(?:.+\.exe|nekodrop-shell\.dll)\.\d{14}(?:-[a-f0-9]{32})?\.old$'
+    $_.Name -match '^(?:.+\.exe|anything-share-shell\.dll)\.\d{14}(?:-[a-f0-9]{32})?\.old$'
   } | ForEach-Object {
     Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
   }
@@ -804,7 +804,7 @@ function Invoke-NekoDriverSigning([scriptblock]$Sign) {
   if (-not $cert.Thumbprint) { throw 'New-SelfSignedCertificate returned no driver certificate' }
   try {
     try {
-      $public = Join-Path $driver 'nekodrop-signing.cer'
+      $public = Join-Path $driver 'anything-share-signing.cer'
       Export-Certificate -Cert $cert -FilePath $public | Out-Null
       foreach ($store in $TrustStores) {
         Add-NekoTrustedCertificate $public $store
@@ -860,11 +860,11 @@ function Invoke-NekoPnpUtil([string]$PnpUtil, [string[]]$Arguments) {
   }
 }
 
-# Enumerate nekodrop's own driver packages in DriverStore. Confirmed is $true
+# Enumerate anything-share's own driver packages in DriverStore. Confirmed is $true
 # only when the store could be inspected completely; callers skip certificate
 # cleanup whenever Confirmed is $false.
 function Get-NekoDriverStoreInfs([string]$PnpUtil, [string]$InfDir = (Join-Path $env:windir 'INF')) {
-  $knownInfs = @('winawdl_regproxy.inf', 'nekodrop_winusb.inf')
+  $knownInfs = @('winawdl_regproxy.inf', 'anything_share_winusb.inf')
   $enum = Invoke-NekoPnpUtil $PnpUtil @('/enum-drivers', '/format', 'xml')
   if ($enum.Exit -eq 0 -and $enum.Output) {
     $store = $null
@@ -895,7 +895,7 @@ function Get-NekoDriverStoreInfs([string]$PnpUtil, [string]$InfDir = (Join-Path 
     if ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) { $allRead = $false; continue }
     try {
       $t = Get-Content -LiteralPath $f.FullName -Raw -ErrorAction Stop
-      if ($t -match '(?i)(?:winawdl_regproxy|nekodrop_winusb)' -and $t -match '(?i)winairdrop project') {
+      if ($t -match '(?i)(?:winawdl_regproxy|anything_share_winusb)' -and $t -match '(?i)winairdrop project') {
         $infs += $f.Name
       }
     } catch {
@@ -912,7 +912,7 @@ function Get-NekoSigningCertInfo([string]$TargetDir, [string]$Subject) {
   if (-not $TargetDir -or -not $Subject) {
     return [pscustomobject]@{ Exists = $false; Valid = $false; Thumbprint = $null; Path = $null }
   }
-  $cerPath = Join-Path $TargetDir 'driver\nekodrop-signing.cer'
+  $cerPath = Join-Path $TargetDir 'driver\anything-share-signing.cer'
   if (-not (Test-Path -LiteralPath $cerPath -PathType Leaf)) {
     return [pscustomobject]@{ Exists = $false; Valid = $false; Thumbprint = $null; Path = $cerPath }
   }
@@ -958,7 +958,7 @@ function Invoke-NekoTapUninstall([string]$SourceDir) {
 function Clear-NekoArm64LeftoverDriver(
   [bool]$Arm64,
   [string]$TargetDir,
-  [string]$Subject = 'CN=nekodrop driver (signed on this PC)',
+  [string]$Subject = 'CN=anything-share driver (signed on this PC)',
   [string[]]$Stores = @('Root', 'TrustedPublisher')
 ) {
   $messages = @()
@@ -1076,7 +1076,7 @@ function Clear-NekoArm64LeftoverTap([bool]$Arm64, [string]$SourceDir, [string]$T
     Remove-Item -LiteralPath $TapMarkerPath -Force -ErrorAction SilentlyContinue
     return [pscustomobject]@{ Skipped = $false; Removed = $true; Reason = 'cleaned'; Messages = @() }
   } catch {
-    Write-Warning "Could not remove previously created nekodrop TAP adapter: $($_.Exception.Message)"
+    Write-Warning "Could not remove previously created anything-share TAP adapter: $($_.Exception.Message)"
     return [pscustomobject]@{ Skipped = $false; Removed = $false; Reason = 'uninstall-failed'; Messages = @() }
   }
 }
@@ -1100,19 +1100,19 @@ if ($SelfTest) {
   }
   # Shadow PKI and store operations only in this scope. No real keys or trust.
   & {
-    $Service = 'NekoDropService'
+    $Service = 'AnythingShareService'
     function Start-Sleep { }
     function Start-Process($ArgumentList) {
-      if ($ArgumentList -clike '-f -addstore TrustedPublisher "*nekodrop-signing.cer"') {
+      if ($ArgumentList -clike '-f -addstore TrustedPublisher "*anything-share-signing.cer"') {
         $ops.Add('certutil')
         return [pscustomobject]@{ ExitCode = [int]($scenario -ne 'certutil') }
       }
-      if ($ArgumentList -cne 'config NekoDropService binPath= "\"C:\Program Files\nekodrop\nekodrop-engine.exe\" service"') {
+      if ($ArgumentList -cne 'config AnythingShareService binPath= "\"C:\Program Files\anything-share\anything-share-engine.exe\" service"') {
         throw "Incorrect service command: $ArgumentList"
       }
       [pscustomobject]@{ ExitCode = 0 }
     }
-    Set-NekoServiceImage 'C:\Program Files\nekodrop\nekodrop-engine.exe' ' service'
+    Set-NekoServiceImage 'C:\Program Files\anything-share\anything-share-engine.exe' ' service'
     $CertSubject = 'CN=fixture'
     $TrustStores = 'Root', 'TrustedPublisher'
     $driver = $PSScriptRoot
@@ -1375,7 +1375,7 @@ if ($SelfTest) {
   if ($msg.Contains('00E04C000001')) { $fail += 'message shows the USB serial number' }
   if ($msg.Contains('winawdl')) { $fail += 'winawdl offered for a card it does not drive' }
   $msg = Format-UnsupportedCardMessage ($manyPnp | Select-Object -Skip 3)
-  foreach ($want in 'Intel BE200 (Wi-Fi 7)', 'supported by nekodrop (experimental, Concurrent Wi-Fi beside AirDrop or on-demand', 'an Intel device ID nekodrop does not know', 'Qualcomm WCN6855', 'Broadcom BCM4360') {
+  foreach ($want in 'Intel BE200 (Wi-Fi 7)', 'supported by anything-share (experimental, Concurrent Wi-Fi beside AirDrop or on-demand', 'an Intel device ID anything-share does not know', 'Qualcomm WCN6855', 'Broadcom BCM4360') {
     if (-not $msg.Contains($want)) { $fail += "message lacks '$want'" }
   }
   if ('PCI\VEN_8086&DEV_24FD0&SUBSYS_10108086' -match $SupportedCardPattern) {
@@ -1412,7 +1412,7 @@ if ($SelfTest) {
       (Classify-WifiCard $wifi7On7740.InstanceId $wifi7On7740.FriendlyName).Chip -ne 'Intel BE201 (Wi-Fi 7, CNVi)') { $fail += '7740 BE201 not accepted as experimental' }
   # After the register proxy takes the card, the friendly name is the proxy's:
   # the BE201 subsystems 00E0-00EC still classify as BE201.
-  $proxy7740 = Dev 'PCI\VEN_8086&DEV_7740&SUBSYS_00E48086&REV_00\3&1' 'Intel Wi-Fi user-space register proxy (nekodrop)'
+  $proxy7740 = Dev 'PCI\VEN_8086&DEV_7740&SUBSYS_00E48086&REV_00\3&1' 'Intel Wi-Fi user-space register proxy (anything-share)'
   if ((Classify-WifiCard $proxy7740.InstanceId $proxy7740.FriendlyName).Kind -ne 'intel-be-exp' -or
       (Classify-WifiCard $proxy7740.InstanceId $proxy7740.FriendlyName).Chip -ne 'Intel BE201 (Wi-Fi 7, CNVi)' -or
       -not (Test-SupportedWifiCard $proxy7740) -or (Test-UnportedCnviRadio $proxy7740)) { $fail += '7740 BE201 with the proxy name not accepted as experimental' }
@@ -1460,7 +1460,7 @@ if ($SelfTest) {
 
   # Offline only: exercise a disappearing rule without calling NetSecurity.
   foreach ($queryId in 'CmdletizationQuery_NotFound_Group,Get-NetFirewallRule', 'CmdletizationQuery_NotFound_Group') {
-    $noRules = @(Get-NekoDropFirewallGroup 'test' {
+    $noRules = @(Get-AnythingShareFirewallGroup 'test' {
       throw [System.Management.Automation.ErrorRecord]::new(
         [InvalidOperationException]::new(), $queryId,
         [System.Management.Automation.ErrorCategory]::ObjectNotFound, 'test')
@@ -1468,7 +1468,7 @@ if ($SelfTest) {
     if ($noRules.Count) { $fail += "unexpected firewall results for missing group: $queryId" }
   }
   $lookupFailed = $false
-  try { Get-NekoDropFirewallGroup 'test' { throw 'provider unavailable' } } catch { $lookupFailed = $true }
+  try { Get-AnythingShareFirewallGroup 'test' { throw 'provider unavailable' } } catch { $lookupFailed = $true }
   if (-not $lookupFailed) { $fail += 'firewall lookup failure hidden' }
   $fwSamples = @(
     [pscustomobject]@{Group='test'; Name='gone'},
@@ -1485,32 +1485,32 @@ if ($SelfTest) {
         [System.Management.Automation.ErrorCategory]::ObjectNotFound, $rule)
     }
   }
-  Clear-NekoDropFirewallGroup 'test' $fwSamples $mockRemove { $fwSamples[1] }
+  Clear-AnythingShareFirewallGroup 'test' $fwSamples $mockRemove { $fwSamples[1] }
   if (($removed -join ',') -ne 'gone,next') { $fail += 'stale rule prevented scoped cleanup' }
   foreach ($case in 'denied','remaining','read failure') {
     $rejected = $false
     try {
-      if ($case -eq 'denied') { Clear-NekoDropFirewallGroup 'test' $fwSamples { throw 'denied' } { } }
-      if ($case -eq 'remaining') { Clear-NekoDropFirewallGroup 'test' $fwSamples $mockRemove { $fwSamples[0] } }
-      if ($case -eq 'read failure') { Clear-NekoDropFirewallGroup 'test' $fwSamples $mockRemove { throw 'read failure' } }
+      if ($case -eq 'denied') { Clear-AnythingShareFirewallGroup 'test' $fwSamples { throw 'denied' } { } }
+      if ($case -eq 'remaining') { Clear-AnythingShareFirewallGroup 'test' $fwSamples $mockRemove { $fwSamples[0] } }
+      if ($case -eq 'read failure') { Clear-AnythingShareFirewallGroup 'test' $fwSamples $mockRemove { throw 'read failure' } }
     } catch { $rejected = $true }
     if (-not $rejected) { $fail += "firewall cleanup ignored $case" }
   }
 
-  # Stale Windows Firewall Block rules targeting nekodrop executables (#277).
-  $fwTarget = 'C:\Program Files\nekodrop'
-  if (-not (Test-NekoDropFirewallProgram 'C:\Program Files\nekodrop\python\python.exe' $fwTarget)) { $fail += 'exact python.exe path not matched' }
-  if (-not (Test-NekoDropFirewallProgram '%ProgramFiles%\nekodrop\python\python.exe' ($env:ProgramFiles + '\nekodrop'))) { $fail += 'expanded ProgramFiles path not matched' }
-  if (-not (Test-NekoDropFirewallProgram 'C:\Program Files\nekodrop\nekodrop-airdrop.exe' $fwTarget)) { $fail += 'AirDrop engine path not matched' }
-  if (-not (Test-NekoDropFirewallProgram 'C:\Program Files\nekodrop\nekodrop-engine.exe' $fwTarget)) { $fail += 'unified engine path not matched' }
-  if (Test-NekoDropFirewallProgram 'C:\Python312\python.exe' $fwTarget) { $fail += 'unrelated python.exe matched' }
-  if (Test-NekoDropFirewallProgram 'Any' $fwTarget) { $fail += 'Any program filter matched' }
+  # Stale Windows Firewall Block rules targeting anything-share executables (#277).
+  $fwTarget = 'C:\Program Files\anything-share'
+  if (-not (Test-AnythingShareFirewallProgram 'C:\Program Files\anything-share\python\python.exe' $fwTarget)) { $fail += 'exact python.exe path not matched' }
+  if (-not (Test-AnythingShareFirewallProgram '%ProgramFiles%\anything-share\python\python.exe' ($env:ProgramFiles + '\anything-share'))) { $fail += 'expanded ProgramFiles path not matched' }
+  if (-not (Test-AnythingShareFirewallProgram 'C:\Program Files\anything-share\anything-share-airdrop.exe' $fwTarget)) { $fail += 'AirDrop engine path not matched' }
+  if (-not (Test-AnythingShareFirewallProgram 'C:\Program Files\anything-share\anything-share-engine.exe' $fwTarget)) { $fail += 'unified engine path not matched' }
+  if (Test-AnythingShareFirewallProgram 'C:\Python312\python.exe' $fwTarget) { $fail += 'unrelated python.exe matched' }
+  if (Test-AnythingShareFirewallProgram 'Any' $fwTarget) { $fail += 'Any program filter matched' }
   $fwSample = @(
-    [pscustomobject]@{ DisplayName = 'Python'; Action = 'Block'; Program = 'C:\Program Files\nekodrop\python\python.exe' },
-    [pscustomobject]@{ DisplayName = 'Python Allow'; Action = 'Allow'; Program = 'C:\Program Files\nekodrop\python\python.exe' },
+    [pscustomobject]@{ DisplayName = 'Python'; Action = 'Block'; Program = 'C:\Program Files\anything-share\python\python.exe' },
+    [pscustomobject]@{ DisplayName = 'Python Allow'; Action = 'Allow'; Program = 'C:\Program Files\anything-share\python\python.exe' },
     [pscustomobject]@{ DisplayName = 'Other Python'; Action = 'Block'; Program = 'C:\Python312\python.exe' }
   )
-  $fwHits = @(Select-BlockingNekoDropFirewallRules $fwSample $fwTarget)
+  $fwHits = @(Select-BlockingAnythingShareFirewallRules $fwSample $fwTarget)
   if ($fwHits.Count -ne 1 -or $fwHits[0].DisplayName -ne 'Python') { $fail += "blocking firewall rule selection: got $($fwHits.Count)" }
 
   # The tables and functions are a copy of report.ps1's, and the supported IDs
@@ -1582,12 +1582,12 @@ if ($SelfTest) {
       (Test-Arm64Arch @('AMD64', 'x86')) -or (Test-Arm64Arch @())) {
     $fail += 'ARM64 host detection'
   }
-  $lanTmp = Join-Path $env:TEMP ('nekodrop-lan-selftest-' + [guid]::NewGuid().ToString('N'))
+  $lanTmp = Join-Path $env:TEMP ('anything-share-lan-selftest-' + [guid]::NewGuid().ToString('N'))
   try {
     New-Item -ItemType Directory -Path $lanTmp -Force | Out-Null
     if (-not (Test-FreshLanModules $lanTmp $true $false)) { $fail += 'fresh LAN dir not detected' }
     if (Test-FreshLanModules $lanTmp $false $false) { $fail += 'non-LAN dir treated as fresh LAN' }
-    [IO.File]::WriteAllText((Join-Path $lanTmp 'nekodrop.exe'), '', (New-Object Text.UTF8Encoding $false))
+    [IO.File]::WriteAllText((Join-Path $lanTmp 'anything-share.exe'), '', (New-Object Text.UTF8Encoding $false))
     [IO.File]::WriteAllText((Join-Path $lanTmp 'modules.json'), '{"modules":["radar"]}', (New-Object Text.UTF8Encoding $false))
     if (Test-FreshLanModules $lanTmp $true $false $false) { $fail += 'x64 install without marker overwrote modules' }
     if (-not (Test-FreshLanModules $lanTmp $true $false $true)) { $fail += 'ARM64 incomplete first install did not get LAN transports' }
@@ -1604,11 +1604,11 @@ if ($SelfTest) {
   # 1) x64 host with no detected supported adapter must never clean driver/cert/TAP.
   # 2) ARM64 cleanup must omit /uninstall and /force and keep certificates if driver deletion fails.
   # 3) Unconfirmed DriverStore or missing/corrupt leftover markers must skip certificate removal.
-  $cleanupTmp = Join-Path $env:TEMP ('nekodrop-cleanup-selftest-' + [guid]::NewGuid().ToString('N'))
+  $cleanupTmp = Join-Path $env:TEMP ('anything-share-cleanup-selftest-' + [guid]::NewGuid().ToString('N'))
   try {
     $drvDir = Join-Path $cleanupTmp 'driver'
     New-Item -ItemType Directory -Path $drvDir -Force | Out-Null
-    $cerFile = Join-Path $drvDir 'nekodrop-signing.cer'
+    $cerFile = Join-Path $drvDir 'anything-share-signing.cer'
     [IO.File]::WriteAllText($cerFile, 'not-a-real-cert', (New-Object Text.UTF8Encoding $false))
     $tapMarkerFile = Join-Path $cleanupTmp 'installer-created-tap.guid'
     $tapGuid = '11111111-2222-3333-4444-555555555555'
@@ -1663,7 +1663,7 @@ if ($SelfTest) {
         if ($state.TapThrows) { throw 'tap uninstall failed' }
       }
 
-      $sampleXml = '<PnpUtil><Driver><DriverName>oem12.inf</DriverName><OriginalName>winawdl_regproxy.inf</OriginalName><ProviderName>winairdrop project</ProviderName></Driver><Driver><DriverName>oem13.inf</DriverName><OriginalName>nekodrop_winusb.inf</OriginalName><ProviderName>winairdrop project</ProviderName></Driver><Driver><DriverName>oem99.inf</DriverName><OriginalName>other.inf</OriginalName><ProviderName>other vendor</ProviderName></Driver></PnpUtil>'
+      $sampleXml = '<PnpUtil><Driver><DriverName>oem12.inf</DriverName><OriginalName>winawdl_regproxy.inf</OriginalName><ProviderName>winairdrop project</ProviderName></Driver><Driver><DriverName>oem13.inf</DriverName><OriginalName>anything_share_winusb.inf</OriginalName><ProviderName>winairdrop project</ProviderName></Driver><Driver><DriverName>oem99.inf</DriverName><OriginalName>other.inf</OriginalName><ProviderName>other vendor</ProviderName></Driver></PnpUtil>'
 
       # Case 1: x64 host with no detected supported adapter (LanOnly=$true, Arm64=$false).
       $x64NoCardPlan = Get-RadioPlan @()
@@ -1816,12 +1816,12 @@ if ($SelfTest) {
   if (((Get-LanShareModules '' $true) -join ',') -ne 'quickshare,localsend,radar') { $fail += 'LAN-only defaults' }
   if (((Get-LanShareModules 'quickshare,grid' $false) -join ',') -ne 'quickshare,grid') { $fail += 'LAN-only upgrade changed selections' }
   # -Modules auto: keep explicit selections, fall back to the safe allowlist when unreadable/missing.
-  $autoDir = Join-Path ([IO.Path]::GetTempPath()) "nekodrop-auto-selftest-$PID"
+  $autoDir = Join-Path ([IO.Path]::GetTempPath()) "anything-share-auto-selftest-$PID"
   New-Item -ItemType Directory -Force $autoDir | Out-Null
   try {
     $safeDefaults = 'quickshare,localsend,themes,radar,list,grid'
     if (((Resolve-NekoModules (Get-AutoModules $autoDir).Spec).Chosen -join ',') -ne $safeDefaults) { $fail += 'auto: new install did not enable AirDrop + Quick Share + LocalSend defaults' }
-    Set-Content -LiteralPath (Join-Path $autoDir 'nekodrop.exe') 'x'
+    Set-Content -LiteralPath (Join-Path $autoDir 'anything-share.exe') 'x'
     $mods = Resolve-NekoModules (Get-AutoModules $autoDir).Spec
     if (($mods.Chosen -join ',') -ne $safeDefaults) { $fail += 'auto: an install from before modules did not use safe defaults' }
     [IO.File]::WriteAllText((Join-Path $autoDir 'modules.json'), '{"modules":["quickshare","clash","list"]}')
@@ -1829,18 +1829,18 @@ if ($SelfTest) {
     [IO.File]::WriteAllText((Join-Path $autoDir 'modules.json'), '{not json')
     if (((Resolve-NekoModules (Get-AutoModules $autoDir).Spec).Chosen -join ',') -ne $safeDefaults) { $fail += 'auto: unreadable modules.json did not use safe defaults' }
   } finally { Remove-Item -LiteralPath $autoDir -Recurse -Force -ErrorAction SilentlyContinue }
-  $imageDir = Join-Path ([IO.Path]::GetTempPath()) ("nekodrop-image-test-" + [Guid]::NewGuid().ToString('N'))
+  $imageDir = Join-Path ([IO.Path]::GetTempPath()) ("anything-share-image-test-" + [Guid]::NewGuid().ToString('N'))
   $lock = $null
   try {
     $radio = Join-Path $imageDir 'radio'
     New-Item -ItemType Directory -Path $radio -Force | Out-Null
     # Upgrade cleanup removes only app payload; settings and user data survive.
-    $old = @("python\python.exe","quickshare\quickshare-bridge.py","huaweishare\huaweishare-bridge.py","pydeps\cryptography","NekoDropService.exe","nekodrop-airdrop.exe","nekodrop-service-rs.exe","nekodrop-cli.exe")
-    $keep = @("nekodrop-engine.exe","nekodrop-plugin-host.exe","nekodrop-huaweishare.exe","nekodrop-flclash-link.exe","modules.json","user-notes.txt")
-    $old += @('nekodrop.deps.json','nekodrop.runtimeconfig.json','nekodrop.dll','NekoDrop.Core.dll',
+    $old = @("python\python.exe","quickshare\quickshare-bridge.py","huaweishare\huaweishare-bridge.py","pydeps\cryptography","AnythingShareService.exe","anything-share-airdrop.exe","anything-share-service-rs.exe","anything-share-cli.exe")
+    $keep = @("anything-share-engine.exe","anything-share-plugin-host.exe","anything-share-huaweishare.exe","anything-share-flclash-link.exe","modules.json","user-notes.txt")
+    $old += @('anything-share.deps.json','anything-share.runtimeconfig.json','anything-share.dll','AnythingShare.Core.dll',
               'coreclr.dll','System.Private.CoreLib.dll','PresentationCore.dll','zh-Hans\PresentationCore.resources.dll',
               'fr\WindowsBase.resources.dll','mscordaccore_amd64_amd64_8.0.3426.52217.dll')
-    $keep += @('nekodrop.exe','nekodrop-shell.dll','plugins\sample\coreclr.dll','themes\custom.nekotheme',
+    $keep += @('anything-share.exe','anything-share-shell.dll','plugins\sample\coreclr.dll','themes\custom.nekotheme',
                'System.UserFile.dll','zh-Hans\user.txt','arbitrary.dll','System.Drawing.dll','settings.json')
     $stageDir = Join-Path $imageDir 'stage'
     [void][IO.Directory]::CreateDirectory($stageDir)
@@ -1852,7 +1852,7 @@ if ($SelfTest) {
     }
     Clear-NekoLegacyPayload $imageDir $stageDir
     if (-not (Test-Path -LiteralPath (Join-Path $imageDir 'coreclr.dll'))) { $fail += 'WPF rollback lost runtime' }
-    [IO.File]::WriteAllText((Join-Path $stageDir 'nekodrop-engine.exe'),'GPUI')
+    [IO.File]::WriteAllText((Join-Path $stageDir 'anything-share-engine.exe'),'GPUI')
     Clear-NekoLegacyPayload $imageDir $stageDir
     Clear-NekoLegacyPayload $imageDir $stageDir
     foreach ($name in $old) {
@@ -1864,7 +1864,7 @@ if ($SelfTest) {
     $image = Join-Path $radio 'nekodrop-radio-rtl.exe'
     [IO.File]::WriteAllText($image, 'previous radio')
     if (Move-NekoImageIfLocked $image) { $fail += 'an unlocked executable was renamed' }
-    [IO.File]::WriteAllText((Join-Path $imageDir 'nekodrop-shell.dll.20261211192000.old'), 'old shell')
+    [IO.File]::WriteAllText((Join-Path $imageDir 'anything-share-shell.dll.20261211192000.old'), 'old shell')
     $unrelated = Join-Path $imageDir 'notes.dll.20261211192000.old'
     [IO.File]::WriteAllText($unrelated, 'not an installer backup')
     # Read access with delete sharing models the old image: cannot overwrite,
@@ -1879,7 +1879,7 @@ if ($SelfTest) {
       $lock = $null
       Clear-NekoImageBackups $imageDir
       if ((Test-Path -LiteralPath $retired) -or
-          (Test-Path -LiteralPath (Join-Path $imageDir 'nekodrop-shell.dll.20261211192000.old')) -or
+          (Test-Path -LiteralPath (Join-Path $imageDir 'anything-share-shell.dll.20261211192000.old')) -or
           -not (Test-Path -LiteralPath $unrelated) -or [IO.File]::ReadAllText($image) -ne 'replacement radio') {
         $fail += 'installer backup cleanup affected the wrong files'
       }
@@ -1910,24 +1910,24 @@ if ($SelfTest) {
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
   [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-  Write-Host 'install.ps1 needs administrator rights: run the nekodrop setup, or this script from an administrator PowerShell.'
+  Write-Host 'install.ps1 needs administrator rights: run the anything-share setup, or this script from an administrator PowerShell.'
   exit 1
 }
 
 $Source = $PSScriptRoot
-$hasUnified = Test-Path -LiteralPath "$Source\nekodrop-engine.exe" -PathType Leaf
+$hasUnified = Test-Path -LiteralPath "$Source\anything-share-engine.exe" -PathType Leaf
 # Reject incomplete packages before touching the running installation.
 if (-not $DryRun) {
-  if (Test-Path -LiteralPath "$Source\nekodrop.dll" -PathType Leaf) {
-    foreach ($file in 'PresentationFramework.dll','coreclr.dll','nekodrop-plugin-host.dll') {
+  if (Test-Path -LiteralPath "$Source\anything-share.dll" -PathType Leaf) {
+    foreach ($file in 'PresentationFramework.dll','coreclr.dll','anything-share-plugin-host.dll') {
       if (!(Test-Path -LiteralPath "$Source\$file" -PathType Leaf)) { throw "Incomplete rollback package: $file" }
     }
   }
-  if (-not (Test-Path -LiteralPath "$Source\nekodrop.exe" -PathType Leaf)) { throw 'Missing client executable' }
+  if (-not (Test-Path -LiteralPath "$Source\anything-share.exe" -PathType Leaf)) { throw 'Missing client executable' }
   $components = if ($hasUnified) { @('engine') }
                 else { @('service-rs','cli','airdrop','localsend','quickshare') }
   foreach ($name in $components) {
-    $required = Join-Path $Source "nekodrop-$name.exe"
+    $required = Join-Path $Source "anything-share-$name.exe"
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Missing native component: $required" }
   }
 }
@@ -1961,7 +1961,7 @@ function Protect-UntrustedRadioPlugins([string]$Dir, [bool]$DirWasUntrusted) {
 
 # The setup runs this hidden: keep a log, and say what failed through the exit
 # code and install-error.txt, which the setup shows.
-$LogDir = Join-Path $env:ProgramData 'nekodrop'
+$LogDir = Join-Path $env:ProgramData 'anything-share'
 $script:ProgramDataWasUntrusted = (Test-Path -LiteralPath $LogDir) -and (-not (Test-TrustedAdminOwner $LogDir))
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 if ((Get-Item -LiteralPath $LogDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -1994,10 +1994,10 @@ trap {
   if (-not $DryRun) { Stop-Transcript | Out-Null }
   exit 1
 }
-$CertSubject = 'CN=nekodrop driver (signed on this PC)'
+$CertSubject = 'CN=anything-share driver (signed on this PC)'
 $TrustStores = 'Root', 'TrustedPublisher'
-$FirewallGroup = 'nekodrop AirDrop'
-$Service = 'NekoDropService'
+$FirewallGroup = 'anything-share AirDrop'
+$Service = 'AnythingShareService'
 if (-not $DryRun) {
   Protect-UntrustedRadioPlugins $LogDir $script:ProgramDataWasUntrusted
 }
@@ -2034,7 +2034,7 @@ Step 'fetch Wi-Fi firmware matching this PC (SHA-256 verified)' {
     }
   }
   if ($deviceArgs.Count) {
-    $engine = Join-Path $Source 'nekodrop-engine.exe'
+    $engine = Join-Path $Source 'anything-share-engine.exe'
     $fwArgs = @('fetch-firmware', '--dest', $fwDest) + $deviceArgs
     if (Test-Path -LiteralPath $fwCache -PathType Container) {
       $fwArgs += @('--cache', $fwCache)
@@ -2055,14 +2055,14 @@ Step 'fetch Wi-Fi firmware matching this PC (SHA-256 verified)' {
 
 'Files'
 # Every process running from the install folder, not only ours by name: the
-# AirDrop engine is the bundled python.exe started by nekodrop.exe, and killing
-# nekodrop.exe leaves it running with python\libcrypto-3.dll open, so the copy
+# AirDrop engine is the bundled python.exe started by anything-share.exe, and killing
+# anything-share.exe leaves it running with python\libcrypto-3.dll open, so the copy
 # below failed with an IOException on that file and left a half-copied folder (#22).
 function Stop-FromTarget {
   $root = [IO.Path]::GetFullPath($Target).TrimEnd('\') + '\'
-  # Never by path under a drive root or a folder that is not nekodrop's.
-  $byPath = $root.Length -gt 4 -and ((Test-Path (Join-Path $root 'nekodrop-engine.exe')) -or (Test-Path (Join-Path $root 'nekodrop-service-rs.exe')) -or (Test-Path (Join-Path $root 'NekoDropService.exe')) -or (Test-Path (Join-Path $root 'python\python.exe')))
-  $ours = @(Get-Process nekodrop, nekodrop-engine, nekodrop-airdrop, nekodrop-radio, nekodrop-radio-iwm, nekodrop-radio-aic, nekodrop-radio-rtl, nekodrop-radio-rtw89, nekodrop-radio-qca, nekodrop-radio-mt, nekodrop-radio-mtk, awdld, nekodrop-service-rs, NekoDropService -ErrorAction SilentlyContinue) +
+  # Never by path under a drive root or a folder that is not anything-share's.
+  $byPath = $root.Length -gt 4 -and ((Test-Path (Join-Path $root 'anything-share-engine.exe')) -or (Test-Path (Join-Path $root 'anything-share-service-rs.exe')) -or (Test-Path (Join-Path $root 'AnythingShareService.exe')) -or (Test-Path (Join-Path $root 'python\python.exe')))
+  $ours = @(Get-Process anything-share, anything-share-engine, anything-share-airdrop, nekodrop-radio, nekodrop-radio-iwm, nekodrop-radio-aic, nekodrop-radio-rtl, nekodrop-radio-rtw89, nekodrop-radio-qca, nekodrop-radio-mt, nekodrop-radio-mtk, awdld, anything-share-service-rs, AnythingShareService -ErrorAction SilentlyContinue) +
           @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
               try { $byPath -and $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) } catch { $false } })
   # Processes started from elsewhere that name the folder on their command
@@ -2104,22 +2104,22 @@ Step "copy to $Target" {
   if ((Get-Item -LiteralPath $Target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
     throw "Refusing reparse point: $Target"
   }
-  # Match Program Files permissions even for custom install paths (e.g. C:\nekodrop)
-  # so non-admin users cannot replace binaries executed by NekoDropService (SYSTEM),
+  # Match Program Files permissions even for custom install paths (e.g. C:\anything-share)
+  # so non-admin users cannot replace binaries executed by AnythingShareService (SYSTEM),
   # while keeping Users and AppContainer/Explorer read+execute access intact.
   Invoke-NekoIcacls $Target /setowner "*S-1-5-32-544"
   Invoke-NekoIcacls $Target /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-32-545:(OI)(CI)RX" "*S-1-15-2-1:(OI)(CI)RX" "*S-1-15-2-2:(OI)(CI)RX"
   # Explorer and a radio with outstanding I/O can still hold the old image.
   # Rename it before copying; clean up the retired image when it is no longer held.
   Clear-NekoImageBackups $Target
-  $shellDll = Join-Path $Target 'nekodrop-shell.dll'
+  $shellDll = Join-Path $Target 'anything-share-shell.dll'
   Get-NekoPayloadFiles $Target | Where-Object { $_.Extension -ieq '.exe' -or $_.FullName -ieq $shellDll } |
     ForEach-Object {
       if (Move-NekoImageIfLocked $_.FullName) { "    $($_.Name) was in use; moved the old file aside" }
     }
   # An upgrade can also remove the optional MCP bridge.
-  $bridge = Join-Path $Target 'nekodrop-mcp.exe'
-  if ($hasUnified -and !(Test-Path -LiteralPath (Join-Path $Source 'nekodrop-mcp.exe')) -and (Test-Path -LiteralPath $bridge -PathType Leaf)) {
+  $bridge = Join-Path $Target 'anything-share-mcp.exe'
+  if ($hasUnified -and !(Test-Path -LiteralPath (Join-Path $Source 'anything-share-mcp.exe')) -and (Test-Path -LiteralPath $bridge -PathType Leaf)) {
     Remove-Item -LiteralPath $bridge -Force
   }
   # A file can stay locked a moment after its process exits (or a process may
@@ -2134,7 +2134,7 @@ Step "copy to $Target" {
         $who = ($held | ForEach-Object { "$($_.ProcessName) ($($_.Id))" }) -join ', '
         throw "could not copy to $Target after $try tries: $($_.Exception.Message)" +
               $(if ($who) { " Still running from there: $who." } else { '' }) +
-              ' Close nekodrop (tray icon -> Quit) and run the setup again.'
+              ' Close anything-share (tray icon -> Quit) and run the setup again.'
       }
       Start-Sleep -Seconds 2
     }
@@ -2160,8 +2160,8 @@ Step "copy to $Target" {
     if (Test-Path -LiteralPath $marker -PathType Leaf) { Remove-Item -LiteralPath $marker -Force -ErrorAction Stop }
   }
   # shell\ in the stage holds signtool.exe and its side-by-side SDK DLLs (~5.6 MB)
-  # used only while installing below; the client only needs nekodrop-shell.msix.
-  $srcMsix = Join-Path $Source 'shell\nekodrop-shell.msix'
+  # used only while installing below; the client only needs anything-share-shell.msix.
+  $srcMsix = Join-Path $Source 'shell\anything-share-shell.msix'
   $dstShell = Join-Path $Target 'shell'
   $sameRoot = [IO.Path]::GetFullPath($Source).TrimEnd('\') -ieq [IO.Path]::GetFullPath($Target).TrimEnd('\')
   if (Test-Path -LiteralPath $srcMsix) {
@@ -2171,7 +2171,7 @@ Step "copy to $Target" {
   if (-not $sameRoot -and (Test-Path -LiteralPath $dstShell)) {
     # Upgrades from earlier versions: remove signtool.exe and its SDK DLLs left in $Target\shell\.
     Get-ChildItem -LiteralPath $dstShell -Force -ErrorAction SilentlyContinue |
-      Where-Object { $_.Name -ine 'nekodrop-shell.msix' } |
+      Where-Object { $_.Name -ine 'anything-share-shell.msix' } |
       Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
   }
   # Upgrades from earlier versions: the kernel-driver route is gone and the package
@@ -2183,10 +2183,10 @@ Step "copy to $Target" {
     }
   }
   if (-not $sameRoot) { Clear-NekoLegacyPayload $Target $Source }
-  # Upgrades from the Python AirDrop engine (before nekodrop-airdrop.exe): its
+  # Upgrades from the Python AirDrop engine (before anything-share-airdrop.exe): its
   # scripts and the Bluetooth beacon script it started are left over.
-  if (((Test-Path -LiteralPath (Join-Path $Source 'nekodrop-engine.exe')) -or
-       (Test-Path -LiteralPath (Join-Path $Source 'nekodrop-airdrop.exe'))) -and
+  if (((Test-Path -LiteralPath (Join-Path $Source 'anything-share-engine.exe')) -or
+       (Test-Path -LiteralPath (Join-Path $Source 'anything-share-airdrop.exe'))) -and
       -not (Test-Path -LiteralPath (Join-Path $Source 'airdrop'))) {
     $oldEngine = Join-Path $Target 'airdrop'
     if (Test-Path -LiteralPath $oldEngine) { Remove-Item -LiteralPath $oldEngine -Recurse -Force -ErrorAction SilentlyContinue }
@@ -2197,9 +2197,9 @@ Step "copy to $Target" {
     }
   }
   # Upgrades from single-file builds: remove stale .NET self-extract caches left by earlier versions.
-  foreach ($cache in 'C:\Windows\System32\config\systemprofile\AppData\Local\Temp\.net\NekoDropService',
-                     'C:\Windows\Temp\.net\NekoDropService',
-                     (Join-Path $env:TEMP '.net\nekodrop')) {
+  foreach ($cache in 'C:\Windows\System32\config\systemprofile\AppData\Local\Temp\.net\AnythingShareService',
+                     'C:\Windows\Temp\.net\AnythingShareService',
+                     (Join-Path $env:TEMP '.net\anything-share')) {
     if (Test-Path -LiteralPath $cache) {
       Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue
     }
@@ -2220,7 +2220,7 @@ if ($lanShareOnly) {
 # Upgrades just removed the legacy executable. Point an existing service at
 # the copied payload before signing can fail, so the recovery trap can start
 # it (#666). Do not create, enable or start a service in this step.
-$serviceExe = if ($hasUnified) { Join-Path $Target 'nekodrop-engine.exe' } else { Join-Path $Target 'nekodrop-service-rs.exe' }
+$serviceExe = if ($hasUnified) { Join-Path $Target 'anything-share-engine.exe' } else { Join-Path $Target 'anything-share-service-rs.exe' }
 $serviceArgs = if ($hasUnified) { ' service' } else { '' }
 Step 'refresh the existing service image path' {
   if (-not (Test-Path -LiteralPath $serviceExe -PathType Leaf)) { throw "Rust service missing: $serviceExe" }
@@ -2231,14 +2231,14 @@ Step 'refresh the existing service image path' {
 $driver = Join-Path $Target 'driver'
 # The WinUSB package for the USB adapters. Optional in the stage: a PCI-only
 # installer carries just the register proxy.
-$winusbInf = Join-Path $driver 'nekodrop_winusb.inf'
+$winusbInf = Join-Path $driver 'anything_share_winusb.inf'
 $hasWinusb = Test-Path -LiteralPath $winusbInf
 # A PC whose only supported card is the USB adapter cannot run without it.
 if (-not $hasWinusb) {
   $usbPresent = [bool]@($pnpAll | Where-Object { "$($_.InstanceId)" -match '^USB\\VID_(?:0DB0&PID_991D|2357&PID_0150|0BDA&PID_C820|0BDA&PID_C811|0BDA&PID_B851|A69C&PID_88DE)(?=&|\\|$)' }).Count
   $pciPresent = [bool]@($pnpAll | Where-Object { (Test-SupportedWifiCard $_) -and "$($_.InstanceId)" -match '^PCI\\' }).Count
   if ($usbPresent -and -not $pciPresent) {
-    throw 'The selected USB Wi-Fi adapter needs the WinUSB driver package (driver\nekodrop_winusb.inf), which this installer does not carry. Rebuild the installer with scripts\build-installer.ps1.'
+    throw 'The selected USB Wi-Fi adapter needs the WinUSB driver package (driver\anything_share_winusb.inf), which this installer does not carry. Rebuild the installer with scripts\build-installer.ps1.'
   }
 }
 # signtool.exe with its output captured. Under $ErrorActionPreference = 'Stop',
@@ -2257,7 +2257,7 @@ Step 'sign the driver packages (register proxy, WinUSB) with a certificate made 
     $signtool = Join-Path $Source 'shell\signtool.exe'
     $driverFiles = @('winawdl_regproxy.cat', 'winawdl_regproxy.dll')
     # WinUSB ships no custom DLL, so only its catalog is signed.
-    if ($hasWinusb) { $driverFiles += 'nekodrop_winusb.cat' }
+    if ($hasWinusb) { $driverFiles += 'anything_share_winusb.cat' }
     foreach ($file in $driverFiles) {
       $full = Join-Path $driver $file
       # Windows 11 25H2 (build 26200.9974+) makes Set-AuthenticodeSignature fail in
@@ -2303,17 +2303,17 @@ Step 'sign the driver packages (register proxy, WinUSB) with a certificate made 
         if ($check.Exit -ne 0) { "    note: signtool could not match $file to the catalog (exit $($check.Exit))" }
       }
       if ($hasWinusb) {
-        $wcat = Join-Path $driver 'nekodrop_winusb.cat'
+        $wcat = Join-Path $driver 'anything_share_winusb.cat'
         $check = Invoke-SignTool $signtool @('verify', '/pa', '/q', '/c', $wcat, $winusbInf)
-        if ($check.Exit -ne 0) { "    note: signtool could not match nekodrop_winusb.inf to the catalog (exit $($check.Exit))" }
+        if ($check.Exit -ne 0) { "    note: signtool could not match anything_share_winusb.inf to the catalog (exit $($check.Exit))" }
       }
     }
     # The Explorer menu's sparse package (Windows 11 first level), same certificate.
     # Not fatal: the classic menu under "Show more options" works without it.
-    $msix = Join-Path $Target 'shell\nekodrop-shell.msix'
+    $msix = Join-Path $Target 'shell\anything-share-shell.msix'
     # An earlier registration was signed by the certificate just replaced: drop it,
     # each user's client registers the new one at its next start.
-    Get-AppxPackage -AllUsers -Name nekodrop.shell -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
+    Get-AppxPackage -AllUsers -Name anything-share.shell -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
     if ((Test-Path $msix) -and (Test-Path $signtool)) {
       & $signtool sign /q /fd SHA256 /s My /sha1 $cert.Thumbprint $msix
       if ($LASTEXITCODE -ne 0) { "    the Explorer menu package could not be signed ($LASTEXITCODE)" }
@@ -2367,47 +2367,47 @@ Step 'add the driver packages to the store (binds nothing)' {
 if ($lanShareOnly) {
   '  TAP adapter skipped: LAN share protocols use the existing Windows network interface.'
   if ($arm64) {
-    $tapMarker = Join-Path $env:ProgramData 'nekodrop\installer-created-tap.guid'
+    $tapMarker = Join-Path $env:ProgramData 'anything-share\installer-created-tap.guid'
     if (Test-Path -LiteralPath $tapMarker -PathType Leaf) {
-      Step 'remove previously created nekodrop TAP adapter' {
+      Step 'remove previously created anything-share TAP adapter' {
         $tapCleanup = Clear-NekoArm64LeftoverTap -Arm64 $arm64 -SourceDir $Source -TapMarkerPath $tapMarker
         $tapCleanup.Messages
       }
     }
   }
 } else {
-  Step "nekodrop's own TAP adapter (DHCP) for Wi-Fi beside AirDrop" {
+  Step "anything-share's own TAP adapter (DHCP) for Wi-Fi beside AirDrop" {
     try { & "$Source\setup-tap.ps1" -TapSetup "$Source\tap-windows.exe" | Out-Host }
     catch { "    TAP adapter not ready ($($_.Exception.Message)); concurrent mode will fall back to on-demand" }
   }
 }
 Step 'firewall: AirDrop (link-local), LocalSend and Quick Share (private local subnet)' {
-  $previousRules = @(Get-NekoDropFirewallGroup $FirewallGroup)
-  Clear-NekoDropFirewallGroup $FirewallGroup $previousRules {
+  $previousRules = @(Get-AnythingShareFirewallGroup $FirewallGroup)
+  Clear-AnythingShareFirewallGroup $FirewallGroup $previousRules {
     param($rule)
     $rule | Remove-NetFirewallRule -ErrorAction Stop
   } {
-    Get-NekoDropFirewallGroup $FirewallGroup
+    Get-AnythingShareFirewallGroup $FirewallGroup
   }
   # Do not remove user-created Windows Firewall Block rules.
   if (-not $lanShareOnly) {
     $common = @{ Group = $FirewallGroup; Direction = 'Inbound'; Action = 'Allow'; Profile = 'Private'; RemoteAddress = 'fe80::/64' }
     # Three separated ranges so a 100-port Hyper-V/WinNAT excluded block (#30) cannot cover all of them.
-    New-NetFirewallRule @common -DisplayName 'nekodrop AirDrop receiver' -Protocol TCP -LocalPort '8771-8779', '18771-18779', '28771-28779' | Out-Null
-    New-NetFirewallRule @common -DisplayName 'nekodrop AirDrop discovery' -Protocol UDP -LocalPort 5353 | Out-Null
-    foreach ($engineExe in (Join-Path $Target 'nekodrop-engine.exe'), (Join-Path $Target 'nekodrop-airdrop.exe')) {
+    New-NetFirewallRule @common -DisplayName 'anything-share AirDrop receiver' -Protocol TCP -LocalPort '8771-8779', '18771-18779', '28771-28779' | Out-Null
+    New-NetFirewallRule @common -DisplayName 'anything-share AirDrop discovery' -Protocol UDP -LocalPort 5353 | Out-Null
+    foreach ($engineExe in (Join-Path $Target 'anything-share-engine.exe'), (Join-Path $Target 'anything-share-airdrop.exe')) {
       if (Test-Path -LiteralPath $engineExe) {
-        New-NetFirewallRule -Group $FirewallGroup -DisplayName 'nekodrop AirDrop engine' -Direction Inbound -Action Allow -Profile Private -Program $engineExe -RemoteAddress 'fe80::/64', 'LocalSubnet' | Out-Null
+        New-NetFirewallRule -Group $FirewallGroup -DisplayName 'anything-share AirDrop engine' -Direction Inbound -Action Allow -Profile Private -Program $engineExe -RemoteAddress 'fe80::/64', 'LocalSubnet' | Out-Null
       }
     }
   }
   $lan = @{ Group = $FirewallGroup; Direction = 'Inbound'; Action = 'Allow'; Profile = 'Private'; RemoteAddress = 'LocalSubnet' }
   # LocalSend (protocol v2): HTTPS server and multicast discovery on 53317.
-  New-NetFirewallRule @lan -DisplayName 'nekodrop LocalSend' -Protocol TCP -LocalPort 53317 | Out-Null
-  New-NetFirewallRule @lan -DisplayName 'nekodrop LocalSend discovery' -Protocol UDP -LocalPort 53317 | Out-Null
+  New-NetFirewallRule @lan -DisplayName 'anything-share LocalSend' -Protocol TCP -LocalPort 53317 | Out-Null
+  New-NetFirewallRule @lan -DisplayName 'anything-share LocalSend discovery' -Protocol UDP -LocalPort 53317 | Out-Null
   # Quick Share stays opt-in in the UI; the worker binds only a local IPv4 interface.
-  New-NetFirewallRule @lan -DisplayName 'nekodrop Quick Share' -Protocol TCP -LocalPort 53318 | Out-Null
-  New-NetFirewallRule @lan -DisplayName 'nekodrop Quick Share discovery' -Protocol UDP -LocalPort 5353 | Out-Null
+  New-NetFirewallRule @lan -DisplayName 'anything-share Quick Share' -Protocol TCP -LocalPort 53318 | Out-Null
+  New-NetFirewallRule @lan -DisplayName 'anything-share Quick Share discovery' -Protocol UDP -LocalPort 5353 | Out-Null
 }
 
 
@@ -2423,10 +2423,10 @@ if ($lanShareOnly) {
   }
 } else {
 'Service'
-Step 'install NekoDropService (LocalSystem) and start it if enabled' {
+Step 'install AnythingShareService (LocalSystem) and start it if enabled' {
   $binPathValue = "`"$serviceExe`"$serviceArgs"
   if (-not (Get-Service $Service -ErrorAction SilentlyContinue)) {
-    New-Service -Name $Service -BinaryPathName $binPathValue -DisplayName 'nekodrop AirDrop' `
+    New-Service -Name $Service -BinaryPathName $binPathValue -DisplayName 'anything-share AirDrop' `
       -Description 'AirDrop on the built-in Wi-Fi card: owns the card while AirDrop is on.' -StartupType Automatic | Out-Null
     sc.exe failure $Service reset= 86400 actions= restart/5000/restart/30000/""/0 | Out-Null
   }
@@ -2451,14 +2451,14 @@ Step 'install NekoDropService (LocalSystem) and start it if enabled' {
     }
   }
   if ($serviceDisabled) {
-    Write-Warning 'NekoDropService is disabled. To use AirDrop again, set nekodrop AirDrop to Automatic and start it in Windows Services.'
+    Write-Warning 'AnythingShareService is disabled. To use AirDrop again, set anything-share AirDrop to Automatic and start it in Windows Services.'
   }
 }
 }
 # A manual service may never get a chance to return a proxy after a power loss.
 # Run the installed engine once, never the installer or an executable in staging.
 Step 'configure one-shot Wi-Fi recovery after an interrupted handoff' {
-  $taskName = 'NekoDrop-WiFi-Recovery'
+  $taskName = 'AnythingShare-WiFi-Recovery'
   if ($lanShareOnly) {
     if (Get-ScheduledTask -TaskName $taskName -TaskPath '\' -ErrorAction SilentlyContinue) {
       Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false -ErrorAction Stop
@@ -2472,5 +2472,5 @@ Step 'configure one-shot Wi-Fi recovery after an interrupted handoff' {
     Register-ScheduledTask -TaskName $taskName -TaskPath '\' -Action $action -Trigger $trigger -Settings $settings -User 'SYSTEM' -RunLevel Highest -Force -ErrorAction Stop | Out-Null
   }
 }
-if ($DryRun) { 'Dry run: nothing was changed.' } else { 'nekodrop is installed.'; Stop-Transcript | Out-Null }
+if ($DryRun) { 'Dry run: nothing was changed.' } else { 'anything-share is installed.'; Stop-Transcript | Out-Null }
 exit 0

@@ -9,12 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "sdk/radio/catalog.json"
 PCI = "driver/regproxy/winawdl_regproxy.inf"
-USB = "driver/winusb/nekodrop_winusb.inf"
-SVC = "rust/crates/nekodrop-service/src/"
+USB = "driver/winusb/anything_share_winusb.inf"
+SVC = "rust/crates/anything-share-service/src/"
 BUILDS = {"aicradio":"aic", "iwmradio":"iwm", "iwxradio":"intel", "mtkradio":"mtk", "mtradio":"mt",
           "qcaradio":"qca", "rtw89radio":"rtw89", "devourer":"rtl"}
 COMMON = [SVC+"card_catalog.rs", SVC+"card.rs", SVC+"radio_backends.rs",
-          "app/service/CardCatalog.cs", "rust/crates/nekodrop-core/src/firmware.rs",
+          "app/service/CardCatalog.cs", "rust/crates/anything-share-core/src/firmware.rs",
           "installer/install.ps1", "installer/report.ps1", "installer/restore.ps1",
           "scripts/driver-settings.ps1"]
 
@@ -175,7 +175,7 @@ def sync(write=False):
 
 
 def handoff(r):
-    print("# NekoDrop · "+r["key"]+" / board or MI: "+(r["board_or_mi"] or "—")+" / REV: "+(r["revision"] or "—"))
+    print("# AnythingShare · "+r["key"]+" / board or MI: "+(r["board_or_mi"] or "—")+" / REV: "+(r["revision"] or "—"))
     print("Assessment:",r["level"],r.get("family",""),r.get("backend",""))
     if "issue" in r:
         print("Related: #"+str(r["issue"]))

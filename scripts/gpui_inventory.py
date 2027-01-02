@@ -9,7 +9,7 @@ cmd = ["cargo", "tree", "--locked", "--manifest-path", "rust/Cargo.toml",
        "--target", "x86_64-pc-windows-msvc", "--no-dedupe", "--prefix", "depth",
        "--format", "{p}|{l}"]
 for package in packages:
-    cmd += ["-p", "nekodrop-" + package]
+    cmd += ["-p", "anything-share-" + package]
 
 rows = {}
 for edges, kind in [("normal,no-proc-macro", "normal"), ("normal", "proc-macro"),
@@ -25,7 +25,7 @@ for edges, kind in [("normal,no-proc-macro", "normal"), ("normal", "proc-macro")
         level, name, version, declared = match.groups()
         depth = int(level)
         if not depth:
-            desktop = name == "nekodrop-gpui"
+            desktop = name == "anything-share-gpui"
             subtree = False
         if depth == 1:
             subtree = desktop and name in {"gpui", "gpui_platform"}

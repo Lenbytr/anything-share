@@ -1,13 +1,13 @@
 # One-click rollback: puts the PC's Wi-Fi back the way Windows had it, whatever
-# state nekodrop left it in (service running or crashed, card held by the
-# register proxy or by the shelved kernel driver). Needs nothing from nekodrop
-# itself, so it also works when nekodrop's own files are broken or deleted.
-#   1. stops nekodrop and turns its service off (it would take the card again)
+# state anything-share left it in (service running or crashed, card held by the
+# register proxy or by the shelved kernel driver). Needs nothing from anything-share
+# itself, so it also works when anything-share's own files are broken or deleted.
+#   1. stops anything-share and turns its service off (it would take the card again)
 #   2. binds the card vendor's driver again (the package Windows used before)
-#   3. removes nekodrop's driver packages from the driver store
-#   4. adds back saved Wi-Fi networks Windows lost (from nekodrop's backup)
-#   5. turns the "nekodrop" TAP adapter off and makes sure WLAN AutoConfig runs
-# To use nekodrop again, reinstall its driver package, then enable and start the
+#   3. removes anything-share's driver packages from the driver store
+#   4. adds back saved Wi-Fi networks Windows lost (from anything-share's backup)
+#   5. turns the "anything-share" TAP adapter off and makes sure WLAN AutoConfig runs
+# To use anything-share again, reinstall its driver package, then enable and start the
 # service in Windows Services. Use -Uninstall to remove it completely.
 # -SelfTest checks target card resolution and vendor driver-package selection
 # against made-up devices and exits 0 (all pass) or 1; it needs no
@@ -17,37 +17,37 @@
 # is checked while the script is parsed, before param(), so -SelfTest could not
 # run on a build machine without them. The same check is made below instead,
 # before anything is written.
-# Log: %ProgramData%\nekodrop\restore.log
+# Log: %ProgramData%\anything-share\restore.log
 param([switch]$Uninstall, [switch]$SelfTest)
 $ErrorActionPreference = 'Continue'
 
 # ------------------------------------------------ standalone vendor rollback data
-# Self-contained (never reads %ProgramFiles%\nekodrop). Keep $SupportedIntelIds
+# Self-contained (never reads %ProgramFiles%\anything-share). Keep $SupportedIntelIds
 # in step with iwxradio/src/cards.h, app/service/CardCatalog.cs,
-# driver/regproxy/winawdl_regproxy.inf, driver/winusb/nekodrop_winusb.inf,
+# driver/regproxy/winawdl_regproxy.inf, driver/winusb/anything_share_winusb.inf,
 # installer/report.ps1 and install.ps1.
 $SupportedIntelIds = @('43F0', 'A0F0', '02F0', '06F0', '34F0', '3DF0', '4DF0', '2723', '2725', '7A70', '7AF0', '51F0', '51F1', '54F0', '7F70', '7740', 'A840', '7E40', 'E440')
 $KnownCatalogIds = @($SupportedIntelIds | ForEach-Object { "8086:$_" }) + @('8086:272B', '8086:A370', '8086:2526', '8086:24FD', '10EC:C852', '10EC:C821', '10EC:B852', '10EC:B85B', '10EC:8922', '10EC:892B', '14C3:7902', '14C3:7920', '14C3:7961', '14C3:0608', '14C3:7922', '0B48:7922', '14C3:0616', '14C3:7925', '14C3:0717', '14C3:7927', '14C3:6639', '14C3:0738', '17CB:1107')
 # The USB adapters the radio drives over WinUSB ('vendor:device'), kept in step
-# with driver/winusb/nekodrop_winusb.inf and the installer/report tables.
+# with driver/winusb/anything_share_winusb.inf and the installer/report tables.
 $KnownUsbCatalogIds = @('A69C:88DE', '0DB0:991D', '2357:0150', '0BDA:C820', '0BDA:B851', '0BDA:C811')
 # PCI IDs whose automatic takeover and fallback restore are restricted to
 # verified OEM subsystem boards (matching driver/regproxy/winawdl_regproxy.inf
-# and rust/crates/nekodrop-service/src/card_catalog.rs). Devices already bound
-# to nekodrop's proxy are always restored regardless of subsystem.
+# and rust/crates/anything-share-service/src/card_catalog.rs). Devices already bound
+# to anything-share's proxy are always restored regardless of subsystem.
 $VerifiedSubsysCatalogIds = @{
   '17CB:1107' = @('E0F7105B', '80001EAC', 'E0E617AA')
 }
 # Composite USB adapters whose Wi-Fi function is a specific interface (matching
-# driver/winusb/nekodrop_winusb.inf). Keeps Bluetooth / composite parent nodes
+# driver/winusb/anything_share_winusb.inf). Keeps Bluetooth / composite parent nodes
 # out of Wi-Fi restore and preserves the exact &MI_XX HardwareId for binding.
 $KnownUsbInterfaceIds = @{
   '0BDA:C820' = '02'
   '0BDA:B851' = '02'
 }
 
-$ProxyInfNames = @('winawdl_regproxy.inf', 'nekodrop-wlan.inf', 'nekodrop_winusb.inf')
-$ProxyServices = @('WUDFRd', 'nekodrop-wlan', 'WinUSB')
+$ProxyInfNames = @('winawdl_regproxy.inf', 'anything-share-wlan.inf', 'anything_share_winusb.inf')
+$ProxyServices = @('WUDFRd', 'anything-share-wlan', 'WinUSB')
 $ProxyProvider = 'winairdrop project'
 $VendorProfiles = @{
   '8086' = @{ Name = 'Intel';            ProviderPatterns = @('Intel', 'Killer', 'Rivet Networks'); DownloadHint = 'intel.com or Windows Update' }
@@ -146,7 +146,7 @@ function Get-VendorProfile([string]$VendorId) {
   }
 }
 
-function Get-NekodropPublishedInfs($StoreDrivers) {
+function Get-AnythingSharePublishedInfs($StoreDrivers) {
   $seen = @{}
   $out = @()
   foreach ($d in @($StoreDrivers | Where-Object { $_ })) {
@@ -163,12 +163,12 @@ function Get-NekodropPublishedInfs($StoreDrivers) {
   return @($out)
 }
 
-function Test-NekodropInfContent([string]$Content) {
+function Test-AnythingShareInfContent([string]$Content) {
   if (-not $Content) { return $false }
-  return ($Content -match '(?i)winawdl_regproxy|nekodrop-wlan|nekodrop_winusb|winairdrop project')
+  return ($Content -match '(?i)winawdl_regproxy|anything-share-wlan|anything_share_winusb|winairdrop project')
 }
 
-function Test-DeviceBoundToNekodrop($Device, [string[]]$NekodropPublishedInfs) {
+function Test-DeviceBoundToAnythingShare($Device, [string[]]$AnythingSharePublishedInfs) {
   if (-not $Device) { return $false }
   $svc = "$($Device.Service)".Trim()
   if ($svc -and ($ProxyServices -notcontains $svc)) { return $false }
@@ -177,24 +177,24 @@ function Test-DeviceBoundToNekodrop($Device, [string[]]$NekodropPublishedInfs) {
   $isOurInf = $false
   if ($inf) {
     if ($ProxyInfNames -contains $inf) { $isOurInf = $true }
-    elseif ($NekodropPublishedInfs -and ($NekodropPublishedInfs -contains $inf)) { $isOurInf = $true }
+    elseif ($AnythingSharePublishedInfs -and ($AnythingSharePublishedInfs -contains $inf)) { $isOurInf = $true }
   }
   $isOurProvider = ($prov -and ($prov -eq $ProxyProvider))
   return ($isOurInf -or $isOurProvider)
 }
 
 # Picks the Wi-Fi card to restore (PCI or USB):
-#   1. any present device currently bound to nekodrop's proxy, kernel driver or
-#      WinUSB (WUDFRd / nekodrop-wlan / WinUSB AND our published INF or provider,
+#   1. any present device currently bound to anything-share's proxy, kernel driver or
+#      WinUSB (WUDFRd / anything-share-wlan / WinUSB AND our published INF or provider,
 #      never unrelated UMDF/WinUSB devices such as sensors or HID);
 #   2. else any of the supported Intel PCI IDs;
 #   3. else any other known catalog PCI ID (such as Realtek 10EC:C852);
 #   4. else a known USB adapter (TP-Link 2357:0150).
-function Resolve-RestoreTargetDevice($Devices, [string[]]$NekodropPublishedInfs = @()) {
+function Resolve-RestoreTargetDevice($Devices, [string[]]$AnythingSharePublishedInfs = @()) {
   $pciDevs = @($Devices | Where-Object { $_ -and (Get-PciVendorDevice $_.InstanceId) })
   $usbDevs = @($Devices | Where-Object { $_ -and (Get-UsbVendorDevice $_.InstanceId) })
   foreach ($d in @($pciDevs + $usbDevs)) {
-    if (Test-DeviceBoundToNekodrop $d $NekodropPublishedInfs) { return $d }
+    if (Test-DeviceBoundToAnythingShare $d $AnythingSharePublishedInfs) { return $d }
   }
   foreach ($d in $pciDevs) {
     $pci = Get-PciVendorDevice $d.InstanceId
@@ -212,16 +212,16 @@ function Resolve-RestoreTargetDevice($Devices, [string[]]$NekodropPublishedInfs 
 }
 
 # Plans how to hand a resolved device back to Windows:
-#   - devices bound to nekodrop are always rebound (even on legacy/unverified boards);
+#   - devices bound to anything-share are always rebound (even on legacy/unverified boards);
 #   - devices already healthy on a non-proxy vendor driver skip forced re-bind;
 #   - board-restricted PCI adapters (e.g. WCN7850 17CB:1107) use single-instance
 #     DiInstallDevice targeting the exact InstanceId so sibling adapters sharing
 #     the same PCI ID are never touched and a missing target fails closed.
-function Get-RestoreBindPlan($Device, [string[]]$NekodropPublishedInfs = @()) {
+function Get-RestoreBindPlan($Device, [string[]]$AnythingSharePublishedInfs = @()) {
   if (-not $Device) { return $null }
   $busInfo = Get-BusVendorDevice $Device.InstanceId
   if (-not $busInfo) { return $null }
-  $boundToUs = Test-DeviceBoundToNekodrop $Device $NekodropPublishedInfs
+  $boundToUs = Test-DeviceBoundToAnythingShare $Device $AnythingSharePublishedInfs
   $svc = "$($Device.Service)".Trim()
   $status = "$($Device.Status)".Trim()
   $healthyVendor = (-not $boundToUs) -and [bool]$svc -and ($ProxyServices -notcontains $svc) -and
@@ -443,9 +443,9 @@ function ConvertFrom-InfText([string]$Text, [string]$PublishedName) {
   }
   $resolve = { param($v) if ("$v" -match '^%(.+)%$' -and $strings.ContainsKey($Matches[1].ToLower())) { $strings[$Matches[1].ToLower()] } else { "$v".Trim('"') } }
   $orig = ''
-  if (Test-NekodropInfContent $Text) {
-    $orig = if ($Text -match '(?i)nekodrop-wlan') { 'nekodrop-wlan.inf' }
-            elseif ($Text -match '(?i)nekodrop_winusb') { 'nekodrop_winusb.inf' }
+  if (Test-AnythingShareInfContent $Text) {
+    $orig = if ($Text -match '(?i)anything-share-wlan') { 'anything-share-wlan.inf' }
+            elseif ($Text -match '(?i)anything_share_winusb') { 'anything_share_winusb.inf' }
             else { 'winawdl_regproxy.inf' }
   }
   $dv = "$($ver['driverver'])" -split ','
@@ -461,7 +461,7 @@ function ConvertFrom-InfText([string]$Text, [string]$PublishedName) {
 
 # The driver store. pnputil's /format xml exists only on newer Windows 11
 # (24H2 and later); on Windows 10 it fails, the store looked empty, and
-# restore neither found the vendor's driver nor removed nekodrop's own
+# restore neither found the vendor's driver nor removed anything-share's own
 # packages. Then the INFs in %windir%\INF are read directly.
 function Get-DriverStore([string]$Windir = $env:windir) {
   try {
@@ -479,9 +479,9 @@ function Get-DriverStore([string]$Windir = $env:windir) {
 
 # Picks the vendor INF to bind back:
 #   1. recorded path (vendor-inf.txt, then service.json's VendorInf), provided
-#      it is under %windir%\INF, exists, and is not nekodrop's own INF (#12);
+#      it is under %windir%\INF, exists, and is not anything-share's own INF (#12);
 #   2. else the newest Net package in the driver store matching this PCI
-#      vendor's provider patterns (never nekodrop's own INF or provider).
+#      vendor's provider patterns (never anything-share's own INF or provider).
 function Select-VendorInfPackage(
   $RecordedInfCandidates,
   $StoreDrivers,
@@ -503,7 +503,7 @@ function Select-VendorInfPackage(
   if (-not $ReadInfText) {
     $ReadInfText = { param($p) Get-Content -LiteralPath $p -Raw -ErrorAction SilentlyContinue }
   }
-  $nekodropInfs = @(Get-NekodropPublishedInfs $StoreDrivers)
+  $anythingShareInfs = @(Get-AnythingSharePublishedInfs $StoreDrivers)
   $winRoot = if ($Windir) { ($Windir.Trim() -replace '/', '\').TrimEnd('\') } else { '' }
   foreach ($cand in @($RecordedInfCandidates | Where-Object { $_ })) {
     $path = "$cand".Trim()
@@ -514,10 +514,10 @@ function Select-VendorInfPackage(
     }
     if (-not (Test-TrustedInfPath $path $Windir)) { continue }
     $leaf = [IO.Path]::GetFileName($path)
-    if (($ProxyInfNames -contains $leaf) -or ($nekodropInfs -contains $leaf)) { continue }
+    if (($ProxyInfNames -contains $leaf) -or ($anythingShareInfs -contains $leaf)) { continue }
     if (-not (& $PathExists $path)) { continue }
     $txt = & $ReadInfText $path
-    if ([string]::IsNullOrWhiteSpace("$txt") -or (Test-NekodropInfContent "$txt")) { continue }
+    if ([string]::IsNullOrWhiteSpace("$txt") -or (Test-AnythingShareInfContent "$txt")) { continue }
     if ($HardwareId -and "$txt" -notmatch ('(?i)' + [regex]::Escape($HardwareId) + '(?![0-9a-f])')) { continue }
     return $path
   }
@@ -531,7 +531,7 @@ function Select-VendorInfPackage(
     $orig = [IO.Path]::GetFileName("$($_.OriginalName)".Trim())
     $pub = [IO.Path]::GetFileName("$($_.DriverName)".Trim())
     $prov = "$($_.ProviderName)".Trim()
-    if (($ProxyInfNames -contains $orig) -or ($nekodropInfs -contains $pub)) { return $false }
+    if (($ProxyInfNames -contains $orig) -or ($anythingShareInfs -contains $pub)) { return $false }
     if ($prov -eq $ProxyProvider) { return $false }
     if ($prov -notmatch $pattern) { return $false }
     # Verify the INF actually mentions this card's HardwareId on both Windows 10
@@ -635,15 +635,15 @@ if ($SelfTest) {
     (Drv 'oem32.inf' 'bcmwl63a.inf'        'Broadcom'                    'Net'          '06/01/2024 7.77.119.0'),
     (Drv 'oem40.inf' 'ibtusb.inf'          'Intel Corporation'           'Bluetooth'    '09/01/2025 99.0.0.1'),
     (Drv 'oem42.inf' 'winawdl_regproxy.inf' 'winairdrop project'         'WinAwdlRadio' '03/01/2026 0.1.0.1'),
-    (Drv 'oem43.inf' 'nekodrop-wlan.inf'   'winairdrop project'          'Net'          '03/01/2026 99.9.9.9'),
+    (Drv 'oem43.inf' 'anything-share-wlan.inf'   'winairdrop project'          'Net'          '03/01/2026 99.9.9.9'),
     (Drv 'oem5.inf'  'sensors.inf'         'Microsoft'                   'Sensor'       '01/01/2024 10.0.19041.1')
   )
-  $pubProxy = @(Get-NekodropPublishedInfs $store)
+  $pubProxy = @(Get-AnythingSharePublishedInfs $store)
   if ($pubProxy.Count -ne 2 -or $pubProxy -notcontains 'oem42.inf' -or $pubProxy -notcontains 'oem43.inf') {
-    $fail += "nekodrop published INFs wrong: $($pubProxy -join ', ')"
+    $fail += "anything-share published INFs wrong: $($pubProxy -join ', ')"
   }
 
-  # 2. Intel driver-store selection (newest version, Killer supported, Bluetooth and nekodrop ignored).
+  # 2. Intel driver-store selection (newest version, Killer supported, Bluetooth and anything-share ignored).
   $intelPkg = Select-VendorInfPackage @() $store '8086' 'C:\Windows' { param($p) $false } { param($p) '' }
   if ($intelPkg -ne 'C:\Windows\INF\oem11.inf') { $fail += "Intel store fallback picked '$intelPkg', want oem11.inf" }
   $killerOnly = @(
@@ -682,18 +682,18 @@ if ($SelfTest) {
   if ((Select-VendorInfPackage @() $store '14E4' 'C:\Windows' { param($p) $false } { param($p) '' }) -ne 'C:\Windows\INF\oem32.inf') { $fail += 'Broadcom fallback failed' }
   if ($null -ne (Select-VendorInfPackage @() $store '1AE0' 'C:\Windows' { param($p) $false } { param($p) '' })) { $fail += 'unknown vendor selected a driver package' }
 
-  # 5. Unknown PCI device bound to WUDFRd + nekodrop's INF IS selected, while
+  # 5. Unknown PCI device bound to WUDFRd + anything-share's INF IS selected, while
   # unrelated WUDFRd PCI device (sensors.inf) is strictly ignored.
   $mixedDevs = @(
     (Dev 'PCI\VEN_8086&DEV_9D3A&SUBSYS_00008086\3&1' 'WUDFRd' 'oem5.inf' 'Microsoft' 'PCI Sensor'),
     (Dev 'PCI\VEN_14C3&DEV_7922&SUBSYS_7922103C\4&1' 'WUDFRd' 'oem42.inf' 'winairdrop project' 'WinAwdl Radio')
   )
   $pickedBound = Resolve-RestoreTargetDevice $mixedDevs $pubProxy
-  if (-not $pickedBound -or $pickedBound.InstanceId -notmatch 'DEV_7922') { $fail += 'device bound to nekodrop proxy was not selected' }
+  if (-not $pickedBound -or $pickedBound.InstanceId -notmatch 'DEV_7922') { $fail += 'device bound to anything-share proxy was not selected' }
   $sensorOnly = @((Dev 'PCI\VEN_8086&DEV_9D3A&SUBSYS_00008086\3&1' 'WUDFRd' 'oem5.inf' 'Microsoft' 'PCI Sensor'))
   if ($null -ne (Resolve-RestoreTargetDevice $sensorOnly $pubProxy)) { $fail += 'unrelated WUDFRd sensor device was wrongly selected' }
-  $kdrvOnly = @((Dev 'PCI\VEN_1234&DEV_5678&SUBSYS_00001234\4&1' 'nekodrop-wlan' 'oem43.inf' 'winairdrop project' 'nekodrop WLAN'))
-  if ($null -eq (Resolve-RestoreTargetDevice $kdrvOnly $pubProxy)) { $fail += 'device bound to nekodrop-wlan was not selected' }
+  $kdrvOnly = @((Dev 'PCI\VEN_1234&DEV_5678&SUBSYS_00001234\4&1' 'anything-share-wlan' 'oem43.inf' 'winairdrop project' 'anything-share WLAN'))
+  if ($null -eq (Resolve-RestoreTargetDevice $kdrvOnly $pubProxy)) { $fail += 'device bound to anything-share-wlan was not selected' }
   $provOnly = @((Dev 'PCI\VEN_1234&DEV_5679&SUBSYS_00001234\4&1' 'WUDFRd' 'oem99.inf' 'winairdrop project' 'WinAwdl Radio'))
   if ($null -eq (Resolve-RestoreTargetDevice $provOnly @())) { $fail += 'device with winairdrop project provider was not selected' }
   $failedBind = @((Dev 'PCI\VEN_1234&DEV_567A&SUBSYS_00001234\4&1' '' 'oem42.inf' 'winairdrop project' 'WinAwdl Radio'))
@@ -707,7 +707,7 @@ if ($SelfTest) {
     'C:\Windows\INF\oem77.inf' = '[Version] Provider = %INTEL%'
     'C:\Windows\INF\oem78.inf' = '[Version] Provider = %INTEL%'
     'C:\Windows\INF\oem79.inf' = '[Version] Provider = "winairdrop project" ; winawdl_regproxy'
-    'C:\Windows\INF\oem80.inf' = '[Strings] ServiceDesc = "nekodrop-wlan driver"'
+    'C:\Windows\INF\oem80.inf' = '[Strings] ServiceDesc = "anything-share-wlan driver"'
     'C:\Windows\INF\oem42.inf' = '[Version] Provider = %BENIGN%'
     'C:\Temp\evil.inf'         = '[Version] Provider = %INTEL%'
   }
@@ -736,7 +736,7 @@ if ($SelfTest) {
   $ours = ConvertFrom-InfText "[Version]`nClass=WinAwdlRadio`nProvider=%Provider%`n[Strings]`nProvider=`"winairdrop project`"`n; winawdl_regproxy" 'oem88.inf'
   if ($ours.OriginalName -ne 'winawdl_regproxy.inf' -or $ours.ProviderName -ne 'winairdrop project') { $fail += 'our proxy INF not recognized from its text' }
   $infStore = @($mtk, $mt02, $ours)
-  if (@(Get-NekodropPublishedInfs $infStore) -join ',' -ne 'oem88.inf') { $fail += 'our published proxy INF not found in an INF-file store' }
+  if (@(Get-AnythingSharePublishedInfs $infStore) -join ',' -ne 'oem88.inf') { $fail += 'our published proxy INF not found in an INF-file store' }
   $pick = Select-VendorInfPackage @() $infStore '14C3' 'C:\Windows' { param($p) $false } { param($p) '' } -HardwareId 'PCI\VEN_14C3&DEV_7922'
   if ($pick -ne 'C:\Windows\INF\oem12.inf') { $fail += "MT7922 package from INF files not picked (a newer MT7902 one must not win): got '$pick'" }
   if ($null -ne (Select-VendorInfPackage @() @($mt02, $ours) '14C3' 'C:\Windows' { param($p) $false } { param($p) '' } -HardwareId 'PCI\VEN_14C3&DEV_7922')) { $fail += 'a package for another chip was picked' }
@@ -752,8 +752,8 @@ if ($SelfTest) {
   if ((Get-BusVendorDevice 'PCI\VEN_10EC&DEV_C852\1').Key -ne '10EC:C852') { $fail += 'bus-agnostic parse missed the PCI card' }
   # Bound to WinUSB with our package -> selected; on the vendor driver -> found
   # by its known ID; an unrelated WinUSB gadget -> ignored.
-  $usbStore = @((Drv 'oem44.inf' 'nekodrop_winusb.inf' 'winairdrop project' 'USBDevice' '03/01/2026 0.1.0.1'))
-  $usbPub = @(Get-NekodropPublishedInfs $usbStore)
+  $usbStore = @((Drv 'oem44.inf' 'anything_share_winusb.inf' 'winairdrop project' 'USBDevice' '03/01/2026 0.1.0.1'))
+  $usbPub = @(Get-AnythingSharePublishedInfs $usbStore)
   if ($usbPub -join ',' -ne 'oem44.inf') { $fail += 'WinUSB published INF not found' }
   $usbBound = Dev $usbId 'WinUSB' 'oem44.inf' 'winairdrop project' 'TP-Link RTL8832CU (WinUSB)'
   $pickedUsb = Resolve-RestoreTargetDevice @($usbBound) $usbPub
@@ -766,7 +766,7 @@ if ($SelfTest) {
   # Vendor hand-back: the TP-Link (or Realtek) Net package, never our WinUSB one.
   $usbVendorStore = @(
     (Drv 'oem43.inf' 'netrtwlanu.inf' 'TP-Link' 'Net' '06/01/2024 10.0.0.1'),
-    (Drv 'oem44.inf' 'nekodrop_winusb.inf' 'winairdrop project' 'USBDevice' '03/01/2026 0.1.0.1')
+    (Drv 'oem44.inf' 'anything_share_winusb.inf' 'winairdrop project' 'USBDevice' '03/01/2026 0.1.0.1')
   )
   $usbPkg = Select-VendorInfPackage @() $usbVendorStore '2357' 'C:\Windows' { param($p) $p -like '*oem43.inf' } { param($p) '%Dev%=Install,USB\VID_2357&PID_0150' } -HardwareId 'USB\VID_2357&PID_0150'
   if ($usbPkg -ne 'C:\Windows\INF\oem43.inf') { $fail += "TP-Link USB vendor fallback picked '$usbPkg', want oem43.inf" }
@@ -780,8 +780,8 @@ if ($SelfTest) {
   $usbRealtekStore = @((Drv 'oem45.inf' 'netrtwlanu.inf' 'Realtek Semiconductor Corp.' 'Net' '06/01/2024 10.0.0.2'))
   $usbRtlPkg = Select-VendorInfPackage @() $usbRealtekStore '2357' 'C:\Windows' { param($p) $false } { param($p) '' }
   if ($usbRtlPkg -ne 'C:\Windows\INF\oem45.inf') { $fail += "Realtek USB vendor fallback picked '$usbRtlPkg', want oem45.inf" }
-  $winusbInf = ConvertFrom-InfText "[Version]`nClass=USBDevice`nProvider=%Provider%`nCatalogFile=nekodrop_winusb.cat`n[Strings]`nProvider=`"winairdrop project`"`n; nekodrop_winusb" 'oem44.inf'
-  if ($winusbInf.OriginalName -ne 'nekodrop_winusb.inf' -or $winusbInf.ProviderName -ne 'winairdrop project') { $fail += 'our WinUSB INF not recognized from its text' }
+  $winusbInf = ConvertFrom-InfText "[Version]`nClass=USBDevice`nProvider=%Provider%`nCatalogFile=anything_share_winusb.cat`n[Strings]`nProvider=`"winairdrop project`"`n; anything_share_winusb" 'oem44.inf'
+  if ($winusbInf.OriginalName -ne 'anything_share_winusb.inf' -or $winusbInf.ProviderName -ne 'winairdrop project') { $fail += 'our WinUSB INF not recognized from its text' }
   # The Realtek RTL8821CU USB adapter (0BDA:C820, composite: MI_00=BT, MI_02=WLAN).
   $usb8821ParentId = 'USB\VID_0BDA&PID_C820\00E04C000001'
   $usb8821BtId     = 'USB\VID_0BDA&PID_C820&MI_00\7&1D92DF5B&0&0000'
@@ -905,7 +905,7 @@ if (-not $isAdmin) {
   exit 1
 }
 
-$state = Join-Path $env:ProgramData 'nekodrop'
+$state = Join-Path $env:ProgramData 'anything-share'
 New-Item -ItemType Directory -Force $state | Out-Null
 if ((Get-Item -LiteralPath $state -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
   throw "Refusing reparse point: $state"
@@ -916,11 +916,11 @@ if ((Test-Path -LiteralPath $restoreLog) -and ((Get-Item -LiteralPath $restoreLo
 }
 Start-Transcript $restoreLog -Force | Out-Null
 
-'1. Stopping nekodrop'
-$svc = Get-Service NekoDropService -ErrorAction SilentlyContinue
+'1. Stopping anything-share'
+$svc = Get-Service AnythingShareService -ErrorAction SilentlyContinue
 if ($svc) {
-  Stop-Service NekoDropService -Force -ErrorAction SilentlyContinue
-  Set-Service NekoDropService -StartupType Disabled
+  Stop-Service AnythingShareService -Force -ErrorAction SilentlyContinue
+  Set-Service AnythingShareService -StartupType Disabled
   '   service stopped and disabled'
 }
 Get-Process nekodrop-radio, nekodrop-radio-iwm, nekodrop-radio-aic, nekodrop-radio-rtl, nekodrop-radio-rtw89, nekodrop-radio-qca, nekodrop-radio-mt, nekodrop-radio-mtk, awdld -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -930,7 +930,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 
 '2. Giving the Wi-Fi card back to its vendor driver'
 $storeDrivers = @(Get-DriverStore)
-$nekodropInfs = @(Get-NekodropPublishedInfs $storeDrivers)
+$anythingShareInfs = @(Get-AnythingSharePublishedInfs $storeDrivers)
 
 $presentCards = @(Get-PnpDevice -PresentOnly | Where-Object { $_ -and (Get-BusVendorDevice $_.InstanceId) })
 $cardCandidates = foreach ($p in $presentCards) {
@@ -953,31 +953,31 @@ $cardCandidates = foreach ($p in $presentCards) {
   }
 }
 # Step 3 runs with or without a card: a card already back on its vendor driver
-# (or taken out) still left nekodrop's packages in the driver store (#72).
+# (or taken out) still left anything-share's packages in the driver store (#72).
 $removePackages = {
-  '3. Removing nekodrop''s driver packages'
+  '3. Removing anything-share''s driver packages'
   try {
     @(Get-DriverStore) |
       Where-Object { [IO.Path]::GetFileName("$($_.OriginalName)".Trim()) -in $ProxyInfNames } |
       ForEach-Object { pnputil /delete-driver $_.DriverName /uninstall /force | Out-Null; "   removed $($_.OriginalName) ($($_.DriverName))" }
   } catch { }
 }
-$dev = Resolve-RestoreTargetDevice $cardCandidates $nekodropInfs
+$dev = Resolve-RestoreTargetDevice $cardCandidates $anythingShareInfs
 $bindPlan = $null
 if (-not $dev) {
-  '   no Wi-Fi card nekodrop knows or holds is present; nothing to give back'
+  '   no Wi-Fi card anything-share knows or holds is present; nothing to give back'
   & $removePackages
 } else {
   $busInfo = Get-BusVendorDevice $dev.InstanceId
   $profile = Get-VendorProfile $busInfo.VendorId
-  $bindPlan = Get-RestoreBindPlan $dev $nekodropInfs
+  $bindPlan = Get-RestoreBindPlan $dev $anythingShareInfs
   "   card: $($dev.InstanceId), now $($dev.FriendlyName) ($($dev.Status))"
   $bound = $false
   if ($bindPlan -and (-not $bindPlan.NeedsBind)) {
     "   already running native driver ($($dev.Service), $($dev.Status)); skipping forced driver re-bind"
     $bound = $true
   } else {
-    # Vendor package: the one nekodrop recorded before taking the card (validated
+    # Vendor package: the one anything-share recorded before taking the card (validated
     # so a poisoned proxy INF is never reused), else the newest matching Net
     # package in the driver store for this card's vendor.
     $recorded = @()
@@ -1013,7 +1013,7 @@ if (-not $dev) {
 
   # If the bind did not take, or the vendor driver landed in Error (e.g. Code 10
   # after a crash or sleep), restart first and then re-detect the card: with
-  # nekodrop's packages gone, the vendor's is the best match left. Skip if the
+  # anything-share's packages gone, the vendor's is the best match left. Skip if the
   # target instance is no longer present (unplugged) or was already healthy native.
   $now = Get-PnpDevice -PresentOnly -InstanceId $dev.InstanceId -ErrorAction SilentlyContinue
   $service = if ($now) { (Get-PnpDeviceProperty -InstanceId $dev.InstanceId -KeyName DEVPKEY_Device_Service -ErrorAction SilentlyContinue).Data } else { $null }
@@ -1077,7 +1077,7 @@ if ($backup) {
 }
 
 '5. Network'
-Get-NetAdapter -Name nekodrop -ErrorAction SilentlyContinue | Disable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue
+Get-NetAdapter -Name anything-share -ErrorAction SilentlyContinue | Disable-NetAdapter -Confirm:$false -ErrorAction SilentlyContinue
 Set-Service WlanSvc -StartupType Automatic -ErrorAction SilentlyContinue
 Start-Service WlanSvc -ErrorAction SilentlyContinue
 
@@ -1112,8 +1112,8 @@ if ($dev) {
   if (-not $outcome.Succeeded) { $exitCode = 1 }
 }
 if ($Uninstall) {
-  $un = Join-Path $env:ProgramFiles 'nekodrop\uninstall.ps1'
-  if (Test-Path $un) { 'Uninstalling nekodrop'; & $un }
+  $un = Join-Path $env:ProgramFiles 'anything-share\uninstall.ps1'
+  if (Test-Path $un) { 'Uninstalling anything-share'; & $un }
 }
 Stop-Transcript | Out-Null
 if ($exitCode -ne 0) { exit $exitCode }

@@ -1,0 +1,36 @@
+[package]
+name = "anything-share-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "anything-share"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = "2"
+
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+rfd = "0.15"
+anything-share-core.workspace = true
+anything-share-appleid-tpm = { path = "../anything-share-appleid-tpm" }
+zeroize = "1"
+anything-share-transfer.workspace = true
+anything-share-win-shell.workspace = true
+anything-share-win-platform.workspace = true
+anything-share-media.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+windows-sys.workspace = true
+zip.workspace = true
+base64.workspace = true
+anything-share-contracts.workspace = true
+tempfile.workspace = true
+
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_UI_Shell", "Win32_System_Com"] }
+image = {version="0.25",default-features=false,features=["png"]}

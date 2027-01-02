@@ -1,5 +1,5 @@
 #Requires -RunAsAdministrator
-# Gives the Wi-Fi card to nekodrop's driver so the radio daemon can drive it:
+# Gives the Wi-Fi card to anything-share's driver so the radio daemon can drive it:
 # the Intel PCIe card or the experimental Realtek RTL8821CE to the register proxy,
 # the USB adapter to WinUSB.
 # WINDOWS LOSES WI-FI while the card is taken: have a cable or USB tethering

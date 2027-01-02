@@ -14,12 +14,12 @@ import sys
 
 pcie = pathlib.Path(sys.argv[1]) / 'upstream' / 'devourer' / 'src' / 'PcieTransportWin.cpp'
 ptext = pcie.read_text(encoding='utf-8')
-WIN10_MARKER = 'nekodrop (#497)'
+WIN10_MARKER = 'anything-share (#497)'
 WIN10_EDITS = [
     ('the block allocation', '''/* Allocates `count` locked 2 MiB blocks; each entry of the result is the
  * frame number of a block's first 4 KiB page. May return fewer. */
 std::vector<ULONG_PTR> allocate_blocks(size_t count) {
-''', '''/* nekodrop (#497): Windows 10 has no AllocateUserPhysicalPages2. There a block
+''', '''/* anything-share (#497): Windows 10 has no AllocateUserPhysicalPages2. There a block
  * is 512 single pages that lie next to each other, aligned as a large page. */
 bool blocks_are_pages = false;
 

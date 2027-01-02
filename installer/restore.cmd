@@ -1,6 +1,6 @@
 @echo off
-rem nekodrop one-click rollback: gives the Wi-Fi card back to Intel's driver.
-rem Double-click it; it asks for administrator rights. Log: %ProgramData%\nekodrop\restore.log
+rem anything-share one-click rollback: gives the Wi-Fi card back to Intel's driver.
+rem Double-click it; it asks for administrator rights. Log: %ProgramData%\anything-share\restore.log
 rem fltmc needs administrator rights and, unlike "net session", works in Safe
 rem Mode, where the Server service does not run (#72).
 fltmc >nul 2>&1

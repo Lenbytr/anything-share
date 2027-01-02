@@ -1,8 +1,8 @@
-# Applies nekodrop's changes to winawdl's RTL8852CE radio daemon sources
+# Applies anything-share's changes to winawdl's RTL8852CE radio daemon sources
 # (radio/winawdl_radio.cpp) before they are built.
 # Usage: python patch-radio-rtl.py <winawdl folder>
 #
-# - The radio reports the iPhone's 5 GHz AWDL channel (#32).  nekodrop starts
+# - The radio reports the iPhone's 5 GHz AWDL channel (#32).  anything-share starts
 #   every card on channel 6 and moves to the phone's 44 or 149 when the radio
 #   says "event: peer-channel N", as the Intel and MediaTek radios do.  This
 #   radio never said it, so the RTL8852CE stayed on 2.4 GHz channel 6 at
@@ -47,15 +47,15 @@ import sys
 NL = chr(10)
 radio = pathlib.Path(sys.argv[1]) / 'radio' / 'winawdl_radio.cpp'
 text = radio.read_text(encoding='utf-8')
-MARKER = 'nekodrop (#32)'
+MARKER = 'anything-share (#32)'
 
 HELPER = NL.join([
-    '/* nekodrop (#32): the phone\'s 5 GHz AWDL channel, 44 or 149 (0 if neither),',
+    '/* anything-share (#32): the phone\'s 5 GHz AWDL channel, 44 or 149 (0 if neither),',
     ' * from the channel sequence (TLV 18) of an AWDL action frame. The same rule',
-    ' * as nekodrop\'s iwxradio/src/awdl_policy.h peer_channel(): slots 6, 7, 14',
+    ' * as anything-share\'s iwxradio/src/awdl_policy.h peer_channel(): slots 6, 7, 14',
     ' * and 15 are the phone\'s own Wi-Fi, and 44 wins over 149. The receive',
     ' * thread notes a change, the pipe thread logs it for the service. */',
-    'namespace nekodrop {',
+    'namespace anything-share {',
     'std::atomic<unsigned> peer_channel_news{0};',
     'unsigned peer_channel_told = 0; /* receive thread only */',
     '/* The last sequence seen, for the log (2.1.0 never moved off 6 and its log',
@@ -107,7 +107,7 @@ HELPER = NL.join([
     '  if (names(44, !names149)) return 44;',
     '  return names149 ? 149u : 0u;',
     '}',
-    '} // namespace nekodrop',
+    '} // namespace anything-share',
     '',
     '',
 ])
@@ -116,10 +116,10 @@ RX_OLD = '  if (packet.RxAtrib.crc_err) return;' + NL + '  note_station(frame, s
 RX_NEW = NL.join([
     '  if (packet.RxAtrib.crc_err) return;',
     '  const auto body = (packet.RxAtrib.fcs_present && frame.size() >= 44) ? frame.first(frame.size() - 4) : frame;',
-    '  if (const unsigned ch = nekodrop::peer_channel(body);',
-    '      ch && ch != nekodrop::peer_channel_told) { /* nekodrop (#32) */',
-    '    nekodrop::peer_channel_told = ch;',
-    '    nekodrop::peer_channel_news = ch;',
+    '  if (const unsigned ch = anything-share::peer_channel(body);',
+    '      ch && ch != anything-share::peer_channel_told) { /* anything-share (#32) */',
+    '    anything-share::peer_channel_told = ch;',
+    '    anything-share::peer_channel_news = ch;',
     '  }',
     '  note_station(frame, session);',
     '',
@@ -130,11 +130,11 @@ LOOP_NEW = NL.join([
     '    messages++;',
     '    untold++;',
     '    /* Must be warn: winawdl_radio raises logger level to Warn during serve_client (#32). */',
-    '    if (const unsigned ch = nekodrop::peer_channel_news.exchange(0)) /* nekodrop (#32) */',
+    '    if (const unsigned ch = anything-share::peer_channel_news.exchange(0)) /* anything-share (#32) */',
     '      logger->warn("radio: event: peer-channel {}", ch);',
-    '    if (nekodrop::seq_news.exchange(false) && nekodrop::seq_logged < 20) { /* nekodrop (#32) */',
-    '      nekodrop::seq_logged++;',
-    '      const uint64_t lo = nekodrop::seq_lo, hi = nekodrop::seq_hi;',
+    '    if (anything-share::seq_news.exchange(false) && anything-share::seq_logged < 20) { /* anything-share (#32) */',
+    '      anything-share::seq_logged++;',
+    '      const uint64_t lo = anything-share::seq_lo, hi = anything-share::seq_hi;',
     '      std::string seq;',
     '      for (unsigned n = 0; n < 16; ++n)',
     '        seq += (n ? " " : "") + std::to_string(unsigned(((n < 8 ? lo : hi) >> (8 * (n & 7))) & 0xff));',
@@ -149,7 +149,7 @@ FWD = 'void forward_received(const Packet &packet, PipeServer &pipe, Session &se
 # #148: devourer's low single pages (upstream/devourer/src/PcieTransportWin.cpp).
 pcie = pathlib.Path(sys.argv[1]) / 'upstream' / 'devourer' / 'src' / 'PcieTransportWin.cpp'
 ptext = pcie.read_text(encoding='utf-8')
-PCIE_MARKER = 'nekodrop (#148)'
+PCIE_MARKER = 'anything-share (#148)'
 PCIE_OLD = NL.join([
     '    for (size_t request : kPageRequests) {',
     '      if (_os->blocks.empty() || !_os->head.empty())',
@@ -167,11 +167,11 @@ PCIE_OLD = NL.join([
     '',
 ])
 PCIE_NEW = NL.join([
-    '    /* nekodrop (#148): Windows hands out the highest pages first, so on a',
+    '    /* anything-share (#148): Windows hands out the highest pages first, so on a',
     '     * PC with much free RAM a fixed number of single pages held none below',
     '     * 4 GiB. Keep asking, holding every page got, until enough low ones are',
     '     * in hand or only a small reserve of free memory is left; then keep the',
-    '     * lowest and give the rest back (as nekodrop\'s mtradio/src/dma.cpp). */',
+    '     * lowest and give the rest back (as anything-share\'s mtradio/src/dma.cpp). */',
     '    constexpr uint64_t kReserveBytes = uint64_t{256} << 20;',
     '    constexpr size_t kMaxAsk = size_t{1} << 16, kMinAsk = 1024; /* 256 MiB, 4 MiB */',
     '    for (int attempt = 0; attempt < 2 && !_os->blocks.empty() && _os->head.empty(); attempt++) {',
@@ -216,10 +216,10 @@ else:
 # counts mostly group-addressed data (mDNS, 119 of 128). Count the
 # group-addressed data frames the card hands over, and say it when the client
 # goes, so a report tells whether the card drops them or the phone sent none.
-GROUP_MARKER = 'nekodrop (#205)'
+GROUP_MARKER = 'anything-share (#205)'
 GROUP_FIELD_OLD = '  std::atomic<uint64_t> for_us_retried{0};' + NL + '};' + NL
 GROUP_FIELD_NEW = ('  std::atomic<uint64_t> for_us_retried{0};' + NL +
-                   '  std::atomic<uint64_t> group_data{0}; /* nekodrop (#205) */' + NL + '};' + NL)
+                   '  std::atomic<uint64_t> group_data{0}; /* anything-share (#205) */' + NL + '};' + NL)
 GROUP_RX_OLD = '    if (frame[1] & kRetryFlag) session.for_us_retried++;' + NL + '  }' + NL
 GROUP_RX_NEW = ('    if (frame[1] & kRetryFlag) session.for_us_retried++;' + NL + '  }' + NL +
                 '  if ((frame[0] & kFrameTypeMask) == kFrameTypeData &&' + NL +
@@ -245,11 +245,11 @@ else:
 # and TX power: MCS7, VHT MCS7 and VHT 2SS MCS7 acknowledged 4-16% at 20 dBm,
 # 90-98% at 16 dBm, 98-99.9% at 14 dBm; 6-36 Mbit/s and 16-QAM (MCS3/4)
 # 98-100% at 20, 14 and 8 dBm alike.
-POWER_MARKER = 'nekodrop (RTL8852B TX power)'
+POWER_MARKER = 'anything-share (RTL8852B TX power)'
 POWER_OLD = ('    logger->error("radio: bring-up failed: {}", error.what());' + NL +
              '    return 1;' + NL + '  }' + NL)
 POWER_NEW = POWER_OLD + NL.join([
-    '  /* nekodrop (RTL8852B TX power): devourer drives the RTL8852B die (0x51) at',
+    '  /* anything-share (RTL8852B TX power): devourer drives the RTL8852B die (0x51) at',
     '   * a fixed 20 dBm with no TSSI or DPK, where a phone decodes almost none of',
     '   * its 64-QAM frames, so the rate ladder never leaves 6 Mbit/s. At 14 dBm',
     '   * MCS7 and VHT MCS7 get through 98-99.9%. The RTL8852C keeps 20 dBm. */',
@@ -270,11 +270,11 @@ else:
 # video from an iPhone on channel 149, 80 MHz: 6-10 MB/s with the gates
 # cleared (25-50% of the phone's frames retried), 30.8-31.8 MB/s with them on
 # (VHT 2SS MCS9/40, 4-9% retried). The RTL8852C has them on already.
-CCA_MARKER = 'nekodrop (RTL8852B carrier sense)'
+CCA_MARKER = 'anything-share (RTL8852B carrier sense)'
 CCA_OLD = ('  devourer::DeviceConfig config;' + NL +
            '  config.tx.retry_limit = options->retries;' + NL)
 CCA_NEW = CCA_OLD + NL.join([
-    '  /* nekodrop (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
+    '  /* anything-share (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
     '   * CCA gates cleared, as unmeasured, and the card then sends over the',
     '   * phone\'s frames: an iPhone\'s upload ran at 6-10 MB/s with 25-50% of its',
     '   * frames retried, and at 31 MB/s with the gates on. The RTL8852C has them',
@@ -298,10 +298,10 @@ else:
 # iPhone's upload timed out at 50-150 KB/s. Switched as below: found about 4 s
 # after the grant was shared again; 372 MB from the iPhone at 31.8 MB/s (4.1%
 # FCS failures) and to it at 27.8 MB/s.
-GRANT_MARKER = 'nekodrop (RTL8852B Bluetooth grant)'
+GRANT_MARKER = 'anything-share (RTL8852B Bluetooth grant)'
 GRANT_CLASS_OLD = 'int main(int argc, char **argv) {' + NL
 GRANT_CLASS_NEW = NL.join([
-    '/* nekodrop (RTL8852B Bluetooth grant): who has the RTL8852B combo die\'s',
+    '/* anything-share (RTL8852B Bluetooth grant): who has the RTL8852B combo die\'s',
     ' * antenna. devourer pins the grant to Wi-Fi, which keeps the combo\'s own',
     ' * Bluetooth off the air, so Windows cannot wake a phone over BLE. Both',
     ' * pinned on, about half of what the card receives fails the FCS. So',
@@ -379,7 +379,7 @@ GRANT_START_OLD = ('  session.aggregate = options->aggregate;' + NL +
                    '  std::thread receiver([&] {' + NL)
 GRANT_START_NEW = NL.join([
     '  session.aggregate = options->aggregate;',
-    '  std::optional<BluetoothGrant> bluetooth; /* nekodrop (RTL8852B Bluetooth grant) */',
+    '  std::optional<BluetoothGrant> bluetooth; /* anything-share (RTL8852B Bluetooth grant) */',
     '  if (radio->GetAdapterCaps().chip_id == 0x51) {',
     '    bluetooth.emplace(card, session.for_us);',
     '    logger->info("radio: RTL8852B: Bluetooth shares the antenna while no data flows");',
@@ -388,7 +388,7 @@ GRANT_START_NEW = NL.join([
     ''])
 GRANT_STOP_OLD = '  g_devourer_should_stop = true;' + NL + '  radio->StopRxLoop();' + NL
 GRANT_STOP_NEW = NL.join([
-    '  if (bluetooth) { /* nekodrop (RTL8852B Bluetooth grant): before the card stops */',
+    '  if (bluetooth) { /* anything-share (RTL8852B Bluetooth grant): before the card stops */',
     '    bluetooth->stop();',
     '    logger->info("radio: RTL8852B: Wi-Fi took the antenna from Bluetooth {} times",',
     '                 bluetooth->busy_spells());',

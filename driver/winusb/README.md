@@ -1,6 +1,6 @@
 # WinUSB binding for the USB Wi-Fi adapters
 
-`nekodrop_winusb.inf` binds the system WinUSB function driver (`winusb.sys`)
+`anything_share_winusb.inf` binds the system WinUSB function driver (`winusb.sys`)
 to the USB adapters the radio daemon drives over libusb. It matches the
 generic USB ID only:
 
@@ -23,7 +23,7 @@ adapter with `libusb_open_device_with_vid_pid`. Keep the GUID stable across
 releases so an existing binding keeps its interface.
 
 The generic ID ranks below the vendor's own driver, so adding the package to
-the driver store takes over nothing. `NekoDropService` (or
+the driver store takes over nothing. `AnythingShareService` (or
 `scripts\take-card.ps1`) binds it explicitly with
 `UpdateDriverForPlugAndPlayDevicesW` / `devcon update`; `scripts\give-card.ps1`
 and `installer\restore.ps1` hand the adapter back by removing the package.

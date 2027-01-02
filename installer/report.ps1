@@ -1,12 +1,12 @@
-﻿# nekodrop diagnostic report: everything a bug report needs, in one file.
-# Start menu -> "nekodrop - diagnostic report", the tray menu, or run this.
+# anything-share diagnostic report: everything a bug report needs, in one file.
+# Start menu -> "anything-share - diagnostic report", the tray menu, or run this.
 # Needs administrator rights (the service's logs and the driver state are
 # readable by administrators only); it asks for them itself.
 #
 # Writes two files to the Desktop:
-#   nekodrop-report-<time>.md   summary, bring-up checklist, system, card,
+#   anything-share-report-<time>.md   summary, bring-up checklist, system, card,
 #                               network, key log lines (paste into an issue)
-#   nekodrop-logs-<time>.txt    the full logs (attach to the issue)
+#   anything-share-logs-<time>.txt    the full logs (attach to the issue)
 # SSIDs, MAC addresses, private IP addresses, the user name and the computer
 # name are replaced by placeholders. Nothing is sent anywhere.
 #
@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Continue'
 Set-StrictMode -Off
 
 # ------------------------------------------------ Wi-Fi card classification
-# What a wireless card is and why nekodrop does or does not run on it, from its
+# What a wireless card is and why anything-share does or does not run on it, from its
 # PCI (or USB) ID and, for shared IDs, its name. Without this a report from a PC with a Realtek,
 # MediaTek or newer Intel card said only "no supported Intel card found", which
 # did not tell an unlisted device ID from a broken driver (#16). Pure data, so
@@ -67,7 +67,7 @@ $WifiChips = @{
   '8086:E340' = @('intel-be', 'Intel Wi-Fi 7 (CNVi)')
   '8086:D340' = @('intel-be', 'Intel Wi-Fi 7 (CNVi)')
   # Realtek (Linux rtw88/rtw89 device IDs). RTL8852BE/RTL8852CE are natively
-  # supported via nekodrop's built-in devourer backend (on-demand AirDrop).
+  # supported via anything-share's built-in devourer backend (on-demand AirDrop).
   '10EC:C852' = @('supported-rtl', 'Realtek RTL8852CE')
   # MediaTek MT7902: built-in mt76 port (nekodrop-radio-mt.exe, 5 GHz Wi-Fi beside AirDrop or on-demand).
   '14C3:7902' = @('supported-mtk', 'MediaTek MT7902')
@@ -131,29 +131,29 @@ $WifiChips = @{
 }
 # kind -> what the report says, and a hint for the reader (may be empty).
 $WifiKinds = @{
-  'supported'     = @('supported by nekodrop', '')
-  'supported-iwm' = @('supported by nekodrop (experimental, on-demand AirDrop; built-in Intel 8000/9000-series iwm backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers. The AC 9560 can also join Wi-Fi beside AirDrop when the router is on channel 44, 149 or 6. The AC 8265 path is not yet verified on hardware; please post a diagnostic report in an issue whether it works or not.')
-  'lan-share-only' = @('not supported for AirDrop; LAN-share-only mode is available', 'Keep the Windows Wi-Fi driver. Xiaomi HyperOS Share uses the normal LAN; nekodrop must not take over this card.')
-  'supported-mtk' = @('supported by nekodrop (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
-  'supported-mt7925' = @('supported by nekodrop (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek MT7925 backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
-  'supported-mt7927' = @('supported by nekodrop (experimental, on-demand AirDrop; built-in MediaTek MT7927 backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers. Please post a diagnostic report in an issue whether it works or not.')
-  'supported-rtl' = @('supported by nekodrop (on-demand AirDrop, built-in Realtek devourer backend: RTL8821CE/RTL8822CE/RTL8852BE/RTL8852CE)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers.')
-  'supported-rtw89' = @('supported by nekodrop (on-demand AirDrop, built-in RTL8922AE backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the card only during AirDrop transfers.')
-  'supported-qca' = @('supported by nekodrop (on-demand AirDrop, plus opt-in experimental Concurrent Wi-Fi on E0E617AA; built-in Qualcomm WCN7850 backend; boards E0F7105B, 80001EAC and E0E617AA)', 'Runs on demand on E0F7105B and 80001EAC while Windows keeps Wi-Fi, and supports opt-in experimental Concurrent Wi-Fi (2.4 GHz DBS or 5 GHz) beside AirDrop on E0E617AA. Uses the exact BDF of the board (subsystem 105b:e0f7, 1eac:8000 or 17aa:e0e6, experimental; qmi-chip-id=2,qmi-board-id=255), never a generic one.')
+  'supported'     = @('supported by anything-share', '')
+  'supported-iwm' = @('supported by anything-share (experimental, on-demand AirDrop; built-in Intel 8000/9000-series iwm backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers. The AC 9560 can also join Wi-Fi beside AirDrop when the router is on channel 44, 149 or 6. The AC 8265 path is not yet verified on hardware; please post a diagnostic report in an issue whether it works or not.')
+  'lan-share-only' = @('not supported for AirDrop; LAN-share-only mode is available', 'Keep the Windows Wi-Fi driver. Xiaomi HyperOS Share uses the normal LAN; anything-share must not take over this card.')
+  'supported-mtk' = @('supported by anything-share (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
+  'supported-mt7925' = @('supported by anything-share (5 GHz Wi-Fi beside AirDrop, or on-demand; built-in MediaTek MT7925 backend)', 'Joins 5 GHz Wi-Fi beside AirDrop, or runs on demand while Windows keeps Wi-Fi.')
+  'supported-mt7927' = @('supported by anything-share (experimental, on-demand AirDrop; built-in MediaTek MT7927 backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers. Please post a diagnostic report in an issue whether it works or not.')
+  'supported-rtl' = @('supported by anything-share (on-demand AirDrop, built-in Realtek devourer backend: RTL8821CE/RTL8822CE/RTL8852BE/RTL8852CE)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers.')
+  'supported-rtw89' = @('supported by anything-share (on-demand AirDrop, built-in RTL8922AE backend)', 'Windows keeps Wi-Fi normally; anything-share takes the card only during AirDrop transfers.')
+  'supported-qca' = @('supported by anything-share (on-demand AirDrop, plus opt-in experimental Concurrent Wi-Fi on E0E617AA; built-in Qualcomm WCN7850 backend; boards E0F7105B, 80001EAC and E0E617AA)', 'Runs on demand on E0F7105B and 80001EAC while Windows keeps Wi-Fi, and supports opt-in experimental Concurrent Wi-Fi (2.4 GHz DBS or 5 GHz) beside AirDrop on E0E617AA. Uses the exact BDF of the board (subsystem 105b:e0f7, 1eac:8000 or 17aa:e0e6, experimental; qmi-chip-id=2,qmi-board-id=255), never a generic one.')
   'qcom-unverified' = @('not supported: unverified Qualcomm WCN7850 OEM board (keeping qcwlan)', 'Automatic takeover is currently restricted to subsystems E0F7105B, 80001EAC and E0E617AA. Keep Qualcomm qcwlan in place on other OEM boards until an exact BDF and hand-back are verified.')
-  'supported-rtl-usb' = @('supported by nekodrop (on-demand AirDrop, USB WinUSB backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the adapter only during AirDrop transfers.')
-  'supported-aic-usb' = @('supported by nekodrop (experimental, on-demand AirDrop, 2.4 GHz channel 6; USB WinUSB backend)', 'Windows keeps Wi-Fi normally; nekodrop takes the adapter only during AirDrop transfers.')
-  'intel-fw'      = @('not supported: its firmware is not shipped upstream', 'nekodrop runs the Intel cards whose firmware ForbiddenItlwm ships (API 68); this one has none there.')
-  'intel-old'     = @('not supported: an older Intel generation that needs a separate radio driver', 'Adding its ID is not enough, so nekodrop has no plan for it. An Intel AX200 or AX210 works if the laptop accepts another card.')
-  'intel-be-exp'  = @('supported by nekodrop (experimental, Concurrent Wi-Fi beside AirDrop or on-demand)', 'Joins Wi-Fi beside AirDrop or runs on demand while Windows keeps Wi-Fi. Please post a diagnostic report in an issue whether it works or not.')
+  'supported-rtl-usb' = @('supported by anything-share (on-demand AirDrop, USB WinUSB backend)', 'Windows keeps Wi-Fi normally; anything-share takes the adapter only during AirDrop transfers.')
+  'supported-aic-usb' = @('supported by anything-share (experimental, on-demand AirDrop, 2.4 GHz channel 6; USB WinUSB backend)', 'Windows keeps Wi-Fi normally; anything-share takes the adapter only during AirDrop transfers.')
+  'intel-fw'      = @('not supported: its firmware is not shipped upstream', 'anything-share runs the Intel cards whose firmware ForbiddenItlwm ships (API 68); this one has none there.')
+  'intel-old'     = @('not supported: an older Intel generation that needs a separate radio driver', 'Adding its ID is not enough, so anything-share has no plan for it. An Intel AX200 or AX210 works if the laptop accepts another card.')
+  'intel-be-exp'  = @('supported by anything-share (experimental, Concurrent Wi-Fi beside AirDrop or on-demand)', 'Joins Wi-Fi beside AirDrop or runs on demand while Windows keeps Wi-Fi. Please post a diagnostic report in an issue whether it works or not.')
   'intel-be211'   = @('not supported: Intel BE211 uses an unported WH radio', 'The BE211 needs different firmware from the BE201 despite sharing PCI ID 8086:A840.')
-  'intel-be'      = @('not supported: this Intel Wi-Fi 7 card is not ported yet', 'Among Intel Wi-Fi 7 cards nekodrop runs only the BE200, the BE201 and the Panther Lake BE211, all experimental; others need a port (docs/BE200.md).')
-  'intel-other'   = @('not supported: an Intel device ID nekodrop does not know', 'Please post this report in an issue: if upstream ships firmware for this card, its ID can be added.')
-  'rtl'           = @('not supported: Realtek', 'Among Realtek chips, nekodrop currently has built-in support for RTL8852BE (10EC:B852/B85B), RTL8852CE (10EC:C852), and RTL8922AE (10EC:8922) only.')
-  'mtk'           = @('not supported: MediaTek', 'Among MediaTek chips, nekodrop currently has built-in support for MT7902, MT7920, MT7921 (RZ608), MT7922 (RZ616), MT7925 (14C3:7925 / RZ717 14C3:0717), and MT7927 (14C3:7927 / 6639 / RZ738 14C3:0738, experimental) only.')
-  'qcom'          = @('not supported: Qualcomm', 'Among Qualcomm chips, nekodrop currently has built-in support for WCN7850 (17CB:1107) only.')
+  'intel-be'      = @('not supported: this Intel Wi-Fi 7 card is not ported yet', 'Among Intel Wi-Fi 7 cards anything-share runs only the BE200, the BE201 and the Panther Lake BE211, all experimental; others need a port (docs/BE200.md).')
+  'intel-other'   = @('not supported: an Intel device ID anything-share does not know', 'Please post this report in an issue: if upstream ships firmware for this card, its ID can be added.')
+  'rtl'           = @('not supported: Realtek', 'Among Realtek chips, anything-share currently has built-in support for RTL8852BE (10EC:B852/B85B), RTL8852CE (10EC:C852), and RTL8922AE (10EC:8922) only.')
+  'mtk'           = @('not supported: MediaTek', 'Among MediaTek chips, anything-share currently has built-in support for MT7902, MT7920, MT7921 (RZ608), MT7922 (RZ616), MT7925 (14C3:7925 / RZ717 14C3:0717), and MT7927 (14C3:7927 / 6639 / RZ738 14C3:0738, experimental) only.')
+  'qcom'          = @('not supported: Qualcomm', 'Among Qualcomm chips, anything-share currently has built-in support for WCN7850 (17CB:1107) only.')
   'bcm'           = @('not supported: Broadcom', 'There is no open Windows driver path for Broadcom Wi-Fi.')
-  'usb'           = @('not supported: USB adapter', 'nekodrop drives PCIe cards only.')
+  'usb'           = @('not supported: USB adapter', 'anything-share drives PCIe cards only.')
   'other'         = @('not supported: unrecognized wireless adapter', '')
 }
 $WifiVendors = @{ '8086' = 'Intel'; '10EC' = 'Realtek'; '14C3' = 'MediaTek'; '17CB' = 'Qualcomm'; '168C' = 'Qualcomm Atheros'; '14E4' = 'Broadcom'
@@ -174,7 +174,7 @@ function Classify-WifiCard([string]$InstanceId, [string]$FriendlyName = '') {
   elseif ($id -match '^USB\\VID_([0-9A-F]{4})&PID_([0-9A-F]{4})(?:&|\\|$)') { $vendor = $Matches[1]; $device = $Matches[2] }
   $kind = 'other'; $chip = ''
   if ($bus -eq 'USB') {
-    # A USB adapter nekodrop drives (its ID is in the table with a supported
+    # A USB adapter anything-share drives (its ID is in the table with a supported
     # kind); every other USB adapter stays unsupported.
     $key = $vendor + ':' + $device
     # 0BDA:C820 is composite: MI_02 is the WLAN function; MI_00 is Bluetooth
@@ -216,7 +216,7 @@ function Classify-WifiCard([string]$InstanceId, [string]$FriendlyName = '') {
     }
   }
   $vendorName = if ($WifiVendors.ContainsKey($vendor)) { $WifiVendors[$vendor] } elseif ($vendor) { "vendor $vendor" } else { 'unknown vendor' }
-  if (-not $chip) { $chip = "$vendorName $device (not in nekodrop's table)" }
+  if (-not $chip) { $chip = "$vendorName $device (not in anything-share's table)" }
   return [pscustomobject]@{
     Bus = $bus; Vendor = $vendorName; VendorId = $vendor; DeviceId = $device
     HardwareId = $(if ($parts.Count -gt 1) { $parts[1] } else { $id })
@@ -225,10 +225,10 @@ function Classify-WifiCard([string]$InstanceId, [string]$FriendlyName = '') {
 }
 # A known Wi-Fi chip by its PCI ID (supported or not).
 # A vendor package in the driver store that names this card: "oemNN.inf (version x)",
-# or $null for nekodrop's own INF, another chip's, or a non-network INF.
+# or $null for anything-share's own INF, another chip's, or a non-network INF.
 function Format-VendorInf([string]$Text, [string]$Name, [string]$HardwareId) {
   if (-not $Text -or -not $HardwareId -or $Text -notmatch ('(?i)' + [regex]::Escape($HardwareId) + '(?![0-9a-f])')) { return $null }
-  if ($Text -match '(?i)winawdl_regproxy|nekodrop-wlan|nekodrop_winusb|winairdrop project') { return $null }
+  if ($Text -match '(?i)winawdl_regproxy|anything-share-wlan|anything_share_winusb|winairdrop project') { return $null }
   if ($Text -notmatch '(?im)^\s*Class\s*=\s*"?Net"?\s*(;.*)?$') { return $null }
   $ver = if ($Text -match '(?im)^\s*DriverVer\s*=\s*[^,\r\n]*,\s*([0-9.]+)') { $Matches[1] } else { '?' }
   return "$Name (version $ver)"
@@ -281,8 +281,8 @@ function Get-LogTime([string]$line) {
 function Get-AirDropWorkerStatus($workers) {
   $unknown = $false
   foreach ($worker in $workers) {
-    if ($worker.Name -eq 'nekodrop-airdrop.exe') { return 'running (standalone)' }
-    if ($worker.Name -ne 'nekodrop-engine.exe') { continue }
+    if ($worker.Name -eq 'anything-share-airdrop.exe') { return 'running (standalone)' }
+    if ($worker.Name -ne 'anything-share-engine.exe') { continue }
     $cmd = [string]$worker.CommandLine
     if ($cmd -notmatch '^\s*(?:"[^"]+"|\S+)\s+("[^"]*"|\S+)(?:\s|$)') { $unknown = $true; continue }
     if ($Matches[1].Trim('"') -eq 'airdrop') { return 'running (unified)' }
@@ -473,16 +473,16 @@ function Get-TransmitRow([string[]]$lines) {
   "| Transmitting | $txRow | $txWhy |"
 }
 
-# Detect Windows Firewall Block rules targeting nekodrop's executables (#277).
+# Detect Windows Firewall Block rules targeting anything-share's executables (#277).
 # Clicking Cancel on a Windows Firewall prompt for python.exe leaves an explicit
 # Inbound Block rule that overrides port-based Allow rules and breaks IPv6 mDNS
 # multicast loopback.
-function Test-NekoDropFirewallProgram([string]$program, [string]$installDir) {
+function Test-AnythingShareFirewallProgram([string]$program, [string]$installDir) {
   if ([string]::IsNullOrWhiteSpace($program) -or [string]::IsNullOrWhiteSpace($installDir)) { return $false }
   $expanded = [Environment]::ExpandEnvironmentVariables($program.Trim().Trim('"')).Replace('/', '\')
   $root = [Environment]::ExpandEnvironmentVariables($installDir.Trim().Trim('"')).Replace('/', '\').TrimEnd('\')
   if ($root.Length -le 3) { return $false }
-  foreach ($rel in 'nekodrop-engine.exe', 'nekodrop-airdrop.exe', 'python\python.exe', 'NekoDrop.exe', 'awdld.exe', 'nekodrop-service-rs.exe', 'NekoDropService.exe') {
+  foreach ($rel in 'anything-share-engine.exe', 'anything-share-airdrop.exe', 'python\python.exe', 'AnythingShare.exe', 'awdld.exe', 'anything-share-service-rs.exe', 'AnythingShareService.exe') {
     if ($expanded.Equals("$root\$rel", [StringComparison]::OrdinalIgnoreCase)) { return $true }
   }
   return $false
@@ -494,12 +494,12 @@ function Get-FirewallBlockWarning($rules, [string]$installDir) {
     if (-not $r) { continue }
     if ("$($r.Action)" -ne 'Block') { continue }
     if ($null -ne $r.Enabled -and "$($r.Enabled)" -notin @('True', '1')) { continue }
-    if (-not (Test-NekoDropFirewallProgram "$($r.Program)" $installDir)) { continue }
+    if (-not (Test-AnythingShareFirewallProgram "$($r.Program)" $installDir)) { continue }
     $leaf = Split-Path ([Environment]::ExpandEnvironmentVariables("$($r.Program)").Replace('/', '\')) -Leaf
     $hits += "``$($r.DisplayName)`` ($($r.Direction), $($r.Profile), $leaf)"
   }
   if (-not $hits.Count) { return $null }
-  return "WARNING: Windows Firewall has $($hits.Count) enabled Block rule(s) for nekodrop: $($hits -join '; '). Explicit Block rules override nekodrop's Allow rules and can prevent Apple devices from discovering this PC (#277). Reinstall nekodrop or remove these Block rules."
+  return "WARNING: Windows Firewall has $($hits.Count) enabled Block rule(s) for nekodrop: $($hits -join '; '). Explicit Block rules override anything-share's Allow rules and can prevent Apple devices from discovering this PC (#277). Reinstall anything-share or remove these Block rules."
 }
 
 # The x64 client and engine run under emulation on ARM64, the AirDrop radio
@@ -533,11 +533,11 @@ if ($SelfTest) {
   if ((Format-Arm64Note @('ARM64')) -notlike '*Windows on ARM64*') { $fail += 'ARM64 note missing' }
   if ($null -ne (Format-Arm64Note @('AMD64') @(9))) { $fail += 'ARM64 note emitted on x64' }
   if ($null -ne (Format-Arm64Note @('ARM') @(5))) { $fail += 'ARM64 note emitted on 32-bit ARM' }
-  $unified = 'nekodrop-engine.exe'
-  $svcOnly = [pscustomobject]@{Name=$unified;CommandLine='"C:\Program Files\nekodrop\nekodrop-engine.exe" service --name airdrop'}
-  $air = [pscustomobject]@{Name=$unified;CommandLine='"C:\Program Files\nekodrop\nekodrop-engine.exe" "airdrop" --name private'}
-  $legacy = [pscustomobject]@{Name='nekodrop-airdrop.exe'}
-  $other = [pscustomobject]@{Name=$unified;CommandLine='nekodrop-engine.exe mta --name airdrop'}
+  $unified = 'anything-share-engine.exe'
+  $svcOnly = [pscustomobject]@{Name=$unified;CommandLine='"C:\Program Files\anything-share\anything-share-engine.exe" service --name airdrop'}
+  $air = [pscustomobject]@{Name=$unified;CommandLine='"C:\Program Files\anything-share\anything-share-engine.exe" "airdrop" --name private'}
+  $legacy = [pscustomobject]@{Name='anything-share-airdrop.exe'}
+  $other = [pscustomobject]@{Name=$unified;CommandLine='anything-share-engine.exe mta --name airdrop'}
   $hidden = [pscustomobject]@{Name=$unified;CommandLine=$null}
   if ((Get-AirDropWorkerStatus @($svcOnly,$other)) -ne 'not running') { $fail += 'service or mta counted as AirDrop' }
   if ((Get-AirDropWorkerStatus @($svcOnly,$air)) -ne 'running (unified)') { $fail += 'unified AirDrop missing' }
@@ -567,7 +567,7 @@ if ($SelfTest) {
   }
   if ((Classify-WifiCard 'PCI\VEN_8086&DEV_7740&SUBSYS_00E48086' 'Intel(R) Wi-Fi 7 BE201 320MHz').Kind -ne 'intel-be-exp') { $fail += '7740 BE201 not classified intel-be-exp' }
   # Once the register proxy has taken the card, its friendly name is the proxy's.
-  $proxy7740 = Classify-WifiCard 'PCI\VEN_8086&DEV_7740&SUBSYS_00E48086' 'Intel Wi-Fi user-space register proxy (nekodrop)'
+  $proxy7740 = Classify-WifiCard 'PCI\VEN_8086&DEV_7740&SUBSYS_00E48086' 'Intel Wi-Fi user-space register proxy (anything-share)'
   if ($proxy7740.Kind -ne 'intel-be-exp' -or $proxy7740.Chip -ne 'Intel BE201 (Wi-Fi 7, CNVi)') { $fail += '7740 BE201 with the proxy name not classified intel-be-exp' }
   if ((Classify-WifiCard 'PCI\VEN_8086&DEV_7740&SUBSYS_01108086' 'Intel(R) Wi-Fi 7 BE211 320MHz').Kind -ne 'intel-be') { $fail += '7740 with a non-BE201 Wi-Fi 7 module not classified intel-be' }
   if ((Classify-WifiCard 'PCI\VEN_8086&DEV_7740&SUBSYS_00948086' 'Intel(R) Wi-Fi 6E AX211 160MHz').Kind -ne 'supported') { $fail += '7740 AX211 not classified supported' }
@@ -582,13 +582,13 @@ if ($SelfTest) {
     @('PCI\VEN_8086&DEV_A840&SUBSYS_00948086&REV_10\3&1', 'supported', 'Intel AX211 (Wi-Fi 6E, CNVi)', 'Intel(R) Wi-Fi 6E AX211 160MHz'),
     @('PCI\VEN_8086&DEV_A840&SUBSYS_00E48086&REV_10\3&1', 'intel-be211', 'Intel BE211 (Wi-Fi 7, CNVi)', 'Intel(R) Wi-Fi 7 BE211 320MHz'),
     @('PCI\VEN_8086&DEV_7740&SUBSYS_00E48086&REV_00\3&1', 'intel-be-exp', 'Intel BE201 (Wi-Fi 7, CNVi)', 'Intel(R) Wi-Fi 7 BE201 320MHz'),
-    @('PCI\VEN_8086&DEV_7740&SUBSYS_00E48086&REV_00\3&1', 'intel-be-exp', 'Intel BE201 (Wi-Fi 7, CNVi)', 'Intel Wi-Fi user-space register proxy (nekodrop)'),
+    @('PCI\VEN_8086&DEV_7740&SUBSYS_00E48086&REV_00\3&1', 'intel-be-exp', 'Intel BE201 (Wi-Fi 7, CNVi)', 'Intel Wi-Fi user-space register proxy (anything-share)'),
     @('PCI\VEN_8086&DEV_7740&SUBSYS_01108086&REV_00\3&1', 'intel-be', 'Intel Wi-Fi 7 (CNVi, 8086:7740)', 'Intel(R) Wi-Fi 7 BE211 320MHz'),
     @('PCI\VEN_8086&DEV_24FD&SUBSYS_10108086&REV_78\4&1', 'supported-iwm', 'Intel Wireless-AC 8265 (8000, experimental)'),
     @('PCI\VEN_8086&DEV_A370&SUBSYS_00348086&REV_10\3&11583659&0&A3', 'supported-iwm', 'Intel Wireless-AC 9560 (9000, experimental)'),
     @('PCI\VEN_8086&DEV_2526&SUBSYS_40108086&REV_29\4&1', 'supported-iwm', 'Intel Wireless-AC 9260 (9000, experimental)'),
     @('pci\ven_8086&dev_a370&subsys_00348086', 'supported-iwm', 'Intel Wireless-AC 9560 (9000, experimental)'),
-    @('PCI\VEN_8086&DEV_1234&SUBSYS_00008086\4&1', 'intel-other', 'Intel 1234 (not in nekodrop''s table)'),
+    @('PCI\VEN_8086&DEV_1234&SUBSYS_00008086\4&1', 'intel-other', 'Intel 1234 (not in anything-share''s table)'),
     @('PCI\VEN_10EC&DEV_C852&SUBSYS_C85210EC&REV_00\4&1&0&00E8', 'supported-rtl', 'Realtek RTL8852CE'),
     @('pci\ven_10ec&dev_c852&subsys_c85210ec', 'supported-rtl', 'Realtek RTL8852CE'),
     @('PCI\VEN_10EC&DEV_8922&SUBSYS_892210EC&REV_01\4&1', 'supported-rtw89', 'Realtek RTL8922AE'),
@@ -598,7 +598,7 @@ if ($SelfTest) {
     @('PCI\VEN_10EC&DEV_B852&SUBSYS_B85217AA\4&1', 'supported-rtl', 'Realtek RTL8852BE'),
     @('PCI\VEN_10EC&DEV_B85B&SUBSYS_B85B17AA\4&1', 'supported-rtl', 'Realtek RTL8852BE'),
     @('PCI\VEN_10EC&DEV_8852&SUBSYS_885210EC\4&1', 'rtl', 'Realtek RTL8852AE'),
-    @('PCI\VEN_10EC&DEV_ABCD&SUBSYS_000010EC', 'rtl', 'Realtek ABCD (not in nekodrop''s table)'),
+    @('PCI\VEN_10EC&DEV_ABCD&SUBSYS_000010EC', 'rtl', 'Realtek ABCD (not in anything-share''s table)'),
     @('PCI\VEN_14C3&DEV_7922&SUBSYS_7922103C\4&1', 'supported-mtk', 'MediaTek MT7922'),
     @('PCI\VEN_14C3&DEV_0616&SUBSYS_E0CD1A3B\4&1', 'supported-mtk', 'MediaTek MT7922 (AMD RZ616)'),
     @('PCI\VEN_14C3&DEV_7920&SUBSYS_64721A3B&REV_00\4&1', 'supported-mtk', 'MediaTek MT7920'),
@@ -625,8 +625,8 @@ if ($SelfTest) {
     @('usb\vid_2357&pid_0150&rev_0100', 'supported-rtl-usb', 'TP-Link RTL8832CU (USB)'),
     @('USB\VID_0BDA&PID_C820&MI_02\7&1D92DF5B&0&0002', 'supported-rtl-usb', 'Realtek RTL8821CU (USB, experimental)'),
     @('usb\vid_0bda&pid_c820&rev_0200', 'supported-rtl-usb', 'Realtek RTL8821CU (USB, experimental)'),
-    @('USB\VID_0BDA&PID_8812\00E04C000001', 'usb', 'Realtek 8812 (not in nekodrop''s table)'),
-    @('PCI\VEN_1AE0&DEV_1234&SUBSYS_00001AE0\4&1', 'other', 'vendor 1AE0 1234 (not in nekodrop''s table)')
+    @('USB\VID_0BDA&PID_8812\00E04C000001', 'usb', 'Realtek 8812 (not in anything-share''s table)'),
+    @('PCI\VEN_1AE0&DEV_1234&SUBSYS_00001AE0\4&1', 'other', 'vendor 1AE0 1234 (not in anything-share''s table)')
   )
   foreach ($c in $cases) {
     $r = Classify-WifiCard $c[0] $c[3]
@@ -771,12 +771,12 @@ if ($SelfTest) {
   if ((Get-TransmitRow @('2026-11-21 10:00:20 radio: 10:00:20.000 radio: tx: 120 submitted, 118 done, 2 failed; unicast: 0 resent, 0 given up, 0 waiting, 0 dropped')) -notmatch '^\| Transmitting \| ok \|') { $fail += 'Intel transmit row must stay ok' }
   if ((Get-TransmitRow @('2026-11-21 10:00:10 radio: 10:00:10.000 radio: tx: 0 submitted, 0 done, 0 failed; unicast: 0 resent, 0 given up, 0 waiting, 0 dropped; rate step 0 (0 up, 0 down); BA answers 0; 22 held (passive channel)')) -notmatch '^\| Transmitting \| FAIL \|') { $fail += 'passive-channel transmit row must stay FAIL' }
   if ((Get-TransmitRow @('2026-12-04 19:00:00 radio: ready on channel 149')) -ne '| Transmitting | ? | no tx statistics yet |') { $fail += 'transmit row without counters must stay ?' }
-  # Firewall Block rules targeting nekodrop executables (#277).
-  $fwDir = 'C:\Program Files\nekodrop'
+  # Firewall Block rules targeting anything-share executables (#277).
+  $fwDir = 'C:\Program Files\anything-share'
   $fwRules = @(
-    [pscustomobject]@{ DisplayName = 'Python'; Action = 'Block'; Enabled = 'True'; Direction = 'Inbound'; Profile = 'Public'; Program = 'C:\Program Files\nekodrop\python\python.exe' },
-    [pscustomobject]@{ DisplayName = 'Python Disabled'; Action = 'Block'; Enabled = 'False'; Direction = 'Inbound'; Profile = 'Public'; Program = 'C:\Program Files\nekodrop\python\python.exe' },
-    [pscustomobject]@{ DisplayName = 'nekodrop AirDrop engine'; Action = 'Allow'; Enabled = 'True'; Direction = 'Inbound'; Profile = 'Any'; Program = 'C:\Program Files\nekodrop\python\python.exe' },
+    [pscustomobject]@{ DisplayName = 'Python'; Action = 'Block'; Enabled = 'True'; Direction = 'Inbound'; Profile = 'Public'; Program = 'C:\Program Files\anything-share\python\python.exe' },
+    [pscustomobject]@{ DisplayName = 'Python Disabled'; Action = 'Block'; Enabled = 'False'; Direction = 'Inbound'; Profile = 'Public'; Program = 'C:\Program Files\anything-share\python\python.exe' },
+    [pscustomobject]@{ DisplayName = 'anything-share AirDrop engine'; Action = 'Allow'; Enabled = 'True'; Direction = 'Inbound'; Profile = 'Any'; Program = 'C:\Program Files\anything-share\python\python.exe' },
     [pscustomobject]@{ DisplayName = 'Other Python'; Action = 'Block'; Enabled = 'True'; Direction = 'Inbound'; Profile = 'Public'; Program = 'C:\Python312\python.exe' }
   )
   $fwWarn = Get-FirewallBlockWarning $fwRules $fwDir
@@ -815,7 +815,7 @@ if ($SelfTest) {
   if ((Format-VendorInf $mtkInf 'oem12.inf' 'PCI\VEN_14C3&DEV_7922') -ne 'oem12.inf (version 5.4.0.3049)') { $fail += 'vendor INF for the card not listed' }
   if (Format-VendorInf $mtkInf 'oem12.inf' 'PCI\VEN_14C3&DEV_7902') { $fail += "another chip's vendor INF listed" }
   if (Format-VendorInf ($mtkInf -replace 'DEV_7922', 'DEV_79221') 'oem12.inf' 'PCI\VEN_14C3&DEV_7922') { $fail += '5-digit device ID listed as the card' }
-  if (Format-VendorInf ($mtkInf + '; winawdl_regproxy') 'oem88.inf' 'PCI\VEN_14C3&DEV_7922') { $fail += "nekodrop's own INF listed as the vendor's" }
+  if (Format-VendorInf ($mtkInf + '; winawdl_regproxy') 'oem88.inf' 'PCI\VEN_14C3&DEV_7922') { $fail += "anything-share's own INF listed as the vendor's" }
   if (Format-VendorInf ($mtkInf -replace 'Class=Net', 'Class=Bluetooth') 'oem15.inf' 'PCI\VEN_14C3&DEV_7922') { $fail += 'a Bluetooth INF listed as the Wi-Fi driver' }
   # #205: a profile folder with a space, JSON-escaped paths, an 8.3 short name and device names.
   $names = @('first', 'Ann Lee')
@@ -876,13 +876,13 @@ $profileName = ''
 try { $profileName = Split-Path (Split-Path (Split-Path $UserData -Parent) -Parent) -Leaf } catch { }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
-$state = Join-Path $env:ProgramData 'nekodrop'
+$state = Join-Path $env:ProgramData 'anything-share'
 $app = $PSScriptRoot
-# Downloaded on its own (for an older nekodrop): the installed copy's folder.
-if (-not ((Test-Path (Join-Path $app 'nekodrop-engine.exe')) -or (Test-Path (Join-Path $app 'nekodrop-service-rs.exe')) -or (Test-Path (Join-Path $app 'NekoDropService.exe')))) { $app = Join-Path $env:ProgramFiles 'nekodrop' }
+# Downloaded on its own (for an older anything-share): the installed copy's folder.
+if (-not ((Test-Path (Join-Path $app 'anything-share-engine.exe')) -or (Test-Path (Join-Path $app 'anything-share-service-rs.exe')) -or (Test-Path (Join-Path $app 'AnythingShareService.exe')))) { $app = Join-Path $env:ProgramFiles 'anything-share' }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
-$reportPath = Join-Path $OutDir "nekodrop-report-$stamp.md"
-$logsPath = Join-Path $OutDir "nekodrop-logs-$stamp.txt"
+$reportPath = Join-Path $OutDir "anything-share-report-$stamp.md"
+$logsPath = Join-Path $OutDir "anything-share-logs-$stamp.txt"
 Write-Host 'nekodrop: collecting the diagnostic report...'
 
 # ---------------------------------------------------------------- helpers
@@ -911,7 +911,7 @@ function Run-Netsh([string[]]$netshArgs) {
 
 # Service log, the rotated copy first (oldest lines first).
 $serviceLog = @(Read-All (Join-Path $state 'service.log.1')) + @(Read-All (Join-Path $state 'service.log'))
-$engineDir = Join-Path $UserData 'nekodrop'
+$engineDir = Join-Path $UserData 'anything-share'
 $engineLog = @(Read-All (Join-Path $engineDir 'engine.log.old')) + @(Read-All (Join-Path $engineDir 'engine.log'))
 $appleIdLog = Read-All (Join-Path $engineDir 'appleid\appleid.log')
 $installLog = Read-All (Join-Path $state 'install.log')
@@ -929,7 +929,7 @@ foreach ($line in $wlanInterfaces) {
   if ($line -match '^\s*SSID\s*:\s(.+)$') { $ssids.Add($Matches[1].Trim()) }
 }
 foreach ($line in $serviceLog) {
-  foreach ($m in [regex]::Matches($line, '(?:joining|connecting to|chosen in nekodrop|Forget|forget|the last used|reconnect to|reconnect Windows to|connected to)\s+"([^"]+)"')) { $ssids.Add($m.Groups[1].Value) }
+  foreach ($m in [regex]::Matches($line, '(?:joining|connecting to|chosen in anything-share|Forget|forget|the last used|reconnect to|reconnect Windows to|connected to)\s+"([^"]+)"')) { $ssids.Add($m.Groups[1].Value) }
   foreach ($m in [regex]::Matches($line, '^\S+ \S+ Wi-Fi: "([^"]+)"')) { $ssids.Add($m.Groups[1].Value) }
 }
 $ssidList = @($ssids | Where-Object { $_ -and $_.Length -ge 3 } | Sort-Object -Unique | Sort-Object Length -Descending)
@@ -966,11 +966,11 @@ $proc = Try-Get { Get-CimInstance Win32_Processor | Select-Object -First 1 }
 $cpu = if ($proc -and $proc.Name) { "$($proc.Name)".Trim() }
 $cpuArch = if ($proc -and $null -ne $proc.Architecture) { @([int]$proc.Architecture) } else { @() }
 $dg = Try-Get { Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard }
-$svc = Get-Service NekoDropService -ErrorAction SilentlyContinue
-$svcStart = Try-Get { (Get-CimInstance Win32_Service -Filter "Name='NekoDropService'").StartMode }
-$exe = @((Join-Path $app 'nekodrop-engine.exe'), (Join-Path $app 'nekodrop-service-rs.exe'), (Join-Path $app 'NekoDropService.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $exe) { $exe = Join-Path $app 'nekodrop-engine.exe' }
-$version = Try-Get { (Get-Item (Join-Path $app 'nekodrop.exe')).VersionInfo.ProductVersion }
+$svc = Get-Service AnythingShareService -ErrorAction SilentlyContinue
+$svcStart = Try-Get { (Get-CimInstance Win32_Service -Filter "Name='AnythingShareService'").StartMode }
+$exe = @((Join-Path $app 'anything-share-engine.exe'), (Join-Path $app 'anything-share-service-rs.exe'), (Join-Path $app 'AnythingShareService.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $exe) { $exe = Join-Path $app 'anything-share-engine.exe' }
+$version = Try-Get { (Get-Item (Join-Path $app 'anything-share.exe')).VersionInfo.ProductVersion }
 if (-not $version) { $version = Try-Get { (Get-Item $exe).VersionInfo.ProductVersion } }
 $config = Try-Get { Get-Content (Join-Path $state 'service.json') -Raw | ConvertFrom-Json }
 # Every present device once: the supported card and the other wireless cards
@@ -1029,18 +1029,18 @@ function Dev-Name($dev) {
   return 'unnamed device'
 }
 # One line per device: name, ID without the instance part (a USB adapter's
-# serial, often its MAC address), and what nekodrop makes of it.
+# serial, often its MAC address), and what anything-share makes of it.
 function Wireless-Summary($dev) {
   $c = Classify-WifiCard $dev.InstanceId $dev.FriendlyName
   $hw = if ($c.Bus -and $c.HardwareId -and $c.HardwareId -ne $c.Bus) { "$($c.Bus)\$($c.HardwareId)" } else { $c.HardwareId }
   return "$(Dev-Name $dev) (``$(Redact $hw)``): $($c.Chip), $($c.Status)"
 }
-$procs = @('nekodrop-radio', 'nekodrop-radio-iwm', 'nekodrop-radio-aic', 'nekodrop-radio-rtl', 'nekodrop-radio-rtw89', 'nekodrop-radio-qca', 'nekodrop-radio-mt', 'nekodrop-radio-mtk', 'awdld', 'nekodrop', 'nekodrop-service-rs', 'NekoDropService') | ForEach-Object {
+$procs = @('nekodrop-radio', 'nekodrop-radio-iwm', 'nekodrop-radio-aic', 'nekodrop-radio-rtl', 'nekodrop-radio-rtw89', 'nekodrop-radio-qca', 'nekodrop-radio-mt', 'nekodrop-radio-mtk', 'awdld', 'anything-share', 'anything-share-service-rs', 'AnythingShareService') | ForEach-Object {
   $p = Get-Process $_ -ErrorAction SilentlyContinue
   if ($p) { "$_ (running)" } else { "$_ (not running)" }
 }
 $engineStatus = try {
-  $workers = @(Get-CimInstance Win32_Process -Filter "Name='nekodrop-airdrop.exe' OR Name='nekodrop-engine.exe'" -Property Name,CommandLine -ErrorAction Stop)
+  $workers = @(Get-CimInstance Win32_Process -Filter "Name='anything-share-airdrop.exe' OR Name='anything-share-engine.exe'" -Property Name,CommandLine -ErrorAction Stop)
   Get-AirDropWorkerStatus $workers
 } catch { 'unknown (process query failed)' }
 
@@ -1073,7 +1073,7 @@ function Stage([string]$name, [string]$ok, [string]$bad, [string]$skipIf = '') {
 $sb = New-Object System.Text.StringBuilder
 function W([string]$s = '') { [void]$sb.AppendLine($s) }
 
-W '# nekodrop diagnostic report'
+W '# anything-share diagnostic report'
 W ''
 W "Generated $(Get-Date -Format 'yyyy-MM-dd HH:mm'). SSIDs, MAC and IP addresses, the user and computer names are replaced by placeholders; please look it over before posting."
 W ''
@@ -1180,7 +1180,7 @@ if ($card) {
   $problemStatus = Card-Prop 'DEVPKEY_Device_ProblemStatus'
   if ($problemStatus) { W ("- Problem status: 0x{0:X8}" -f ([int64]$problemStatus -band 0xFFFFFFFF)) }
   W "- Vendor driver to give it back to: $(if ($config -and $config.VendorInf) { Split-Path $config.VendorInf -Leaf } else { 'not recorded' })"
-  # None here means Windows has no driver to take the card back when nekodrop lets go of it.
+  # None here means Windows has no driver to take the card back when anything-share lets go of it.
   $hwBus = ($card.InstanceId -split '\\')[0]
   $hwBase = ($card.InstanceId -split '\\')[1] -replace '&SUBSYS.*$', ''
   $vendorPkgs = @(Try-Get { Get-VendorInfsForCard ($hwBus + '\' + $hwBase) } | Where-Object { $_ })
@@ -1241,9 +1241,9 @@ if ($card) {
   # card) can confuse which one Windows uses for its own Wi-Fi.
   $otherWireless | ForEach-Object { W "- Additional wireless device: $(Wireless-Summary $_)" }
 } else {
-  W 'No Wi-Fi card nekodrop supports is present.'
+  W 'No Wi-Fi card anything-share supports is present.'
   # Each wireless card that is there, with what it is and its driver, so a
-  # report tells an unlisted ID from a card nekodrop cannot drive (#16).
+  # report tells an unlisted ID from a card anything-share cannot drive (#16).
   foreach ($o in $otherWireless) {
     $c = Classify-WifiCard $o.InstanceId $o.FriendlyName
     W ''
@@ -1283,12 +1283,12 @@ foreach ($a in $presentAdapters) {
   W "| $(Redact $a.Name) | $(Redact $a.InterfaceDescription) | $($a.Status) | $($a.LinkSpeed) | $metric |"
 }
 W ''
-if (-not ($presentAdapters | Where-Object { $_.Name -eq 'nekodrop' })) {
-  $hiddenTap = @(Try-Get { Get-NetAdapter -Name 'nekodrop' -IncludeHidden -ErrorAction Stop })
+if (-not ($presentAdapters | Where-Object { $_.Name -eq 'anything-share' })) {
+  $hiddenTap = @(Try-Get { Get-NetAdapter -Name 'anything-share' -IncludeHidden -ErrorAction Stop })
   if ($hiddenTap.Count) {
-    W "nekodrop TAP adapter: $($hiddenTap[0].Status) ($($hiddenTap[0].InterfaceDescription))"
+    W "anything-share TAP adapter: $($hiddenTap[0].Status) ($($hiddenTap[0].InterfaceDescription))"
   } else {
-    W 'nekodrop TAP adapter: missing'
+    W 'anything-share TAP adapter: missing'
   }
   W ''
 }
@@ -1321,7 +1321,7 @@ if ($excludedPorts.Count) {
 }
 $fwEntries = @(Try-Get {
   Get-NetFirewallApplicationFilter -ErrorAction Stop |
-    Where-Object { Test-NekoDropFirewallProgram $_.Program $app } |
+    Where-Object { Test-AnythingShareFirewallProgram $_.Program $app } |
     ForEach-Object {
       $prog = $_.Program
       $_ | Get-NetFirewallRule -ErrorAction SilentlyContinue | ForEach-Object {
@@ -1334,10 +1334,10 @@ if ($fwWarning) {
   W (Redact $fwWarning)
   W ''
 } else {
-  W 'Windows Firewall block rules for nekodrop executables: none detected.'
+  W 'Windows Firewall block rules for anything-share executables: none detected.'
   W ''
 }
-$netProfiles = @(Try-Get { Get-NetConnectionProfile -ErrorAction Stop | Where-Object { $_.InterfaceAlias -match '^(awdl0|nekodrop)$' } } | Where-Object { $_ })
+$netProfiles = @(Try-Get { Get-NetConnectionProfile -ErrorAction Stop | Where-Object { $_.InterfaceAlias -match '^(awdl0|anything-share)$' } } | Where-Object { $_ })
 if ($netProfiles.Count) {
   $profSummary = ($netProfiles | ForEach-Object { "$($_.InterfaceAlias): $($_.NetworkCategory)" }) -join '; '
   W "Adapter firewall profiles: $profSummary"

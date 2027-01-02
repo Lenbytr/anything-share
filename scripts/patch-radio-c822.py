@@ -1,11 +1,11 @@
-# Applies nekodrop's RTL8822CE (10EC:C822) port to winawdl's devourer sources
+# Applies anything-share's RTL8822CE (10EC:C822) port to winawdl's devourer sources
 # before they are built (upstream/devourer, the commit fetch-deps.ps1 pins).
 # Usage: python patch-radio-c822.py <winawdl folder>
 #
 # The 8822CE is a Jaguar3 die on the 88xx BD ring plane: the same plane as the
 # 8852CE, so the transport, the DLFW boot and the MAC setup are the 8852-shaped
 # code that already runs (patch-radio-rtl.py).  What devourer never had is the
-# board-level bring-up of this particular die, and nekodrop has to fill it in
+# board-level bring-up of this particular die, and anything-share has to fill it in
 # itself because this card ships on the in-box netrtwlane.inf and nothing else
 # takes it over:
 #

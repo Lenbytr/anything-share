@@ -1,4 +1,4 @@
-# Applies nekodrop's changes to winawdl's awdld sources before they are built.
+# Applies anything-share's changes to winawdl's awdld sources before they are built.
 # Usage: python patch-awdl.py <winawdl folder>
 #
 # - awdl0 is retried when Wintun says it already exists (#30).  The service
@@ -48,10 +48,10 @@ def patch_once(path: pathlib.Path, marker: str, old: str, new: str, label: str) 
 host_if_c = root / 'awdl' / 'win' / 'host_if.c'
 patch_once(
     host_if_c,
-    'nekodrop (#30)',
+    'anything-share (#30)',
     '\thost->adapter = host->api.CreateAdapter(ADAPTER_NAME, TUNNEL_TYPE, &adapter_guid);\n',
     '\n'.join([
-        '\t/* nekodrop (#30): the previous awdld\'s adapter may still be going away. */',
+        '\t/* anything-share (#30): the previous awdld\'s adapter may still be going away. */',
         '\tfor (int tries = 0;; tries++) {',
         '\t\thost->adapter = host->api.CreateAdapter(ADAPTER_NAME, TUNNEL_TYPE, &adapter_guid);',
         '\t\tif (host->adapter || GetLastError() != ERROR_ALREADY_EXISTS || tries >= 40)',
@@ -917,23 +917,23 @@ patch_once(
 owl_rx_c = root / 'upstream' / 'owl' / 'src' / 'rx.c'
 patch_once(
     owl_rx_c,
-    'nekodrop (#30, #66): +HTC control field',
+    'anything-share (#30, #66): +HTC control field',
     '\t\tcase IEEE80211_FTYPE_DATA | IEEE80211_STYPE_DATA | IEEE80211_STYPE_QOS_DATA:\n'
     '\t\t\tREAD_LE16(frame, 0, &qosc);\n'
     '\t\t\tBUF_STRIP(frame, IEEE80211_QOS_CTL_LEN);\n',
     '\t\tcase IEEE80211_FTYPE_DATA | IEEE80211_STYPE_DATA | IEEE80211_STYPE_QOS_DATA:\n'
     '\t\t\tREAD_LE16(frame, 0, &qosc);\n'
     '\t\t\tBUF_STRIP(frame, IEEE80211_QOS_CTL_LEN);\n'
-    '\t\t\tif (fc & 0x8000u) /* nekodrop (#30, #66): +HTC control field */\n'
+    '\t\t\tif (fc & 0x8000u) /* anything-share (#30, #66): +HTC control field */\n'
     '\t\t\t\tBUF_STRIP(frame, 4);\n',
     'owl rx.c strip +HTC control field when Order bit set',
 )
 patch_once(
     owl_rx_c,
-    'nekodrop (#30, #66, v2): iOS/iPadOS/macOS TX A-MSDU',
+    'anything-share (#30, #66, v2): iOS/iPadOS/macOS TX A-MSDU',
     '\tif (!awdl_valid_llc_header(frame))\n'
     '\t\treturn RX_UNEXPECTED_FORMAT;\n',
-    '\t/* nekodrop (#30, #66, v2): iOS/iPadOS/macOS TX A-MSDU bridge converter wraps\n'
+    '\t/* anything-share (#30, #66, v2): iOS/iPadOS/macOS TX A-MSDU bridge converter wraps\n'
     '\t * inner 802.3 AWDL length (< 0x0600) in an extra 8-byte RFC 1042 LLC/SNAP\n'
     '\t * header (aa aa 03 00 00 00 <be16 len>) ahead of AWDL\'s aa aa 03 00 17 f2 08 00\n'
     '\t * (PID 0x0800, big-endian). v1 compared the PID as 00 08 and never matched, so\n'
@@ -957,7 +957,7 @@ patch_once(
     '\t\t}\n'
     '\t}\n'
     '\tif (!awdl_valid_llc_header(frame)) {\n'
-    '\t\t/* nekodrop (#30): the first bytes of a few frames we still cannot read,\n'
+    '\t\t/* anything-share (#30): the first bytes of a few frames we still cannot read,\n'
     '\t\t * so the next diagnostic report shows what the peer really sends. */\n'
     '\t\tstatic int dumped;\n'
     '\t\tif (dumped < 8) {\n'
@@ -1209,7 +1209,7 @@ patch_once(
     'const uint8_t *host_frame_ip6(const uint8_t *frame, int frame_len, int *packet_len);\n',
     'const uint8_t *host_frame_ip6(const uint8_t *frame, int frame_len, int *packet_len);\n'
     '\n'
-    '/* nekodrop (#30): host_frame_ip6 remembers the MAC each link-local source\n'
+    '/* anything-share (#30): host_frame_ip6 remembers the MAC each link-local source\n'
     ' * sends from when its address names another, and host_frame_from_ip6 sends\n'
     ' * there.  Returns 1 once for each new or changed pairing, with what it was. */\n'
     'int host_frame_take_learned(uint8_t ip6[16], uint8_t mac[6]);\n',
@@ -1217,7 +1217,7 @@ patch_once(
 )
 patch_once(
     host_frame_c,
-    'nekodrop (#30): learned peer MACs',
+    'anything-share (#30): learned peer MACs',
     'static int mac_for_destination(const uint8_t *ip6, uint8_t *mac) {\n'
     '\tif (ip6[0] == 0xff) {\n'
     '\t\t/* RFC 2464: 33:33 followed by the last four address bytes. */\n'
@@ -1225,7 +1225,7 @@ patch_once(
     '\t\tmemcpy(mac + 2, ip6 + 12, 4);\n'
     '\t\treturn 0;\n'
     '\t}\n',
-    '/* nekodrop (#30): learned peer MACs, for link-local sources whose address\n'
+    '/* anything-share (#30): learned peer MACs, for link-local sources whose address\n'
     ' * names another MAC than the one they send from. */\n'
     '#define LEARNED_MAX 32\n'
     'static struct {\n'
@@ -1398,14 +1398,14 @@ patch_once(
     '\n'
     'struct radio_client;\n'
     '\n'
-    '/* nekodrop (#142): use this address for AWDL instead of a random one;\n'
+    '/* anything-share (#142): use this address for AWDL instead of a random one;\n'
     ' * "xx:xx:xx:xx:xx:xx", locally administered and unicast. 0 on success. */\n'
     'int winawdl_set_fixed_mac(const char *text);\n',
     'win_internal.h fixed AWDL address',
 )
 patch_once(
     io_win_c,
-    'nekodrop (#142): the AWDL address the service derived',
+    'anything-share (#142): the AWDL address the service derived',
     '#include <bcrypt.h>\n'
     '#include <errno.h>\n'
     '#include <string.h>\n',
@@ -1414,7 +1414,7 @@ patch_once(
     '#include <stdio.h>\n'
     '#include <string.h>\n'
     '\n'
-    '/* nekodrop (#142): the AWDL address the service derived for this machine.\n'
+    '/* anything-share (#142): the AWDL address the service derived for this machine.\n'
     ' * A fresh random one per run makes every peer\'s neighbour cache and mDNS\n'
     ' * record stale, so they keep answering on an address that is gone. */\n'
     'static struct ether_addr fixed_ether_addr;\n'
@@ -2609,7 +2609,7 @@ patch_once(
     '\t\tif (!peer->is_valid)\n'
     '\t\t\tcontinue; /* reject: not a valid peer */\n'
     '\t\tif (peer->last_update < peers->sync_after)\n'
-    '\t\t\tcontinue; /* reject (nekodrop): kept for its Data, but its Action frames are old */\n',
+    '\t\t\tcontinue; /* reject (anything-share): kept for its Data, but its Action frames are old */\n',
     'owl election.c follow only fresh peers',
 )
 patch_once(

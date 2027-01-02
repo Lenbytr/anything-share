@@ -50,8 +50,8 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           path: |
-            rust/target/release/nekodrop-gpui.exe
-            rust/target/release/nekodrop-engine.exe
+            rust/target/release/anything-share-gpui.exe
+            rust/target/release/anything-share-engine.exe
 
   radios:
     runs-on: windows-2025

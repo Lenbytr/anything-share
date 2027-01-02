@@ -48,10 +48,10 @@ patch(kes / "ChipVariant.h", "C8851B", [(
     "enum class ChipVariant { C8852B, C8852C };",
     "enum class ChipVariant { C8852B = 0, C8852C = 1, C8851B = 2 };",
 )])
-patch(kes / "KestrelUsbIds.h", "nekodrop (RTL8851BU)", [(
+patch(kes / "KestrelUsbIds.h", "anything-share (RTL8851BU)", [(
     "inline constexpr KestrelUsbId kKestrelUsbIds[] = {\n",
     "inline constexpr KestrelUsbId kKestrelUsbIds[] = {\n"
-    "    /* nekodrop (RTL8851BU): die-id 0x54, rtw89-family AX 1SS combo. */\n"
+    "    /* anything-share (RTL8851BU): die-id 0x54, rtw89-family AX 1SS combo. */\n"
     "    {0x0bda, 0xb851, ChipVariant::C8851B},\n",
 )])
 patch(kes / "RtlKestrelDevice.h", "v == ChipVariant::C8851B", [(
@@ -61,10 +61,10 @@ patch(kes / "RtlKestrelDevice.h", "v == ChipVariant::C8851B", [(
     "           (v == ChipVariant::C8851B && die_id == 0x54) ||\n"
     "           (v == ChipVariant::C8852C && die_id == 0x52);",
 )])
-patch(kes / "KestrelFw.cpp", "nekodrop (RTL8851BU firmware)", [
+patch(kes / "KestrelFw.cpp", "anything-share (RTL8851BU firmware)", [
     ('#include "SignalStop.h" /* g_devourer_should_stop — set by demo signal handlers */\n',
      '#include "SignalStop.h" /* g_devourer_should_stop — set by demo signal handlers */\n'
-     '#include "hal8851b_fw.c" /* nekodrop (RTL8851BU firmware) */\n'),
+     '#include "hal8851b_fw.c" /* anything-share (RTL8851BU firmware) */\n'),
     ("      if (_variant == ChipVariant::C8852C && (mssc & 0xff) == 0xff) {\n",
      "      if (_variant == ChipVariant::C8851B) {\n"
      "        /* 8851B keeps the real 960-byte security body + cut signatures. */\n"
@@ -89,9 +89,9 @@ patch(kes / "HalKestrel.cpp", "KESTREL_CHIP_8851B", [(
     "                                : _variant == ChipVariant::C8852C\n"
     "                                      ? KESTREL_CHIP_8852C : KESTREL_CHIP_8852B;",
 )])
-patch(radio, "nekodrop (RTL8851BU USB coex guard)", [(
+patch(radio, "anything-share (RTL8851BU USB coex guard)", [(
     "  if (radio->GetAdapterCaps().chip_id == 0x51) {\n    bluetooth.emplace(card, session.for_us);\n",
-    "  /* nekodrop (RTL8851BU USB coex guard): BluetoothGrant needs PCIe MMIO. */\n"
+    "  /* anything-share (RTL8851BU USB coex guard): BluetoothGrant needs PCIe MMIO. */\n"
     "  if (radio->GetAdapterCaps().chip_id == 0x51 && card) {\n"
     "    bluetooth.emplace(card, session.for_us);\n",
 )])
@@ -100,7 +100,7 @@ patch(radio, "nekodrop (RTL8851BU USB coex guard)", [(
 patch(dev / "CMakeLists.txt", "vendor/halbb_8851b/*.c", [
     ("    endif()\n    if(DEVOURER_KESTREL_8852C)\n",
      "    endif()\n"
-     "    # nekodrop (RTL8851BU experimental): vendor halbb_8851b/*.c and halrf_8851b/*.c.\n"
+     "    # anything-share (RTL8851BU experimental): vendor halbb_8851b/*.c and halrf_8851b/*.c.\n"
      "    file(GLOB _halbb_8851b \"${CMAKE_CURRENT_SOURCE_DIR}/hal/halbb/g6/vendor/halbb_8851b/*.c\")\n"
      "    file(GLOB _halrf_8851b \"${CMAKE_CURRENT_SOURCE_DIR}/hal/halrf/g6/vendor/halrf_8851b/*.c\")\n"
      "    list(APPEND KESTREL_HALBB_C ${_halbb_8851b})\n"

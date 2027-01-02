@@ -1,8 +1,8 @@
 # Set up the dedicated TAP-Windows bridge for Concurrent mode.
 param([string]$TapSetup = (Join-Path $PSScriptRoot 'tap-windows.exe'), [switch]$Uninstall, [switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
-$aliases = 'nekodrop', 'nekodrop-tap', 'nekodrop-tap-backup'
-$creatable = 'nekodrop', 'nekodrop-tap'
+$aliases = 'anything-share', 'anything-share-tap', 'anything-share-tap-backup'
+$creatable = 'anything-share', 'anything-share-tap'
 
 # Match the radio's ComponentId check. A custom virtual NIC can have the same
 # connection name, and other programs can own their own tap0901 interfaces.
@@ -65,7 +65,7 @@ function Get-TapForRemoval($adapters, $tapGuids, $createdGuid) {
     if (-not $a.PnPDeviceID -or -not (Test-Tap $a $tapGuids)) { continue }
     if ($createdGuid) {
       if ($createdGuid -eq [string]([guid]$a.InterfaceGuid)) { $a }
-    } elseif ($a.Name -eq 'nekodrop') { $a }
+    } elseif ($a.Name -eq 'anything-share') { $a }
   }
 }
 
@@ -73,19 +73,19 @@ if ($SelfTest) {
   function Adapter($name, $id, $status = 'Disconnected') {
     [pscustomobject]@{ Name = $name; InterfaceGuid = [guid]$id; Status = $status; PnPDeviceID = 'test' }
   }
-  $vnic = Adapter 'nekodrop' '00000000-0000-0000-0000-000000000001'
-  $backup = Adapter 'nekodrop-tap-backup' '00000000-0000-0000-0000-000000000002'
+  $vnic = Adapter 'anything-share' '00000000-0000-0000-0000-000000000001'
+  $backup = Adapter 'anything-share-tap-backup' '00000000-0000-0000-0000-000000000002'
   $vpn = Adapter 'VPN' '00000000-0000-0000-0000-000000000003'
-  $alt = Adapter 'nekodrop-tap' '00000000-0000-0000-0000-000000000004' 'Disabled'
-  $canonical = Adapter 'nekodrop' '00000000-0000-0000-0000-000000000005'
+  $alt = Adapter 'anything-share-tap' '00000000-0000-0000-0000-000000000004' 'Disabled'
+  $canonical = Adapter 'anything-share' '00000000-0000-0000-0000-000000000005'
   $supported = $vpn.InterfaceGuid, $backup.InterfaceGuid, $alt.InterfaceGuid, $canonical.InterfaceGuid
   if ((Select-Tap @($vnic,$vpn,$backup) $supported) -ne $backup) { throw 'did not select the existing backup TAP' }
   if ((Select-Tap @($backup,$vnic,$alt) $supported) -ne $alt) { throw 'did not prefer the dedicated alternate TAP' }
   if ((Select-Tap @($backup,$alt,$canonical) $supported) -ne $canonical) { throw 'did not prefer the canonical TAP' }
   $canonical.Status = 'Not Present'
   if ((Select-Tap @($canonical,$backup) $supported) -ne $backup) { throw 'selected a phantom' }
-  if ((Select-Tap @($vnic,$vpn) $supported) -or (New-TapName @($vnic,$vpn)) -ne 'nekodrop-tap' -or
-      (New-TapName @($vpn)) -ne 'nekodrop') { throw 'conflicting or unrelated adapter selected' }
+  if ((Select-Tap @($vnic,$vpn) $supported) -or (New-TapName @($vnic,$vpn)) -ne 'anything-share-tap' -or
+      (New-TapName @($vpn)) -ne 'anything-share') { throw 'conflicting or unrelated adapter selected' }
   $blocked = $false
   try { New-TapName @($vnic,$alt) | Out-Null } catch { $blocked = $true }
   if (-not $blocked) { throw 'accepted two occupied creation names' }
@@ -119,7 +119,7 @@ if ($SelfTest) {
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'TAP setup requires an administrator PowerShell.' }
 
-$stateDir = Join-Path $env:ProgramData 'nekodrop'
+$stateDir = Join-Path $env:ProgramData 'anything-share'
 $marker = Join-Path $stateDir 'installer-created-tap.guid'
 if ($Uninstall) {
   $tapGuids = @(Get-TapGuids)
@@ -132,7 +132,7 @@ if ($Uninstall) {
   return
 }
 
-$selection = Get-TapSelection ([bool](Get-Service -Name NekoDropService -ErrorAction SilentlyContinue))
+$selection = Get-TapSelection ([bool](Get-Service -Name AnythingShareService -ErrorAction SilentlyContinue))
 $tap = $selection.Adapter
 $adapters = $selection.Adapters
 if (-not $tap) {

@@ -23,7 +23,7 @@ NL = chr(10)
 root = pathlib.Path(sys.argv[1])
 radio = root / 'radio' / 'winawdl_radio.cpp'
 text = radio.read_text(encoding='utf-8')
-MARKER = 'nekodrop (USB)'
+MARKER = 'anything-share (USB)'
 
 INC_OLD = '#include "PcieTransport.h"' + NL
 INC_NEW = NL.join([
@@ -45,11 +45,11 @@ SIG_NEW = ('bool serve_client(PipeServer &pipe, IRadio &radio, '
 
 KICK_OLD = '    tellings += bus.tx_kick();' + NL
 KICK_NEW = ('    if (bus) tellings += bus->tx_kick(); '
-            '/* nekodrop (USB): no doorbell on USB */' + NL)
+            '/* anything-share (USB): no doorbell on USB */' + NL)
 
 OPT_OLD = '  bool quick_submit = true;' + NL + '};' + NL
 OPT_NEW = ('  bool quick_submit = true;' + NL +
-           '  std::string usb_id; /* nekodrop (USB): vid:pid, empty = PCIe */' +
+           '  std::string usb_id; /* anything-share (USB): vid:pid, empty = PCIe */' +
            NL + '};' + NL)
 
 PARSE_OLD = NL.join([
@@ -75,7 +75,7 @@ MAIN_OLD = NL.join([
     '  WiFiDriver driver(logger);',
     '  devourer::DeviceConfig config;',
     '  config.tx.retry_limit = options->retries;',
-    '  /* nekodrop (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
+    '  /* anything-share (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
     '   * CCA gates cleared, as unmeasured, and the card then sends over the',
     '   * phone\'s frames: an iPhone\'s upload ran at 6-10 MB/s with 25-50% of its',
     '   * frames retried, and at 31 MB/s with the gates on. The RTL8852C has them',
@@ -89,13 +89,13 @@ MAIN_NEW = NL.join([
     '  WiFiDriver driver(logger);',
     '  devourer::DeviceConfig config;',
     '  config.tx.retry_limit = options->retries;',
-    '  /* nekodrop (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
+    '  /* anything-share (RTL8852B carrier sense): devourer leaves the RTL8852B die\'s',
     '   * CCA gates cleared, as unmeasured, and the card then sends over the',
     '   * phone\'s frames: an iPhone\'s upload ran at 6-10 MB/s with 25-50% of its',
     '   * frames retried, and at 31 MB/s with the gates on. The RTL8852C has them',
     '   * on already. */',
     '  config.debug.kestrel_cca_on = true;',
-    '  /* nekodrop (USB): --usb vid:pid drives a Kestrel USB adapter through',
+    '  /* anything-share (USB): --usb vid:pid drives a Kestrel USB adapter through',
     '   * libusb (WinUSB on Windows); without it the PCIe register-proxy path',
     '   * below is the original. card stays null on USB: the doorbell batching',
     '   * it serves has no USB counterpart. DeviceSession owns the teardown',
@@ -236,13 +236,13 @@ DEV_OLD = NL.join([
     '',
 ])
 DEV_NEW = NL.join([
-    '  if (!_tx_up) { /* nekodrop (USB): HAL identity is bus-neutral */',
+    '  if (!_tx_up) { /* anything-share (USB): HAL identity is bus-neutral */',
     '    _logger->error("Kestrel: SetStationIdentity needs InitWrite first");',
     '    return false;',
     '  }',
     '',
 ])
-if 'nekodrop (USB): HAL identity is bus-neutral' in dtext:
+if 'anything-share (USB): HAL identity is bus-neutral' in dtext:
     print('RtlKestrelDevice.cpp: USB station identity already enabled')
 else:
     if dtext.count(DEV_OLD) != 1:
@@ -297,7 +297,7 @@ SNIFF_OPEN_OLD = NL.join([
     '',
 ])
 SNIFF_OPEN_NEW = NL.join([
-    '  std::string usb_id; /* nekodrop (USB) */',
+    '  std::string usb_id; /* anything-share (USB) */',
     '  ChannelWidth_t width = CHANNEL_WIDTH_20;',
     '  bool use_tx = false;',
     '  for (int i = 1; i < argc; i++) {',
@@ -373,7 +373,7 @@ SNIFF_INIT_NEW = NL.join([
     '    }',
     '',
 ])
-if 'nekodrop (USB)' in stext:
+if 'anything-share (USB)' in stext:
     print('awdl_sniff.cpp: USB open path already present')
 else:
     for what, old in (('the include block', SNIFF_INC_OLD),
@@ -815,7 +815,7 @@ else:
     usb.write_text(utext, encoding='utf-8')
     print('UsbTransport.cpp: control transfers bounded (control_bounded)')
 
-# RX shared state heap-owned (nekodrop). The bounded drain above leaks the URBs
+# RX shared state heap-owned (anything-share). The bounded drain above leaks the URBs
 # on a stuck/yanked adapter and lets rx_loop return; the callback target must
 # outlive that return and own its callbacks, or a late URB completion runs on a
 # freed stack frame (use-after-free). Allocate AsyncRxShared on the heap, point
@@ -833,7 +833,7 @@ RX_STRUCT_NEW = NL.join([
     'struct AsyncRxShared {',
     '  const std::function<void(const uint8_t *, int)> *cb;',
     '  const std::function<bool()> *stop;',
-    '  /* Owned callback copies (nekodrop): the shared state is heap-owned and',
+    '  /* Owned callback copies (anything-share): the shared state is heap-owned and',
     '   * leaked on a stuck drain, so cb/stop must not dangle when the caller',
     '   * frame unwinds. cb/stop point at these. */',
     '  std::function<void(const uint8_t *, int)> cb_store;',
@@ -841,7 +841,7 @@ RX_STRUCT_NEW = NL.join([
 ])
 RX_ALLOC_OLD = '  AsyncRxShared sh{&on_data, &should_stop};' + NL
 RX_ALLOC_NEW = NL.join([
-    '  /* Heap-owned (nekodrop): a stuck/yanked drain leaks the URBs and keeps',
+    '  /* Heap-owned (anything-share): a stuck/yanked drain leaks the URBs and keeps',
     '   * this state alive so late callbacks write live memory; cb/stop are',
     '   * owned copies, not pointers into the caller frame. */',
     '  auto sh_owner = std::make_unique<AsyncRxShared>();',

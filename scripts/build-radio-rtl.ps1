@@ -18,7 +18,7 @@ if (-not (Test-Path (Join-Path $devourerSrc 'CMakeLists.txt'))) {
   throw "devourer sources missing at $devourerSrc`: run scripts\fetch-deps.ps1 first."
 }
 
-# nekodrop's change to the radio: it reports the phone's 5 GHz AWDL channel (#32).
+# anything-share's change to the radio: it reports the phone's 5 GHz AWDL channel (#32).
 & python -I "$PSScriptRoot\patch-radio-rtl.py" $winawdl
 if ($LASTEXITCODE -ne 0) { throw 'RTL radio patch failed' }
 

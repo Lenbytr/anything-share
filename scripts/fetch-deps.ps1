@@ -8,7 +8,7 @@
 #   WirDrop         its Apple ID sign-in (appleid.exe, appleid-anisette.exe) for Contacts Only (MIT)
 #   winlibs MinGW   GCC for awdld
 #   WDK (NuGet)     UMDF headers and tools, only when no WDK is installed
-# Pinned to the versions nekodrop is tested with; downloads require a SHA-256 (hex) or SHA-512 (Base64) hash.
+# Pinned to the versions anything-share is tested with; downloads require a SHA-256 (hex) or SHA-512 (Base64) hash.
 param([switch]$Rtw89Only, [switch]$IwmOnly, [switch]$QcaOnly, [switch]$AicOnly, [switch]$WirDropOnly)
 
 $ErrorActionPreference = 'Stop'

@@ -1,24 +1,24 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/nekodrop-engine",
-    "crates/nekodrop-gpui",
-    "crates/nekodrop-mcp",
-    "crates/nekodrop-api",
-    "crates/nekodrop-sdk",
-    "crates/nekodrop-quickshare",
-    "crates/nekodrop-localsend",
-    "crates/nekodrop-transfer",
-    "crates/nekodrop-contracts",
-    "crates/nekodrop-plugin-sdk",
-    "crates/nekodrop-service",
-    "crates/nekodrop-core",
-    "crates/nekodrop-cli",
-    "crates/nekodrop-airdrop",
-    "crates/nekodrop-appleid-tpm",
-    "crates/nekodrop-media",
-    "crates/nekodrop-win-platform",
-    "crates/nekodrop-win-shell",
+    "crates/anything-share-engine",
+    "crates/anything-share-gpui",
+    "crates/anything-share-mcp",
+    "crates/anything-share-api",
+    "crates/anything-share-sdk",
+    "crates/anything-share-quickshare",
+    "crates/anything-share-localsend",
+    "crates/anything-share-transfer",
+    "crates/anything-share-contracts",
+    "crates/anything-share-plugin-sdk",
+    "crates/anything-share-service",
+    "crates/anything-share-core",
+    "crates/anything-share-cli",
+    "crates/anything-share-airdrop",
+    "crates/anything-share-appleid-tpm",
+    "crates/anything-share-media",
+    "crates/anything-share-win-platform",
+    "crates/anything-share-win-shell",
 ]
 
 [workspace.package]
@@ -30,7 +30,7 @@ license = "GPL-2.0-only"
 lto = "thin"
 strip = "symbols"
 codegen-units = 1
-# Keep the default panic = "unwind" for std::panic::catch_unwind in nekodrop-service/src/card.rs.
+# Keep the default panic = "unwind" for std::panic::catch_unwind in anything-share-service/src/card.rs.
 
 [workspace.dependencies]
 base64 = "0.22"
@@ -78,12 +78,12 @@ windows-sys = { version = "0.59", features = [
     "Win32_System_Threading",
 ] }
 
-nekodrop-contracts = { path = "crates/nekodrop-contracts" }
-nekodrop-plugin-sdk = { path = "crates/nekodrop-plugin-sdk" }
-nekodrop-core = { path = "crates/nekodrop-core" }
-nekodrop-transfer = { path = "crates/nekodrop-transfer" }
-nekodrop-media = { path = "crates/nekodrop-media" }
-nekodrop-win-platform = { path = "crates/nekodrop-win-platform" }
-nekodrop-win-shell = { path = "crates/nekodrop-win-shell" }
+anything-share-contracts = { path = "crates/anything-share-contracts" }
+anything-share-plugin-sdk = { path = "crates/anything-share-plugin-sdk" }
+anything-share-core = { path = "crates/anything-share-core" }
+anything-share-transfer = { path = "crates/anything-share-transfer" }
+anything-share-media = { path = "crates/anything-share-media" }
+anything-share-win-platform = { path = "crates/anything-share-win-platform" }
+anything-share-win-shell = { path = "crates/anything-share-win-shell" }
 # zip's aggregate "deflate" also enables Zopfli. Use the workspace flate2 backend instead.
 zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }

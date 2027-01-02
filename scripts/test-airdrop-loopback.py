@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""End-to-end check of nekodrop-airdrop.exe without a radio or an iPhone.
+"""End-to-end check of anything-share-airdrop.exe without a radio or an iPhone.
 
 Starts two engines in --loopback mode on ::1: one receives (--take-all), the
 other finds it as a fixed peer, sends a small file, a 3 MB file with a
@@ -8,7 +8,7 @@ non-ASCII name and a FileIcon preview, then a link. Every file must arrive with
 the same SHA-256. A same-name replacement must receive neither files nor links.
 Needs IPv6 loopback (any Windows install has it).
 
-    python scripts/test-airdrop-loopback.py [path\\to\\nekodrop-airdrop.exe]
+    python scripts/test-airdrop-loopback.py [path\\to\\anything-share-airdrop.exe]
 """
 import hashlib
 import json
@@ -31,11 +31,11 @@ TIMEOUT = 60
 def find_exe():
     if len(sys.argv) > 1:
         return Path(sys.argv[1])
-    for c in ('rust/target/release/nekodrop-airdrop.exe', 'rust/target/release/nekodrop-airdrop',
-              'build/stage/nekodrop-airdrop.exe'):
+    for c in ('rust/target/release/anything-share-airdrop.exe', 'rust/target/release/anything-share-airdrop',
+              'build/stage/anything-share-airdrop.exe'):
         if (REPO / c).exists():
             return REPO / c
-    sys.exit('nekodrop-airdrop not found: build it with cargo build --release -p nekodrop-airdrop')
+    sys.exit('anything-share-airdrop not found: build it with cargo build --release -p anything-share-airdrop')
 
 
 class Engine:
@@ -44,7 +44,7 @@ class Engine:
         self.events = queue.Queue()
         self.log = work / f'{role}.log'
         env = os.environ.copy()
-        env.pop('NEKODROP_IDENTITY', None)  # Each fixture must use its own temporary identity.
+        env.pop('ANYTHING_SHARE_IDENTITY', None)  # Each fixture must use its own temporary identity.
         self.proc = subprocess.Popen([str(exe), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=open(self.log, 'wb'), cwd=work, env=env)
         threading.Thread(target=self._read, daemon=True).start()
@@ -94,12 +94,12 @@ def sha(path):
 
 def main():
     exe = find_exe()
-    work = Path(tempfile.mkdtemp(prefix='nekodrop-airdrop-loopback-'))
+    work = Path(tempfile.mkdtemp(prefix='anything-share-airdrop-loopback-'))
     inbox, outbox = work / 'inbox', work / 'outbox'
     inbox.mkdir()
     outbox.mkdir()
     small = outbox / 'hello.txt'
-    small.write_text('nekodrop loopback\n', encoding='utf-8')
+    small.write_text('anything-share loopback\n', encoding='utf-8')
     big = outbox / '猫 测试 file.bin'
     big.write_bytes(os.urandom(3 * 1024 * 1024))
     icon = base64.b64encode(b'\xff\xd8\xff\xe0' + os.urandom(2000)).decode()
@@ -153,7 +153,7 @@ def main():
                     raise SystemExit(f'{f.name}: stored {got} does not match')
             print(f'send t{n}: {", ".join(stored["names"])} arrived intact')
 
-        sender.do(do='send', id='t3', peer=target, urls=['https://example.com/nekodrop'])
+        sender.do(do='send', id='t3', peer=target, urls=['https://example.com/anything-share'])
         sender.wait(lambda e: e.get('event') == 'send' and e.get('id') == 't3' and e.get('state') == 'sent', 'link sent')
         print('link sent')
         # Keep the sender and its discovery result. Replace the receiver at

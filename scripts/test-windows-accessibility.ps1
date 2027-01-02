@@ -10,7 +10,7 @@ if ($Mode -eq 'offer') {
     $pe=$null
     "PASS: GPUI embeds the Windows compatibility, DPI and common controls declarations"
 }
-$env:LOCALAPPDATA="$env:RUNNER_TEMP/nekodrop-uia"
+$env:LOCALAPPDATA="$env:RUNNER_TEMP/anything-share-uia"
 $env:APPDATA=$env:LOCALAPPDATA
 $argsList = '--snapshot --one-peer --locale=en'
 if ($Mode -eq 'wifi') { $argsList = '--snapshot --wifi --locale=zh-Hant' }

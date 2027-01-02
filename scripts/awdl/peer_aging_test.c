@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Offline unit tests for peer aging (nekodrop): a peer that stops sending Action
+/* Offline unit tests for peer aging (anything-share): a peer that stops sending Action
  * frames for a few seconds stays in the table while it keeps sending Data, and
  * only peers heard in the last 2 s take part in the election. */
 #include <stdint.h>
@@ -100,7 +100,7 @@ static void test_data_refreshes_peer(void) {
 	const struct ether_addr known = {{0x0e, 0x66, 0x77, 0x88, 0x99, 0xaa}};
 	const struct ether_addr stranger = {{0x12, 0xbb, 0xcc, 0xdd, 0xee, 0xff}};
 	uint64_t now = clock_time_us();
-	awdl_init_state(&st, "nekodrop", &self, CHAN_OPCLASS_149, now);
+	awdl_init_state(&st, "anything-share", &self, CHAN_OPCLASS_149, now);
 	struct awdl_peer *p = make_valid(st.peers.peers, &known, now - 5000000ULL);
 
 	/* LLC/SNAP (Apple OUI, AWDL), AWDL data header with EtherType IPv6, 4 payload bytes. */

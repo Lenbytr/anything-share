@@ -40,7 +40,7 @@ def fetch(urls: list[str]) -> bytes:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("rust/crates/nekodrop-core/src/firmware.rs"))
+    parser.add_argument("--source", type=Path, default=Path("rust/crates/anything-share-core/src/firmware.rs"))
     parser.add_argument("--mirror", type=Path, required=True, help="checkout of the firmware-v1 branch")
     args = parser.parse_args()
 

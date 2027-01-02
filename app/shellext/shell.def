@@ -1,4 +1,4 @@
-LIBRARY nekodrop-shell
+LIBRARY anything-share-shell
 EXPORTS
     DllGetClassObject PRIVATE
     DllCanUnloadNow PRIVATE

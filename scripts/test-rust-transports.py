@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Windows smoke test after building the debug CLI and NekoDrop.PluginHost."""
+"""Windows smoke test after building the debug CLI and AnythingShare.PluginHost."""
 import concurrent.futures
 import http.client
 import socket
@@ -20,11 +20,11 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 DEBUG = ROOT / "rust/target/debug"
-HOST = DEBUG / "nekodrop-plugin-host.exe"
+HOST = DEBUG / "anything-share-plugin-host.exe"
 FIXTURE = r"""
 use std::io::{self,BufRead};
 fn main() {
-    let mta = std::env::current_exe().unwrap().ends_with("nekodrop-mta.exe");
+    let mta = std::env::current_exe().unwrap().ends_with("anything-share-mta.exe");
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         let event = if line.contains("\"quit\"") {break}
         else if line.contains("\"crash\"") {std::process::exit(1)}
@@ -46,25 +46,25 @@ fn main() {
 def resolve_plugin_host():
     for i, arg in enumerate(sys.argv[1:], start=1):
         if arg == "--plugin-host-dir" and i + 1 < len(sys.argv):
-            return Path(sys.argv[i + 1]) / "nekodrop-plugin-host.exe"
+            return Path(sys.argv[i + 1]) / "anything-share-plugin-host.exe"
         if arg.startswith("--plugin-host-dir="):
-            return Path(arg.split("=", 1)[1]) / "nekodrop-plugin-host.exe"
-    if env_dir := os.environ.get("NEKODROP_PLUGIN_HOST_DIR"):
-        return Path(env_dir) / "nekodrop-plugin-host.exe"
+            return Path(arg.split("=", 1)[1]) / "anything-share-plugin-host.exe"
+    if env_dir := os.environ.get("ANYTHING_SHARE_PLUGIN_HOST_DIR"):
+        return Path(env_dir) / "anything-share-plugin-host.exe"
     return HOST
 
 
 def run(app, module):
-    cli = app / "nekodrop-cli.exe"
+    cli = app / "anything-share-cli.exe"
     shutil.copy2(DEBUG / cli.name, cli)
     host_exe = resolve_plugin_host()
-    shutil.copy2(host_exe, app / "nekodrop-plugin-host.exe")
+    shutil.copy2(host_exe, app / "anything-share-plugin-host.exe")
     folder = app / "plugins" / module
     folder.mkdir(parents=True)
     (app / "fixture.rs").write_text(FIXTURE)
     exe = folder / "fixture.exe"
     subprocess.run(["rustc", "fixture.rs", "-o", exe], cwd=app, check=True)
-    shutil.copy2(exe, app / "nekodrop-airdrop.exe")
+    shutil.copy2(exe, app / "anything-share-airdrop.exe")
     info = json.loads(subprocess.check_output([cli, "sandbox-info", module]))
     subprocess.run(["icacls", folder, "/grant", "*" + info["containerSid"] + ":(OI)(CI)RX"],
                    stdout=subprocess.DEVNULL, check=True)
@@ -78,7 +78,7 @@ def run(app, module):
         local_port = probe.getsockname()[1]
     proc = subprocess.Popen([cli, "daemon", "--events"], cwd=app, text=True,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8",
-                            env={**os.environ, "NEKODROP_TEST_LOOPBACK_PORT": str(local_port), "LOCALAPPDATA": str(app), "USERPROFILE": str(app)})
+                            env={**os.environ, "ANYTHING_SHARE_TEST_LOOPBACK_PORT": str(local_port), "LOCALAPPDATA": str(app), "USERPROFILE": str(app)})
     frames = queue.Queue()
     def read():
         for line in proc.stdout:
@@ -138,7 +138,7 @@ def run(app, module):
         print("AirDrop command fixture, restart and discovery recovery passed")
         if "--localsend" in sys.argv:
             protocol = "localsend"
-            shutil.copy2(DEBUG / "nekodrop-localsend.exe", app)
+            shutil.copy2(DEBUG / "anything-share-localsend.exe", app)
             rpc("settings.set", LocalSendOn=True, DeviceName="Loopback test", SaveFolder=str(app / "drop"))
             rpc("protocol.start", protocol=protocol)
             event("protocol.started")
@@ -161,7 +161,7 @@ def run(app, module):
                 finally:
                     conn.close()
 
-            content = b"NekoDrop local runtime test"
+            content = b"AnythingShare local runtime test"
             request = json.dumps({"files": {"x": {"fileName": "test.bin", "size": len(content)}}})
             with concurrent.futures.ThreadPoolExecutor() as pool:
                 prepare = pool.submit(post, "prepare-upload", request)
@@ -193,9 +193,9 @@ def run(app, module):
         assert proc.wait(timeout=6) == 0
         print("AppContainer plugin and shutdown passed")
         if "--desktop" in sys.argv:
-            shutil.copy2(DEBUG / "nekodrop.exe", app / "nekodrop.exe")
-            shutil.copy2(exe, app / "nekodrop-mta.exe")
-            data = app / "nekodrop"
+            shutil.copy2(DEBUG / "anything-share.exe", app / "anything-share.exe")
+            shutil.copy2(exe, app / "anything-share-mta.exe")
+            data = app / "anything-share"
             settings = data / "settings.json"
             err = app / "smoke-error.txt"
             env = {**os.environ, "LOCALAPPDATA": str(app), "USERPROFILE": str(app)}
@@ -203,7 +203,7 @@ def run(app, module):
             def run_desktop(mode):
                 if err.exists():
                     err.unlink()
-                res = subprocess.run([app / "nekodrop.exe", "--rust-desktop-smoke", mode],
+                res = subprocess.run([app / "anything-share.exe", "--rust-desktop-smoke", mode],
                                      env=env, cwd=app, timeout=32)
                 assert res.returncode == 0, err.read_text() if err.exists() else res.returncode
 
@@ -231,7 +231,7 @@ def run(app, module):
             assert history[0]["Name"] == "桌面测试.txt" and len(history) == 1
 
             # Verify no lingering worker processes hold locks on the binaries after exit.
-            for name in ("nekodrop-cli.exe", "nekodrop-airdrop.exe", "nekodrop-mta.exe"):
+            for name in ("anything-share-cli.exe", "anything-share-airdrop.exe", "anything-share-mta.exe"):
                 target = app / name
                 if target.exists():
                     target.unlink()
@@ -253,7 +253,7 @@ if __name__ == "__main__":
         with tempfile.TemporaryDirectory() as tmp:
             run(Path(tmp), module)
     finally:
-        ctypes.windll.userenv.DeleteAppContainerProfile("nekodrop.module." + module)
-        data = Path(os.environ["LOCALAPPDATA"]) / "nekodrop/plugins" / module
+        ctypes.windll.userenv.DeleteAppContainerProfile("anything-share.module." + module)
+        data = Path(os.environ["LOCALAPPDATA"]) / "anything-share/plugins" / module
         if data.is_dir():
             data.rmdir()

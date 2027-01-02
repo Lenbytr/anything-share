@@ -57,7 +57,7 @@ def acknowledge_failure(pid, loader):
 
 FIXTURE = r"""
 [Setup]
-AppName=NekodropWizardFixture845
+AppName=AnythingShareWizardFixture845
 AppVersion=1
 DefaultDirName=FIXTURE_TARGET
 DisableWelcomePage=yes
@@ -73,7 +73,7 @@ Installing=Testing
 Failed=FixtureFailure845: %1 (%2)
 ServiceDisabled=Disabled
 [Files]
-Source: "install.ps1"; DestDir: "{tmp}\nekodrop-stage"
+Source: "install.ps1"; DestDir: "{tmp}\anything-share-stage"
 [Code]
 """
 PAGES = """
@@ -127,7 +127,7 @@ def run(root, code):
     assert (seen, finished, proc.returncode) == (failure, not failure, int(failure))
 
 
-code = Path("installer/nekodrop.iss").read_text(encoding="utf-8-sig").split("[Code]", 1)[1]
+code = Path("installer/anything-share.iss").read_text(encoding="utf-8-sig").split("[Code]", 1)[1]
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     # Only the component process is a stub. Never install a client, service or driver.

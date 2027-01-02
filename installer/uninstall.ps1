@@ -1,8 +1,8 @@
 # Removes nekodrop: gives the Wi-Fi card back to its vendor driver first, then
 # removes the service, the driver package, the certificate trust, the firewall
-# rules, nekodrop's TAP adapter, settings and the files. Received files stay
+# rules, anything-share's TAP adapter, settings and the files. Received files stay
 # where they were saved. Best effort: a step that fails is reported in
-# %ProgramData%\nekodrop-uninstall.log and the rest still runs (#22: failures
+# %ProgramData%\anything-share-uninstall.log and the rest still runs (#22: failures
 # were silent and left parts behind).
 #
 # -Inno is passed by the Inno Setup uninstaller. It keeps unins000.exe alive
@@ -13,7 +13,7 @@
 #
 # Needs administrator rights. It is checked at run time, not with
 # #Requires -RunAsAdministrator, so -SelfTest can run without elevation.
-param([string]$Target = "$env:ProgramFiles\nekodrop", [switch]$Inno, [switch]$SelfTest)
+param([string]$Target = "$env:ProgramFiles\anything-share", [switch]$Inno, [switch]$SelfTest)
 $ErrorActionPreference = 'Continue'
 
 # Started from PowerShell 7, Windows PowerShell inherits PS7's PSModulePath:
@@ -29,8 +29,8 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') {
   ) -join ';'
 }
 
-$Service = 'NekoDropService'
-$CertSubject = 'CN=nekodrop driver (signed on this PC)'
+$Service = 'AnythingShareService'
+$CertSubject = 'CN=anything-share driver (signed on this PC)'
 $UninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{6C1F2E7A-4B8E-4E57-9C61-5E2B1D0A9F31}_is1'
 
 function Try-Step($what, [scriptblock]$do) {
@@ -39,15 +39,15 @@ function Try-Step($what, [scriptblock]$do) {
   catch { $script:failures++; "  FAILED: $what - $($_.Exception.Message)" | Tee-Object -Append $Log }
 }
 
-# Only a folder that still looks like nekodrop's install folder may be
+# Only a folder that still looks like anything-share's install folder may be
 # recursively removed. A broken or wrong -Target must never delete elsewhere.
-function Test-NekodropInstall([string]$Path) {
+function Test-AnythingShareInstall([string]$Path) {
   if (-not $Path) { return $false }
   try { $full = [IO.Path]::GetFullPath($Path).TrimEnd('\') } catch { return $false }
   if ($full.Length -le 3 -or -not (Test-Path -LiteralPath $full -PathType Container)) { return $false }
   try { $item = Get-Item -LiteralPath $full -Force -ErrorAction Stop } catch { return $false }
   if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
-  foreach ($name in 'nekodrop.exe', 'NekoDropService.exe') {
+  foreach ($name in 'anything-share.exe', 'AnythingShareService.exe') {
     if (Test-Path -LiteralPath (Join-Path $full $name) -PathType Leaf) { return $true }
   }
   # A partially uninstalled folder keeps the uninstaller and the script, but
@@ -83,12 +83,12 @@ function Get-ProtectedProcessIds {
 
 function Stop-FromTarget {
   $root = [IO.Path]::GetFullPath($Target).TrimEnd('\') + '\'
-  # Never by path under a drive root or a folder that is not nekodrop's.
-  $byPath = $root.Length -gt 4 -and ((Test-Path (Join-Path $root 'nekodrop-engine.exe')) -or (Test-Path (Join-Path $root 'nekodrop-service-rs.exe')) -or (Test-Path (Join-Path $root 'NekoDropService.exe')) -or (Test-Path (Join-Path $root 'python\python.exe')))
+  # Never by path under a drive root or a folder that is not anything-share's.
+  $byPath = $root.Length -gt 4 -and ((Test-Path (Join-Path $root 'anything-share-engine.exe')) -or (Test-Path (Join-Path $root 'anything-share-service-rs.exe')) -or (Test-Path (Join-Path $root 'AnythingShareService.exe')) -or (Test-Path (Join-Path $root 'python\python.exe')))
   $keep = @(Get-ProtectedProcessIds)
   # Everything running from the install folder, the AirDrop engine's python.exe
   # too (#22). The uninstaller and this PowerShell process are not ours to kill.
-  $ours = @(Get-Process nekodrop, nekodrop-engine, nekodrop-airdrop, nekodrop-radio, nekodrop-radio-iwm, nekodrop-radio-aic, nekodrop-radio-rtl, nekodrop-radio-rtw89, nekodrop-radio-qca, nekodrop-radio-mt, nekodrop-radio-mtk, awdld -ErrorAction SilentlyContinue)
+  $ours = @(Get-Process anything-share, anything-share-engine, anything-share-airdrop, nekodrop-radio, nekodrop-radio-iwm, nekodrop-radio-aic, nekodrop-radio-rtl, nekodrop-radio-rtw89, nekodrop-radio-qca, nekodrop-radio-mt, nekodrop-radio-mtk, awdld -ErrorAction SilentlyContinue)
   $ours += @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
       try {
         $byPath -and $_.Path -and $_.Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and
@@ -106,7 +106,7 @@ function Stop-FromTarget {
   $ours
 }
 
-function Remove-NekodropPath([string]$Path, [switch]$KeepUninstaller) {
+function Remove-AnythingSharePath([string]$Path, [switch]$KeepUninstaller) {
   if (-not (Test-Path -LiteralPath $Path)) { return }
   $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
   if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -125,7 +125,7 @@ function Remove-NekodropPath([string]$Path, [switch]$KeepUninstaller) {
       if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) {
         throw "Refusing reparse point: $($child.FullName)"
       }
-      if ($child.PSIsContainer) { Remove-NekodropPath -Path $child.FullName }
+      if ($child.PSIsContainer) { Remove-AnythingSharePath -Path $child.FullName }
       else { Remove-Item -LiteralPath $child.FullName -Force -ErrorAction Stop }
     }
     catch { $bad += "$($child.FullName): $($_.Exception.Message)" }
@@ -141,16 +141,16 @@ function Remove-NekodropPath([string]$Path, [switch]$KeepUninstaller) {
   if ($bad) { throw ($bad -join '; ') }
 }
 
-function Remove-NekodropShortcuts {
-  $names = @('nekodrop.lnk', 'nekodrop - diagnostic report.lnk', 'nekodrop - restore Windows Wi-Fi.lnk',
-    'nekodrop - enable Clash TUN switching.lnk', 'nekodrop - disable Clash TUN switching.lnk')
+function Remove-AnythingShareShortcuts {
+  $names = @('anything-share.lnk', 'anything-share - diagnostic report.lnk', 'anything-share - restore Windows Wi-Fi.lnk',
+    'anything-share - enable Clash TUN switching.lnk', 'anything-share - disable Clash TUN switching.lnk')
   $startDirs = @(
     (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'),
     (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')
   )
   foreach ($dir in $startDirs) {
-    # 2.7.7+ keeps them in a nekodrop folder (#326); older versions put them in Programs.
-    $folder = Join-Path $dir 'nekodrop'
+    # 2.7.7+ keeps them in a anything-share folder (#326); older versions put them in Programs.
+    $folder = Join-Path $dir 'anything-share'
     foreach ($name in $names) {
       Remove-Item -LiteralPath (Join-Path $dir $name) -Force -ErrorAction SilentlyContinue
       Remove-Item -LiteralPath (Join-Path $folder $name) -Force -ErrorAction SilentlyContinue
@@ -160,25 +160,25 @@ function Remove-NekodropShortcuts {
     }
   }
   foreach ($dir in @([Environment]::GetFolderPath('CommonDesktopDirectory'), [Environment]::GetFolderPath('Desktop'))) {
-    if ($dir) { Remove-Item -LiteralPath (Join-Path $dir 'nekodrop.lnk') -Force -ErrorAction SilentlyContinue }
+    if ($dir) { Remove-Item -LiteralPath (Join-Path $dir 'anything-share.lnk') -Force -ErrorAction SilentlyContinue }
   }
 }
 
-function Remove-NekodropRegistration {
+function Remove-AnythingShareRegistration {
   if (Test-Path -LiteralPath $UninstallKey) {
     Remove-Item -LiteralPath $UninstallKey -Recurse -Force -ErrorAction Stop
   }
 }
 
 function Invoke-ClientUnregister {
-  $client = Join-Path $Target 'nekodrop.exe'
+  $client = Join-Path $Target 'anything-share.exe'
   if (-not (Test-Path -LiteralPath $client -PathType Leaf)) { return }
   $p = Start-Process -FilePath $client -ArgumentList '--unregister' -PassThru -WindowStyle Hidden -ErrorAction Stop
   if (-not $p.WaitForExit(15000)) {
     Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-    throw 'nekodrop.exe --unregister did not exit within 15 seconds'
+    throw 'anything-share.exe --unregister did not exit within 15 seconds'
   }
-  if ($p.ExitCode -ne 0) { throw "nekodrop.exe --unregister exited $($p.ExitCode)" }
+  if ($p.ExitCode -ne 0) { throw "anything-share.exe --unregister exited $($p.ExitCode)" }
 }
 
 if ($SelfTest) {
@@ -186,34 +186,34 @@ if ($SelfTest) {
   $temps = @()
   try {
     & (Join-Path $PSScriptRoot 'setup-tap.ps1') -SelfTest
-    $tmp = Join-Path $env:TEMP ('nekodrop-uninstall-selftest-' + [guid]::NewGuid().ToString('N'))
+    $tmp = Join-Path $env:TEMP ('anything-share-uninstall-selftest-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmp -ErrorAction Stop | Out-Null
     $temps += $tmp
-    foreach ($name in 'nekodrop.exe', 'NekoDropService.exe', 'uninstall.ps1', 'unins000.exe', 'unins000.dat') {
+    foreach ($name in 'anything-share.exe', 'AnythingShareService.exe', 'uninstall.ps1', 'unins000.exe', 'unins000.dat') {
       New-Item -ItemType File -Path (Join-Path $tmp $name) -ErrorAction Stop | Out-Null
     }
-    if (-not (Test-NekodropInstall $tmp)) { $fail += 'a complete install folder was not recognized' }
+    if (-not (Test-AnythingShareInstall $tmp)) { $fail += 'a complete install folder was not recognized' }
 
-    $other = Join-Path $env:TEMP ('nekodrop-uninstall-selftest-' + [guid]::NewGuid().ToString('N'))
+    $other = Join-Path $env:TEMP ('anything-share-uninstall-selftest-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $other -ErrorAction Stop | Out-Null
     $temps += $other
     New-Item -ItemType File -Path (Join-Path $other 'other.exe') -ErrorAction Stop | Out-Null
-    if (Test-NekodropInstall $other) { $fail += 'an unrelated folder was accepted as the install folder' }
-    if (Test-NekodropInstall ([IO.Path]::GetPathRoot($env:SystemRoot))) { $fail += 'a drive root was accepted as the install folder' }
+    if (Test-AnythingShareInstall $other) { $fail += 'an unrelated folder was accepted as the install folder' }
+    if (Test-AnythingShareInstall ([IO.Path]::GetPathRoot($env:SystemRoot))) { $fail += 'a drive root was accepted as the install folder' }
 
     $keep = @(Get-ProtectedProcessIds)
     if ($keep -notcontains [int]$PID) { $fail += 'the current process is not protected' }
     $parent = [int](Get-CimInstance Win32_Process -Filter "ProcessId = $PID" -ErrorAction SilentlyContinue).ParentProcessId
     if ($parent -gt 0 -and $keep -notcontains $parent) { $fail += 'the parent process is not protected' }
 
-    Remove-NekodropPath -Path $tmp -KeepUninstaller
+    Remove-AnythingSharePath -Path $tmp -KeepUninstaller
     foreach ($name in 'unins000.exe', 'unins000.dat') {
       if (-not (Test-Path -LiteralPath (Join-Path $tmp $name) -PathType Leaf)) { $fail += "$name was removed with -KeepUninstaller" }
     }
-    foreach ($name in 'nekodrop.exe', 'NekoDropService.exe', 'uninstall.ps1') {
+    foreach ($name in 'anything-share.exe', 'AnythingShareService.exe', 'uninstall.ps1') {
       if (Test-Path -LiteralPath (Join-Path $tmp $name)) { $fail += "$name survived -KeepUninstaller" }
     }
-    Remove-NekodropPath -Path $tmp
+    Remove-AnythingSharePath -Path $tmp
     if (Test-Path -LiteralPath $tmp) { $fail += 'the test install folder survived a full remove' }
   } catch {
     $fail += $_.Exception.Message
@@ -233,24 +233,24 @@ if ($SelfTest) {
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
   [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-  Write-Host 'uninstall.ps1 needs administrator rights: run the nekodrop setup, or this script from an administrator PowerShell.'
+  Write-Host 'uninstall.ps1 needs administrator rights: run the anything-share setup, or this script from an administrator PowerShell.'
   exit 1
 }
 
-$Log = Join-Path $env:ProgramData 'nekodrop-uninstall.log'
-"nekodrop uninstall $(Get-Date -Format s), target $Target" | Set-Content $Log -ErrorAction SilentlyContinue
+$Log = Join-Path $env:ProgramData 'anything-share-uninstall.log'
+"anything-share uninstall $(Get-Date -Format s), target $Target" | Set-Content $Log -ErrorAction SilentlyContinue
 $failures = 0
 
 Try-Step 'Remove the one-shot Wi-Fi recovery task' {
-  $task = Get-ScheduledTask -TaskName 'NekoDrop-WiFi-Recovery' -TaskPath '\' -ErrorAction SilentlyContinue
+  $task = Get-ScheduledTask -TaskName 'AnythingShare-WiFi-Recovery' -TaskPath '\' -ErrorAction SilentlyContinue
   if ($task) {
     $deadline = (Get-Date).AddMinutes(5)
     while ($task.State -eq 'Running' -and (Get-Date) -lt $deadline) {
       Start-Sleep -Seconds 1
-      $task = Get-ScheduledTask -TaskName 'NekoDrop-WiFi-Recovery' -TaskPath '\' -ErrorAction Stop
+      $task = Get-ScheduledTask -TaskName 'AnythingShare-WiFi-Recovery' -TaskPath '\' -ErrorAction Stop
     }
     if ($task.State -eq 'Running') { throw 'Wi-Fi recovery is still running' }
-    Unregister-ScheduledTask -TaskName 'NekoDrop-WiFi-Recovery' -TaskPath '\' -Confirm:$false -ErrorAction Stop
+    Unregister-ScheduledTask -TaskName 'AnythingShare-WiFi-Recovery' -TaskPath '\' -Confirm:$false -ErrorAction Stop
   }
 }
 if ($failures) { throw 'Recovery is still active; keeping the driver and recovery files.' }
@@ -262,18 +262,18 @@ Try-Step 'Giving the Wi-Fi card back' {
     while ((Get-Service $Service).Status -ne 'Stopped' -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }
   }
   Stop-FromTarget | Out-Null
-  $engine = Join-Path $Target 'nekodrop-engine.exe'
+  $engine = Join-Path $Target 'anything-share-engine.exe'
   if (Test-Path -LiteralPath $engine -PathType Leaf) {
     & $engine service --give-back
     if ($LASTEXITCODE) { throw "Wi-Fi handback failed: $LASTEXITCODE" }
   } else {
-    $svc = @((Join-Path $Target 'nekodrop-service-rs.exe'), (Join-Path $Target 'NekoDropService.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $svc = @((Join-Path $Target 'anything-share-service-rs.exe'), (Join-Path $Target 'AnythingShareService.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($svc) { & $svc --give-back; if ($LASTEXITCODE) { throw "Wi-Fi handback failed: $LASTEXITCODE" } }
     else {
       # A failed update can leave the folder without the service: restore.ps1
       # gives the card back on its own, from the same folder or this script's.
       $restore = @((Join-Path $Target 'restore.ps1'), (Join-Path $PSScriptRoot 'restore.ps1')) | Where-Object { Test-Path $_ } | Select-Object -First 1
-      if ($restore) { & $restore } else { throw "neither nekodrop-engine.exe nor restore.ps1 is in $Target" }
+      if ($restore) { & $restore } else { throw "neither anything-share-engine.exe nor restore.ps1 is in $Target" }
     }
   }
 }
@@ -321,11 +321,11 @@ Try-Step 'Driver package and certificate' {
 }
 
 Try-Step 'Firewall' {
-  Get-NetFirewallRule -Group 'nekodrop AirDrop' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Stop
+  Get-NetFirewallRule -Group 'anything-share AirDrop' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Stop
 }
 
 # The TAP-Windows package can also be in use by another program.
-# LAN-share-only installs never create the nekodrop TAP adapter. Do not remove
+# LAN-share-only installs never create the anything-share TAP adapter. Do not remove
 # a pre-existing TAP adapter that may belong to another application.
 if (Test-Path -LiteralPath (Join-Path $Target 'lan-share-only')) {
   Write-Host 'LAN-share-only install: leaving any pre-existing TAP adapter untouched.'
@@ -334,26 +334,26 @@ if (Test-Path -LiteralPath (Join-Path $Target 'lan-share-only')) {
 }
 
 Try-Step 'Files' {
-  Get-AppxPackage -AllUsers -Name nekodrop.shell -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
+  Get-AppxPackage -AllUsers -Name anything-share.shell -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
   $errors = @()
-  # Inno Setup already ran nekodrop.exe --unregister as the original user;
+  # Inno Setup already ran anything-share.exe --unregister as the original user;
   # doing it again from an elevated process would touch the wrong HKCU.
   if (-not $Inno) {
     try { Invoke-ClientUnregister }
-    catch { $errors += "nekodrop.exe --unregister - $($_.Exception.Message)" }
+    catch { $errors += "anything-share.exe --unregister - $($_.Exception.Message)" }
   }
-  foreach ($dir in @("$env:LOCALAPPDATA\nekodrop", "$env:ProgramData\nekodrop")) {
+  foreach ($dir in @("$env:LOCALAPPDATA\anything-share", "$env:ProgramData\anything-share")) {
     if (-not (Test-Path -LiteralPath $dir)) { continue }
-    try { Remove-NekodropPath -Path $dir }
+    try { Remove-AnythingSharePath -Path $dir }
     catch { $errors += "$dir - $($_.Exception.Message)" }
   }
   if (Test-Path -LiteralPath $Target) {
-    if (-not (Test-NekodropInstall $Target)) {
+    if (-not (Test-AnythingShareInstall $Target)) {
       $errors += "refusing to remove unexpected target: $Target"
     } else {
       try {
-        if ($Inno) { Remove-NekodropPath -Path $Target -KeepUninstaller }
-        else { Remove-NekodropPath -Path $Target }
+        if ($Inno) { Remove-AnythingSharePath -Path $Target -KeepUninstaller }
+        else { Remove-AnythingSharePath -Path $Target }
       } catch { $errors += "$Target - $($_.Exception.Message)" }
     }
   }
@@ -361,12 +361,12 @@ Try-Step 'Files' {
   # Add/Remove Programs entry. Clear them only after the folder is really gone,
   # so a failed file removal leaves a retryable registration behind.
   if (-not $Inno -and -not (Test-Path -LiteralPath $Target)) {
-    Remove-NekodropShortcuts
-    Remove-NekodropRegistration
+    Remove-AnythingShareShortcuts
+    Remove-AnythingShareRegistration
   }
   if ($errors) { throw ($errors -join '; ') }
 }
 
-if ($failures) { "nekodrop is removed, with $failures step(s) failed: see $Log"; exit 1 }
-'nekodrop is removed.'
+if ($failures) { "anything-share is removed, with $failures step(s) failed: see $Log"; exit 1 }
+'anything-share is removed.'
 exit 0

@@ -34,7 +34,7 @@ if (-not (Test-Path -LiteralPath $anisettePath -PathType Leaf)) {
     throw "Missing $anisettePath. Build the 32-bit appleid-anisette crate and copy appleid-anisette.exe next to appleid-plus.exe."
 }
 if (-not $env:LOCALAPPDATA) { throw 'LOCALAPPDATA is unavailable.' }
-$testRoot = Join-Path $env:LOCALAPPDATA ('NekoDrop\AppleIdPlusTests\' + [Guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path $env:LOCALAPPDATA ('AnythingShare\AppleIdPlusTests\' + [Guid]::NewGuid().ToString('N'))
 Write-Host 'Isolated Apple ID Plus test; the installed account is untouched.'
 Write-Host 'Keep security keys enabled. If you temporarily disable ADP, restore it after testing.'
 Write-Host 'First use may download Apple components for anisette.'

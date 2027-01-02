@@ -1,5 +1,5 @@
 # Offline lifecycle probe. Never connects to the live service or primary instance.
-param([string]$Exe = "$PSScriptRoot\..\rust\target\release\nekodrop.exe")
+param([string]$Exe = "$PSScriptRoot\..\rust\target\release\anything-share.exe")
 $ErrorActionPreference = 'Stop'
 $exePath = (Resolve-Path -LiteralPath $Exe).Path
 $dir = New-Item -ItemType Directory -Force "$PSScriptRoot\..\build\desktop-measure"

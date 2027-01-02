@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""NekoDrop UI bridge for Quick Share (multi-NIC LAN + BLE v2 / Bluetooth RFCOMM)."""
+"""AnythingShare UI bridge for Quick Share (multi-NIC LAN + BLE v2 / Bluetooth RFCOMM)."""
 from collections import deque
 from dataclasses import dataclass
 from contextlib import contextmanager, ExitStack
@@ -2233,7 +2233,7 @@ def self_test():
         print("PASS pre-offer LAN, RFCOMM and bridge-header error diagnostics")
 
         f = base / "sample.txt"
-        f.write_bytes(b"nekodrop quick share fixture" * 8192)
+        f.write_bytes(b"anything-share quick share fixture" * 8192)
         extra = base / "extra"
         extra.mkdir()
         duplicate = extra / f.name
@@ -2798,7 +2798,7 @@ def self_test():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--name", default="nekodrop")
+    p.add_argument("--name", default="anything-share")
     p.add_argument("--address", action="append")
     p.add_argument("--folder")
     p.add_argument("--bt-proxy", type=int, default=0)
@@ -2808,8 +2808,8 @@ if __name__ == "__main__":
     if a.selftest:
         self_test()
     else:
-        token = os.environ.pop("NEKODROP_QUICKSHARE_HOTSPOT_TOKEN", "")
-        bt_token = os.environ.pop("NEKODROP_QUICKSHARE_BT_TOKEN", "")
+        token = os.environ.pop("ANYTHING_SHARE_QUICKSHARE_HOTSPOT_TOKEN", "")
+        bt_token = os.environ.pop("ANYTHING_SHARE_QUICKSHARE_BT_TOKEN", "")
         proxy = HotspotProxy(a.hotspot_proxy, token) if a.hotspot_proxy and token else None
         Worker(a.name, a.address, Path(a.folder).resolve(), bt_proxy_port=a.bt_proxy,
                bt_proxy_token=bt_token, hotspot_proxy=proxy).run()

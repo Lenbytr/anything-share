@@ -25,7 +25,7 @@ if ($LASTEXITCODE -ne 0) { throw "radio policy test build failed" }
 & "$build\airtime_test.exe"
 if ($LASTEXITCODE -ne 0) { throw "radio policy tests failed" }
 
-$intel = if ($env:NEKODROP_INTEL_FIRMWARE_ROOT) { $env:NEKODROP_INTEL_FIRMWARE_ROOT } else { "$repo\third_party\ForbiddenItlwm" }
+$intel = if ($env:ANYTHING_SHARE_INTEL_FIRMWARE_ROOT) { $env:ANYTHING_SHARE_INTEL_FIRMWARE_ROOT } else { "$repo\third_party\ForbiddenItlwm" }
 $fwSource = "$intel\itlwm\firmware"
 $fwDest = "$build\firmware"
 New-Item -ItemType Directory -Force $fwDest | Out-Null

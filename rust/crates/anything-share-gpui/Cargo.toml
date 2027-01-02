@@ -1,0 +1,45 @@
+[package]
+name = "anything-share-gpui"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+
+[dependencies]
+anything-share-api = { path = "../anything-share-api" }
+anything-share-mcp = { path = "../anything-share-mcp" }
+raw-window-handle = "0.6"
+gpui = { version = "=0.3.0", default-features = false }
+gpui_platform = { version = "=0.3.0", default-features = false }
+anything-share-core.workspace = true
+anything-share-appleid-tpm = { path = "../anything-share-appleid-tpm" }
+zeroize = "1"
+
+anything-share-win-shell.workspace = true
+anything-share-win-platform.workspace = true
+anything-share-media.workspace = true
+serde_json.workspace = true
+unicode-segmentation = "1.14"
+sha2.workspace = true
+uuid.workspace = true
+tokio.workspace = true
+rfd = "0.15"
+reqwest.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+
+anything-share-contracts.workspace = true
+anything-share-transfer.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_Services", "Win32_System_Power", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_Input_Pointer", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+base64.workspace = true
+zip.workspace = true
+tempfile.workspace = true
+
+[build-dependencies]
+tauri-winres = "0.3.7"
+
+[dev-dependencies]
+anything-share-sdk = { path = "../anything-share-sdk" }
+anything-share-localsend = {path="../anything-share-localsend"}
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = ["Win32_Graphics_DirectWrite", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"]

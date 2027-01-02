@@ -1,10 +1,10 @@
-# Applies nekodrop's RTL8821CE (10EC:C821) PCIe support to the pinned devourer
+# Applies anything-share's RTL8821CE (10EC:C821) PCIe support to the pinned devourer
 # sources before they are built (upstream/devourer, the commit fetch-deps.ps1
 # pins). Usage: python patch-radio-c821.py <winawdl folder>
 #
 # RTL8821CE is Jaguar2 (rtl8821c, chip-id 0x09, 1T1R, Wi-Fi 5/ac) on the 88xx
 # buffer-descriptor DMA plane. devourer already has its HAL/PHY/RF and the
-# chip-id dispatch (WiFiDriver -> RtlJaguar2Device C8821C), and nekodrop already
+# chip-id dispatch (WiFiDriver -> RtlJaguar2Device C8821C), and anything-share already
 # enables DEVOURER_JAGUAR2_8821C for the USB sibling and ports the 88xx plane to
 # Windows for RTL8822CE. The one thing missing is letting that plane be selected
 # on Windows for 8821C as well:

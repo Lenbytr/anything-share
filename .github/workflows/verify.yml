@@ -51,10 +51,10 @@ jobs:
         shell: pwsh
         run: |
           cargo test --manifest-path rust\Cargo.toml `
-            -p nekodrop-airdrop -p nekodrop-cli -p nekodrop-contracts `
-            -p nekodrop-localsend -p nekodrop-media `
-            -p nekodrop-plugin-sdk -p nekodrop-quickshare -p nekodrop-service `
-            -p nekodrop-transfer
+            -p anything-share-airdrop -p anything-share-cli -p anything-share-contracts `
+            -p anything-share-localsend -p anything-share-media `
+            -p anything-share-plugin-sdk -p anything-share-quickshare -p anything-share-service `
+            -p anything-share-transfer
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Re-check Windows Defender protection (read-only)
@@ -98,8 +98,8 @@ jobs:
             & cargo @argsList
           } else {
             cargo test --manifest-path rust\Cargo.toml `
-              -p nekodrop-core -p nekodrop-engine `
-              -p nekodrop-gpui -p nekodrop-win-platform -p nekodrop-win-shell
+              -p anything-share-core -p anything-share-engine `
+              -p anything-share-gpui -p anything-share-win-platform -p anything-share-win-shell
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -136,15 +136,15 @@ jobs:
       - name: Build release binaries and run engine/service/CLI selftests
         shell: pwsh
         run: |
-          cargo build --manifest-path rust\Cargo.toml --release -p nekodrop-engine -p nekodrop-service -p nekodrop-cli -p nekodrop-gpui
+          cargo build --manifest-path rust\Cargo.toml --release -p anything-share-engine -p anything-share-service -p anything-share-cli -p anything-share-gpui
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\rust\target\release\nekodrop-engine.exe --selftest
+          .\rust\target\release\anything-share-engine.exe --selftest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\rust\target\release\nekodrop-service.exe --selftest
+          .\rust\target\release\anything-share-service.exe --selftest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\rust\target\release\nekodrop-cli.exe selftest
+          .\rust\target\release\anything-share-cli.exe selftest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .\rust\target\release\nekodrop-cli.exe verify-manifests .
+          .\rust\target\release\anything-share-cli.exe verify-manifests .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Re-check Windows Defender protection (read-only)
         shell: pwsh
@@ -155,8 +155,8 @@ jobs:
         with:
           name: anything-share-windows-x64
           path: |
-            rust/target/release/nekodrop-gpui.exe
-            rust/target/release/nekodrop-engine.exe
-            rust/target/release/nekodrop-service.exe
-            rust/target/release/nekodrop-cli.exe
+            rust/target/release/anything-share-gpui.exe
+            rust/target/release/anything-share-engine.exe
+            rust/target/release/anything-share-service.exe
+            rust/target/release/anything-share-cli.exe
           retention-days: 14
