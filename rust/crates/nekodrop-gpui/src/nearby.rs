@@ -138,6 +138,8 @@ impl Ui {
         } else {
             (n as f32 * list_stride - list_gap).max(0.)
         }));
+        let mut darts = vec![];
+        let mut items = vec![];
         let mut bubbles = vec![];
         for (i, p) in peers.iter().enumerate() {
             let id = field(p, "id");
@@ -186,11 +188,13 @@ impl Ui {
                 1.
             };
             let progress = track.map_or(0., |t| t.value(receiving, !animated));
+            let is_transferring = transferring(p);
             let status=peer_status(p).into_owned();
             if animated
                 && ((radar
                     && (waiting && offer < 2.4
-                        || age < 0.2))
+                        || age < 0.2
+                        || is_transferring))
                     || track.is_some_and(motion::Peer::moving))
             {
                 win.request_animation_frame()
@@ -271,7 +275,28 @@ impl Ui {
                 if !waiting {
                     item = item.child(numeric(center(caption_x, 85., label_width, status, 11.5, color)))
                 }
-                if transferring(p) {
+                if is_transferring {
+                    let hub = (w / 2., super::radar::hub_y(h));
+                    let (from, to, sending) = if receiving {
+                        ((x, y), hub, false)
+                    } else {
+                        (hub, (x, y), true)
+                    };
+                    let seconds = if animated {
+                        self.start.elapsed().as_secs_f32()
+                    } else {
+                        0.
+                    };
+                    if let Some(dart) = super::radar::transfer_dart(
+                        from,
+                        to,
+                        progress,
+                        seconds,
+                        animated,
+                        sending,
+                    ) {
+                        darts.push(dart);
+                    }
                     item = item.child(super::radar::ring(
                         56.,
                         29.,
@@ -283,7 +308,7 @@ impl Ui {
                         .aria_max_numeric_value(100.).aria_numeric_value((progress*100.).round() as f64));
                 }
                 if p["isDefault"]==true {item=item.child(default_badge(56.+19.*scale,29.-19.*scale));}
-                d = d.child(self.device(item, i, p, cx));
+                items.push(self.device(item, i, p, cx));
                 if waiting {
                     let k = 0.93 + 0.07 * fade;
                     let alpha = if animated { (offer / 0.2).min(1.) } else { 1. };
@@ -476,6 +501,6 @@ impl Ui {
                     .child(div().p(px(room)).child(list.on_scroll(cx.listener(Self::wheel_peer)))),
             );
         }
-        d.children(bubbles)
+        d.children(darts).children(items).children(bubbles)
     }
 }

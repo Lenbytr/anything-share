@@ -51,6 +51,226 @@ fn discovery_keeps_guides_and_center_still() {
     assert_eq!((hub_y(h), orbit(394., h)), (141., 117.));
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct DartPose {
+    pub start: (f32, f32),
+    pub end: (f32, f32),
+    pub pos: (f32, f32),
+    pub angle: f32,
+    pub t: f32,
+}
+
+pub(super) fn dart_pose(
+    from: (f32, f32),
+    to: (f32, f32),
+    start_clear: f32,
+    end_clear: f32,
+    progress: f32,
+    seconds: f32,
+    animated: bool,
+) -> Option<DartPose> {
+    let raw_dx = to.0 - from.0;
+    let raw_dy = to.1 - from.1;
+    let len = raw_dx.hypot(raw_dy);
+    let usable = len - start_clear - end_clear;
+    if !usable.is_finite() || usable < 12. {
+        return None;
+    }
+    let (ux, uy) = (raw_dx / len, raw_dy / len);
+    let start = (from.0 + ux * start_clear, from.1 + uy * start_clear);
+    let end = (to.0 - ux * end_clear, to.1 - uy * end_clear);
+    let t = if progress > 0. {
+        progress.clamp(0., 1.)
+    } else if animated {
+        (seconds / 1.15).rem_euclid(1.)
+    } else {
+        0.5
+    };
+    let (dx, dy) = (end.0 - start.0, end.1 - start.1);
+    let pos = (start.0 + dx * t, start.1 + dy * t);
+    let angle = uy.atan2(ux);
+    Some(DartPose {
+        start,
+        end,
+        pos,
+        angle,
+        t,
+    })
+}
+
+pub(super) fn transfer_dart(
+    from: (f32, f32),
+    to: (f32, f32),
+    progress: f32,
+    seconds: f32,
+    animated: bool,
+    sending: bool,
+) -> Option<Div> {
+    let pose = dart_pose(
+        from,
+        to,
+        if sending { 31. } else { 29. },
+        if sending { 29. } else { 31. },
+        progress,
+        seconds,
+        animated,
+    )?;
+    Some(
+        div().absolute().inset_0().child(
+            canvas(
+                |_, _, _| (),
+                move |b, _, win, _| {
+                    let width = f32::from(b.size.width);
+                    let to_px = |x: f32, y: f32| b.origin + point(px(logical_x(x, width)), px(y));
+                    let (sin_a, cos_a) = pose.angle.sin_cos();
+                    let dart_pt = |lx: f32, ly: f32| {
+                        to_px(
+                            pose.pos.0 + lx * cos_a - ly * sin_a,
+                            pose.pos.1 + lx * sin_a + ly * cos_a,
+                        )
+                    };
+                    let start_pt = to_px(pose.start.0, pose.start.1);
+                    let end_pt = to_px(pose.end.0, pose.end.1);
+                    let pos_pt = to_px(pose.pos.0, pose.pos.1);
+
+                    // 1. Subtle dashed route guide between bubble rims.
+                    let mut guide_color = rgb(EDGE);
+                    guide_color.a *= 0.55;
+                    let mut guide = PathBuilder::stroke(px(1.5)).dash_array(&[px(4.), px(4.)]);
+                    guide.move_to(start_pt);
+                    guide.line_to(end_pt);
+                    if let Ok(shape) = guide.build() {
+                        win.paint_path(shape, guide_color);
+                    }
+
+                    // 2. Luminous transfer trail from sender rim to current dart position.
+                    let accent_key = if sending { skin::SENDING } else { TEAL };
+                    if pose.t > 0.001 {
+                        let mut trail_color = rgb(accent_key);
+                        trail_color.a *= 0.75;
+                        let mut trail = PathBuilder::stroke(px(2.4));
+                        trail.move_to(start_pt);
+                        trail.line_to(pos_pt);
+                        if let Ok(shape) = trail.build() {
+                            win.paint_path(shape, trail_color);
+                        }
+                    }
+
+                    // 3. Soft Liquid Glass halo behind the dart.
+                    let dark = skin::style().dark;
+                    let mut halo_color = rgb(accent_key);
+                    halo_color.a *= if dark { 0.20 } else { 0.14 };
+                    let mut halo = PathBuilder::fill();
+                    for i in 0..24 {
+                        let (sy, sx) = (TAU * i as f32 / 24.).sin_cos();
+                        let v = pos_pt + point(px(10.5 * sx), px(10.5 * sy));
+                        if i == 0 { halo.move_to(v); } else { halo.line_to(v); }
+                    }
+                    halo.close();
+                    if let Ok(shape) = halo.build() {
+                        win.paint_path(shape, halo_color);
+                    }
+
+                    // 4. Optical Crystal Prism Dart (~18x14 px) centered on pose.pos.
+                    let tip = dart_pt(9., 0.);
+                    let top_wing = dart_pt(-9., -7.);
+                    let notch = dart_pt(-4.2, 0.);
+                    let bot_wing = dart_pt(-9., 7.);
+                    let shadow_off = point(px(0.), px(1.8));
+                    let mut shadow_color = gpui::rgb(0x000000);
+                    shadow_color.a = if dark { 0.34 } else { 0.16 };
+                    let mut shadow = PathBuilder::fill();
+                    shadow.move_to(tip + shadow_off);
+                    shadow.line_to(top_wing + shadow_off);
+                    shadow.line_to(notch + shadow_off);
+                    shadow.line_to(bot_wing + shadow_off);
+                    shadow.close();
+                    if let Ok(shape) = shadow.build() {
+                        win.paint_path(shape, shadow_color);
+                    }
+
+                    // Upper/left facet: obsidian crystal (lightened slightly on dark themes for contrast).
+                    let mut wing_dark = gpui::rgb(if dark { 0x334155 } else { 0x1f242c });
+                    wing_dark.a = 0.94;
+                    let mut upper = PathBuilder::fill();
+                    upper.move_to(tip);
+                    upper.line_to(top_wing);
+                    upper.line_to(notch);
+                    upper.close();
+                    if let Ok(shape) = upper.build() {
+                        win.paint_path(shape, wing_dark);
+                    }
+
+                    // Lower/right facet: luminous sapphire-cyan crystal harmonized with the active theme.
+                    let mut wing_lit = gpui::rgb(skin::mix(skin::raw(accent_key), 0x38bdf8, 0.55));
+                    wing_lit.a = 0.96;
+                    let mut lower = PathBuilder::fill();
+                    lower.move_to(tip);
+                    lower.line_to(notch);
+                    lower.line_to(bot_wing);
+                    lower.close();
+                    if let Ok(shape) = lower.build() {
+                        win.paint_path(shape, wing_lit);
+                    }
+
+                    // Central prism ridge highlight.
+                    let mut ridge_color = gpui::rgb(0xffffff);
+                    ridge_color.a = 0.90;
+                    let mut ridge = PathBuilder::stroke(px(1.25));
+                    ridge.move_to(notch);
+                    ridge.line_to(tip);
+                    if let Ok(shape) = ridge.build() {
+                        win.paint_path(shape, ridge_color);
+                    }
+                },
+            )
+            .size_full(),
+        ),
+    )
+}
+
+#[::core::prelude::v1::test]
+fn dart_pose_trims_to_bubble_edges_and_flips_direction() {
+    let hub = (197., 141.);
+    let peer = (197., 258.);
+    let send = dart_pose(hub, peer, 31., 29., 0.5, 0., true).unwrap();
+    let recv = dart_pose(peer, hub, 29., 31., 0.5, 0., true).unwrap();
+    assert!((send.start.0 - 197.).abs() < 1e-4 && (send.start.1 - 172.).abs() < 1e-4);
+    assert!((send.end.0 - 197.).abs() < 1e-4 && (send.end.1 - 229.).abs() < 1e-4);
+    assert!((recv.start.0 - 197.).abs() < 1e-4 && (recv.start.1 - 229.).abs() < 1e-4);
+    assert!((recv.end.0 - 197.).abs() < 1e-4 && (recv.end.1 - 172.).abs() < 1e-4);
+    assert!((send.pos.1 - 200.5).abs() < 1e-4);
+    assert!((recv.pos.1 - 200.5).abs() < 1e-4);
+    let diff = (send.angle - recv.angle).abs();
+    assert!((diff - std::f32::consts::PI).abs() < 1e-4);
+    assert!(send.angle > 0. && recv.angle < 0.);
+    let span = (send.end.0 - send.start.0).hypot(send.end.1 - send.start.1);
+    assert!((span - 57.).abs() < 1e-4);
+}
+
+#[::core::prelude::v1::test]
+fn dart_pose_respects_real_progress_and_reduced_motion() {
+    let a = (100., 100.);
+    let b = (200., 100.);
+    for p in [0.01, 0.42, 0.75, 1.0] {
+        let pose = dart_pose(a, b, 31., 29., p, 0.9, true).unwrap();
+        assert!((pose.t - p).abs() < 1e-6);
+        assert!((pose.pos.0 - (131. + 40. * p)).abs() < 1e-4);
+    }
+    let moving = dart_pose(a, b, 31., 29., 0., 1.15 * 0.25, true).unwrap();
+    assert!((moving.t - 0.25).abs() < 1e-4);
+    let wrapped = dart_pose(a, b, 31., 29., 0., 1.15 * 1.25, true).unwrap();
+    assert!((wrapped.t - 0.25).abs() < 1e-4);
+    for s in [0., 0.3, 1.1] {
+        let still = dart_pose(a, b, 31., 29., 0., s, false).unwrap();
+        assert_eq!(still.t, 0.5);
+        assert!((still.pos.0 - 151.).abs() < 1e-4);
+    }
+    assert!(dart_pose((0., 0.), (71.9, 0.), 31., 29., 0.5, 0., true).is_none());
+    assert!(dart_pose((0., 0.), (0., 0.), 31., 29., 0.5, 0., true).is_none());
+    assert!(dart_pose((0., 0.), (72., 0.), 31., 29., 0.5, 0., true).is_some());
+}
+
 #[::core::prelude::v1::test]
 fn transfer_feedback_is_independent_of_percentage() {
     use serde_json::json;
