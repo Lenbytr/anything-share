@@ -4,7 +4,7 @@ No official GitHub Release has been published yet (`GET /repos/Lenbytr/anything-
 
 ## Checklist Before Tagging / Publishing
 
-1. Re-verify `main` HEAD SHA and confirm both `.github/workflows/verify.yml` and `.github/workflows/build.yml` passed on that **exact** SHA.
+1. Re-verify `main` HEAD SHA and confirm both `.github/workflows/verify.yml` and `.github/workflows/build.yml` passed on that **exact** SHA. Each Windows job must pass the read-only Defender checks before and after compilation or tests. Do not disable protection or add exclusions if a check or compilation fails. Historical CI runs using exclusions do not satisfy this gate. Pull requests exercise a fresh build without restoring old Rust caches; the final setup artifact is not uploaded from a pull request.
 2. Reconcile product version (`installer/nekodrop.iss`) vs Cargo workspace version (`rust/Cargo.toml`) or document the intentional split.
 3. Verify installer artifact size, SHA-256, and behavior of the in-app updater (`updater.rs`):
    - Origin restricted to `Lenbytr/anything-share`.
