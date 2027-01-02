@@ -2,7 +2,7 @@
 //! Drafts only. GitHub authentication and publishing stay with the client.
 use serde_json::{Value, json};
 
-const REPO: &str = "zheznanohana/nekodrop";
+const REPO: &str = "Lenbytr/anything-share";
 pub const QUESTION: &str =
     "你会用 GitHub 提交或补充 Issue 吗？请回答「会」「不会」或「暂不反馈」。";
 
@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn original_author() {
         let hash = "a".repeat(40);
-        let mut a = json!({"html_url":"https://github.com/zheznanohana/nekodrop/pull/15","number":15,"merged":true,"login":"contributor","user_type":"User","introducing_commit":hash,"merge_commit_sha":hash});
+        let mut a = json!({"html_url":"https://github.com/Lenbytr/anything-share/pull/15","number":15,"merged":true,"login":"contributor","user_type":"User","introducing_commit":hash,"merge_commit_sha":hash});
         assert!(
             credit(&a).unwrap()["reference"]
                 .as_str()
@@ -116,10 +116,12 @@ mod tests {
             let d = draft(kind, "unknown", &s).unwrap();
             assert_eq!(d["question"], QUESTION);
             assert_eq!(d["kind"], "report");
-            assert!(d.get("url").is_none() && !d.to_string().contains("1137780084"));
+            assert!(d.get("url").is_none() && !d.to_string().contains("1137780084") && !d.to_string().contains("zheznanohana/nekodrop"));
         }
         let d = draft("group", "no", &s).unwrap();
-        assert!(d["next"].as_str().unwrap().contains("1137780084"));
+        let next = d["next"].as_str().unwrap();
+        assert!(next.contains("https://github.com/Lenbytr/anything-share/issues"));
+        assert!(!next.contains("1137780084") && !next.contains("QQ") && !next.contains("zheznanohana/nekodrop"));
         assert!(d.get("url").is_none() && d.get("workflow").is_none());
         assert!(draft("group", "yes", &s).is_err());
         assert_eq!(draft("issue", "no", &s).unwrap()["kind"], "group");
@@ -129,6 +131,8 @@ mod tests {
             ("pull_request", "compare"),
         ] {
             let d = draft(kind, "yes", &s).unwrap();
+            assert_eq!(d["repository"], REPO);
+            assert!(d["url"].as_str().unwrap().starts_with(&format!("https://github.com/{REPO}/")));
             assert!(d["url"].as_str().unwrap().ends_with(suffix));
             assert!(d["body"].as_str().unwrap().contains("排障报告"));
         }
