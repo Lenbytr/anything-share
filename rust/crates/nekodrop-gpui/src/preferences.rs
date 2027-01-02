@@ -28,6 +28,7 @@ const KEYS: [&str; PLUS_APP_PASSWORD_OPTION + 1] = [
     "AppleIdPlusNoHeaderFallback",
     "AppleIdPlusAppPasswordContacts",
 ];
+#[cfg(test)]
 const SHARING_MODULES: [&str; 7] = [
     "mta",
     "mtav1",
@@ -38,6 +39,7 @@ const SHARING_MODULES: [&str; 7] = [
     "relay",
 ];
 
+#[cfg(test)]
 fn has_sharing_content(available: &[&str], installed: &serde_json::Value) -> bool {
     SHARING_MODULES.iter().any(|m| available.contains(m))
         || installed["plugins"]
@@ -45,6 +47,7 @@ fn has_sharing_content(available: &[&str], installed: &serde_json::Value) -> boo
             .is_some_and(|plugins| plugins.iter().any(|p| p["category"] == "protocol"))
 }
 
+#[cfg(test)]
 fn show_sharing_empty_state(
     demo: bool,
     available: &[&str],

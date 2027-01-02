@@ -108,6 +108,7 @@ impl Catalog {
         }
     }
 
+    #[cfg(test)]
     fn filtered(&self, query: &str) -> Vec<(String,String)> {
         let query = query.trim().to_lowercase();
         let matches: std::collections::HashSet<&str> = self.aliases.iter()
@@ -206,6 +207,7 @@ thread_local! {
     static USED: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
 }
 
+#[cfg(test)]
 pub fn refresh(catalog: Catalog) {
     EXTERNAL.with_borrow_mut(|slot| *slot = None);
     FULL.with_borrow_mut(|slot| *slot = Some(catalog));
@@ -257,6 +259,7 @@ fn face_for<'a>(c: &'a Catalog, locale: &str) -> &'a str {
 
 // Every letter takes the same cell in these, so Arabic words come apart and
 // labels no longer fit. They stay usable when already saved.
+#[cfg(test)]
 fn breaks_arabic(family: &str) -> bool {
     ["Simplified Arabic Fixed", "Courier New"].iter().any(|n| n.eq_ignore_ascii_case(family))
 }
@@ -412,9 +415,11 @@ pub fn icon_face() -> &'static str {
     let icons = catalog().icons;
     if icons.is_empty() { ui_face() } else { icons }
 }
+#[cfg(test)]
 pub fn label(saved: &str) -> String {
     resolve(saved).map(str::to_owned).unwrap_or_else(|| format!("{} · {}", super::L::t("lang.auto"), auto_face(catalog())))
 }
+#[cfg(test)]
 pub fn choices(query: &str) -> Vec<(String, String)> {
     let mut out = FULL.with_borrow(|slot| slot.as_ref().map(|c| c.filtered(query)).unwrap_or_default());
     if super::rtl() { out.retain(|(name, _)| !breaks_arabic(name)); }

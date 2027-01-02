@@ -34,6 +34,7 @@ fn landscape(accent: Rgba) -> String {
         .replace("var(--first)", &tint(accent, 0x9688eb, 0.24))
 }
 
+#[cfg(test)]
 fn cat(accent: Rgba) -> String {
     include_str!("../../../../app/assets/cat-mark.svg")
         .replace(
