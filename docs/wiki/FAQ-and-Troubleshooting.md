@@ -174,7 +174,7 @@ v2.7.11 修复了这个问题（[#334](https://github.com/zheznanohana/nekodrop/
 
 ### 安装时 Windows SmartScreen 弹出「已保护你的电脑」正常吗？
 
-正常。安装包由 SignPath Foundation 签名，但目前仍在使用**测试证书**，因此 Windows SmartScreen 仍会弹出提示。点 **更多信息 → 仍要运行** 即可。所有发行程序均直接由开源仓库构建。
+本地或未签名构建可能触发 Windows SmartScreen 提示。请**不要**盲目跳过验证：运行前请确认安装包来源可信，并核对其 SHA-256 摘要。
 
 ### 安装程序在“网卡”这一步报错
 
@@ -261,8 +261,8 @@ netsh int ipv6 show excludedportrange protocol=tcp
 
 ### nekodrop 会上传我的数据吗？
 
-不会。nekodrop 没有遥测，也没有自己的服务器。它只会在你使用对应功能时连接：附近的设备（AirDrop / 互传）、GitHub（检查更新、打开插件商店；连不上时可能走下载镜像）、Apple（只在你登录 Apple ID 时）、小米（只在你登录小米账号时）、收到链接时的网站（获取预览）。你自己安装的第三方模块可能连接其他地址，安装前会列出它申请的权限。诊断报告只在本机生成，是否发出由你决定。完整列表见 [隐私说明](https://github.com/zheznanohana/nekodrop/blob/main/docs/PRIVACY.md)。
+不会。anything-share 没有遥测，也没有自己的服务器。上游默认商店源、远程相机列表、Gitee 镜像以及自动外链预览抓取均已禁用。它只会在你显式使用对应功能时连接：附近的局域网设备（AirDrop / 互传）、GitHub（检查更新或你手动添加的商店源）、Apple（只在你登录 Apple ID 时）或小米（只在你登录小米账号时）。你自己安装的第三方模块可能连接其他地址，安装前会列出它申请的权限。诊断报告只在本机生成，是否发出由你决定。完整列表见 [隐私说明](https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md)。
 
 ---
 
-没找到你的问题？到 [Issues](https://github.com/zheznanohana/nekodrop/issues) 搜一搜，或者按 [反馈问题](Diagnostics-and-Feedback) 的步骤提一个新的。也可以加 QQ 群 **1137780084**。
+没找到你的问题？到 [Issues](https://github.com/Lenbytr/anything-share/issues) 搜一搜，或者按 [反馈问题](Diagnostics-and-Feedback) 的步骤提一个新的。

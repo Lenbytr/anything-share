@@ -118,7 +118,7 @@ args = ["--stdio"]
 1. 在对话中找到以 `# nekodrop 排障报告` 开头的内容，点击复制。只读模式也能复制。
 2. 想要文件？允许写入后请助手调用 `save_report`。文件保存在 `%LOCALAPPDATA%\nekodrop\reports`，扩展名是 `.md`。助手会给你文件路径和一行以 `notepad.exe` 开头的命令。
 3. 复制整行命令，按住 Windows 徽标键再按 R，松开后按 Ctrl+V，回车。在记事本里按 Ctrl+A 全选、Ctrl+C 复制。如果打开方式不对，右键文件 → 打开方式 → 记事本。找不到文件就复制聊天里的报告。
-4. 打开 QQ，搜索群号 **1137780084**。还没加入时先申请加入 nekodrop 用户群。点群聊输入框，按 Ctrl+V，检查后发出。另说一句“从什么设备往什么设备发，停在哪一步”。文字太长时直接把 `.md` 文件拖进群聊，手机端可以先传给自己的 QQ 再转发。
+4. 报告保存在本机 `%LOCALAPPDATA%\nekodrop\reports`。分享前请自行检查内容是否包含隐私信息；如需提交，请前往 <https://github.com/Lenbytr/anything-share/issues>。
 
 ### 回答「会」：在 GitHub 反馈
 

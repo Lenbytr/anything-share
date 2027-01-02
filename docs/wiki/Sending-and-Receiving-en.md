@@ -44,7 +44,7 @@ Pick whichever way fits your workflow:
 - Click **Paste** or press **Ctrl+V** on Home to send copied files, screenshots, web URLs, or plain text (nekodrop reads the clipboard only when you paste).
 - Use the **floating drop window** (below).
 
-![Home panel: radar, drop/paste zone, and recent transfers (Chinese UI shown)](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![Home panel: radar, drop/paste zone, and recent transfers (Chinese UI shown)](../screenshots/gpui-home.png)
 
 The receiving device should be awake and unlocked, with AirDrop enabled and nearby.
 

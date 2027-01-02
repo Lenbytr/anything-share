@@ -10,7 +10,7 @@ It can also share with Android phones (**OPPO Share**, **Xiaomi Share**, **Googl
 
 This wiki explains, in plain language, what nekodrop does, how to install it, why things like "my Windows Wi-Fi icon disappeared" happen, and what to do when something goes wrong.
 
-![The nekodrop GPUI panel showing nearby devices on the radar (Chinese interface shown)](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![The GPUI panel showing nearby devices on the radar (Chinese interface shown)](../screenshots/gpui-home.png)
 
 ## Start here
 
@@ -47,11 +47,11 @@ This wiki explains, in plain language, what nekodrop does, how to install it, wh
 
 ## Links
 
-- Official website and downloads: <https://nekodrop.studiozhe.com/en/>
+- Repository and releases: <https://github.com/Lenbytr/anything-share>
 - Source code and downloads: <https://github.com/zheznanohana/nekodrop>
 - Latest release: <https://github.com/zheznanohana/nekodrop/releases/latest>
 - Changelog: <https://github.com/zheznanohana/nekodrop/blob/main/CHANGELOG.md>
 - Help translate the app: <https://crowdin.com/project/nekodrop>
-- User QQ group: **1137780084**
+- Issues: <https://github.com/Lenbytr/anything-share/issues>
 
 > nekodrop is an independent open-source project (GPL-2.0), not affiliated with Apple, Google, Huawei, Xiaomi, Intel, MediaTek or Realtek. It temporarily takes over your Wi-Fi card, is experimental, and comes with no warranty.

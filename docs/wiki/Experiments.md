@@ -37,7 +37,7 @@
 
 ## 发布
 
-**官方商店**：把文件放在 [nekodrop-store](https://github.com/zheznanohana/nekodrop-store) 的 `experiments/<id>/<id>.nekoexp`，提交 PR。合并后自动生成带 SHA-256 的签名目录。
+**本地加载**：在当前分支中已禁用上游默认远程商店源，请仅使用受信任的本地或自建签名源。
 
 **自己的商店源**：把文件上传到自己的 GitHub Release。在仓库根目录的 `index.json` 添加 `experiments` 数组，每项复制包的 id、name、author、version、hardware，再写入 HTTPS download 和原始文件的 sha256。用 `(Get-FileHash .\<id>.nekoexp -Algorithm SHA256).Hash.ToLowerInvariant()` 获取校验值。用户在商店添加你的 `owner/repo`，刷新后即可安装。官方目录经过现有签名校验，下载后校验文件散列和包信息。
 

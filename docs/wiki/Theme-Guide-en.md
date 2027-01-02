@@ -52,7 +52,7 @@ Without write permission, give the user the JSON to save as a `.nekotheme` file.
 
 An `id` and one `accent` already make a theme. To change an existing theme, start from its `theme.json`.
 
-For a finished example, open [Pixel Pop](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop) in the store: separate art for light and dark, 55 icons and a cat with four expressions, all in one JSON file.
+See [`docs/THEMES.md`](../THEMES.md) for the complete `.nekotheme` package layout and theme specification.
 
 ## Colours
 
@@ -155,7 +155,7 @@ The first lists what would be skipped. The second opens demo data and leaves a r
 
 ## Put it in the store
 
-Send a pull request to [nekodrop-store](https://github.com/zheznanohana/nekodrop-store) that adds `themes/<id>/` with `<id>.nekotheme` and a `preview.png`. `theme.json` needs an `author` and a `version`. The store's README has the full requirements.
+Package themes locally as `<id>.nekotheme` with a `preview.png` and `theme.json` (including `author` and `version`). The upstream default store is disabled in `anything-share`.
 
 ## What tends to work
 

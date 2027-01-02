@@ -37,7 +37,7 @@ nekodrop 自己驱动网卡，在同一张卡上开两个“虚拟接口”：�
 
 **路由器看到的还是你电脑原来的 MAC 地址**：设置 → 网络与接收 → 「同时连 Wi-Fi 时沿用电脑原来的 MAC 地址」默认开启，DHCP 固定 IP、MAC 过滤等照常生效。你在 Windows 里给 Wi-Fi 设的静态 IPv4 地址也会沿用。
 
-![nekodrop 一体化主窗口：左侧栏底部可直接进入 Wi-Fi 与关于页](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![一体化主窗口：左侧栏底部可直接进入 Wi-Fi 与关于页](../screenshots/gpui-home.png)
 
 ### 同时模式能连哪些 Wi-Fi
 

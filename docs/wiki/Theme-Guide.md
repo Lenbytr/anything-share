@@ -41,7 +41,7 @@
 
 只写 `id` 和一个 `accent` 也是一个主题。想在原有主题上改，就从它的 `theme.json` 开始。
 
-想看一个做完整的例子，可以打开商店里的[像素多巴胺](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop)：深浅两套画面、55 个图标、四种表情的小猫，全部写在一个 JSON 里。
+完整的 `.nekotheme` 包结构与主题规范见 [`docs/THEMES.md`](../THEMES.md)。
 
 ## 颜色
 
@@ -144,7 +144,7 @@ nekodrop.exe --demo --theme=my-pixel.nekotheme
 
 ## 上架到商店
 
-在 [nekodrop-store](https://github.com/zheznanohana/nekodrop-store) 提 PR，新增 `themes/<id>/`，里面放 `<id>.nekotheme` 和一张 `preview.png`。`theme.json` 要写 `author` 和 `version`。完整要求见商店的 README。
+在本地将主题打包为 `<id>.nekotheme`（包含 `preview.png` 与写入 `author`、`version` 的 `theme.json`）。`anything-share` 已禁用默认上游商店源。
 
 ## 几条经验
 

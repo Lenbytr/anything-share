@@ -13,9 +13,9 @@ Making a Windows restore point beforehand is good practice: search the Start men
 
 ## Steps
 
-1. Open the [Releases page](https://github.com/zheznanohana/nekodrop/releases/latest) or the official website [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/en/) (**the only official download sources** — never download from lookalike sites like `neko-drop.com`) and download `nekodrop-<version>-setup.exe`.
-2. Run it. If Windows SmartScreen says "Windows protected your PC", click **More info → Run anyway**.
-   - Release installers are signed via SignPath, currently using a test certificate until the production SignPath Foundation certificate is issued. Every binary is built directly from the open-source repository.
+1. Obtain the installer from [GitHub Releases](https://github.com/Lenbytr/anything-share/releases/latest) or build from source in this repository.
+2. Verify the SHA-256 checksum of the installer before running it.
+   - Local or unsigned builds may trigger a Windows SmartScreen warning; do not skip verification for untrusted downloads.
 3. Click through the wizard (administrator rights required).
 4. When it finishes, the cat icon appears in the system tray. Open the panel and verify the top status shows **Ready** with receiving turned on.
 

@@ -174,7 +174,7 @@ Starting in `v3.3.0`, the native **Rust + GPUI** rewrite (zero .NET, zero WebVie
 
 ### Why does Windows SmartScreen say "Windows protected your PC"?
 
-This is expected for now. The installer is signed by SignPath Foundation using a **test certificate**, so Windows SmartScreen still shows the prompt. Click **More info → Run anyway**; all releases are built directly from the open-source repository.
+Local or unsigned builds may trigger a Windows SmartScreen warning. Do **not** bypass verification blindly: confirm the installer comes from a trusted release you built or verified, and check its SHA-256 digest before running it.
 
 ### The installer fails at the card step
 
@@ -261,8 +261,8 @@ One of them is the "receiving" entry: when a device sends to you, macOS lists th
 
 ### Does nekodrop upload my data?
 
-No. nekodrop has no telemetry and no server of its own. It connects only when you use the matching feature: nearby devices (AirDrop / sharing), GitHub (update checks and the plugin store, or a download mirror when GitHub can't be reached), Apple (only when you sign in with an Apple ID), Xiaomi (only when you sign in with a Xiaomi account), and a link's website when you receive one (for the preview). Third-party modules you install may contact other addresses; the permissions they ask for are listed before you install. Diagnostic reports are made on your PC and you decide whether to share them. Full list: [Privacy](https://github.com/zheznanohana/nekodrop/blob/main/docs/PRIVACY.md).
+No. anything-share has no telemetry and no server of its own. The upstream default store, remote camera feed, Gitee mirror, and automatic external link-preview scraping are disabled. It connects only when you explicitly use matching features: nearby LAN devices (AirDrop / sharing), GitHub (when checking for updates or using a custom store source you add), Apple (only when you sign in with an Apple ID), or Xiaomi (only when you sign in with a Xiaomi account). Third-party modules you install may contact other addresses; the permissions they ask for are listed before you install. Diagnostic reports are made on your PC and you decide whether to share them. Full list: [Privacy](https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md).
 
 ---
 
-Didn't find your problem? Search the [Issues](https://github.com/zheznanohana/nekodrop/issues), or open a new one following [Diagnostics and feedback](Diagnostics-and-Feedback-en). There's also a QQ group: **1137780084**.
+Didn't find your problem? Search the [Issues](https://github.com/Lenbytr/anything-share/issues), or open a new one following [Diagnostics and feedback](Diagnostics-and-Feedback-en).

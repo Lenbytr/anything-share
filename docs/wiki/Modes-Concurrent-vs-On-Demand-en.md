@@ -37,7 +37,7 @@ nekodrop drives the card itself and runs two "virtual interfaces" on it: one for
 
 **Your router still sees the PC's own MAC address**: Settings → Network → "Keep this PC's MAC address in Concurrent mode" is on by default, so DHCP reservations and MAC filters still apply. A static IPv4 address you set for Wi-Fi in Windows is used too.
 
-![The unified nekodrop window: Wi-Fi and About live at the bottom of the left sidebar](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![The unified window: Wi-Fi and About live at the bottom of the left sidebar](../screenshots/gpui-home.png)
 
 ### Which networks Concurrent mode can join
 
