@@ -212,6 +212,12 @@ fn history_actions(sent: bool, failed: bool, has_payload: bool) -> (bool, bool) 
     (!failed && has_payload, sent && has_payload)
 }
 
+// button() adds 1px border on each side and 10px horizontal padding (22px total).
+// Reserve 4px extra beyond that chrome so localized labels like "Abrir" never truncate.
+fn action_button_width(measured: f32, min_width: f32) -> f32 {
+    min_width.max((measured + 26.).ceil())
+}
+
 /// Native display name for a locale code (same labels as the WPF LanguageBox).
 fn language_name(code: &str) -> &str {
     match code {
@@ -373,10 +379,10 @@ impl Ui {
         // leftmost control instead of running underneath it. Button widths
         // follow the localized label, keeping the legacy widths as minimums.
         let open_label = if r.link { L::t("hist.openLink") } else { L::t("main.open") };
-        let open_min: f32 = if r.link { 66. } else { 44. };
-        let open_w = open_min.max(measure_text(cx, &open_label, 12., FontWeight::NORMAL) + 12.);
+        let open_min: f32 = if r.link { 72. } else { 56. };
+        let open_w = action_button_width(measure_text(cx, &open_label, 12., FontWeight::NORMAL), open_min);
         let resend_label = L::t("hist.resend");
-        let resend_w = 44f32.max(measure_text(cx, &resend_label, 12., FontWeight::NORMAL) + 12.);
+        let resend_w = action_button_width(measure_text(cx, &resend_label, 12., FontWeight::NORMAL), 56.);
         let open_x = width
             - if full { 41. } else { 12. }
             - if r.sent && full { resend_w + 4. } else { 0. }
@@ -934,9 +940,18 @@ pub(super) fn toggle(x:f32,y:f32,on:bool,still:bool)->Div{
 mod history_tests {
     use super::{
         HISTORY_OVERSCAN, HISTORY_ROW_STRIDE, HISTORY_ROW_TOP, HISTORY_VIEWPORT_HEIGHT,
-        TransferRecord, existing_items, history_actions, history_content_height, history_row_y,
-        history_visible_range,
+        TransferRecord, action_button_width, existing_items, history_actions,
+        history_content_height, history_row_y, history_visible_range,
     };
+
+    #[::core::prelude::v1::test]
+    fn action_button_width_clears_button_chrome_for_localized_labels() {
+        for (measured, min_w) in [(27., 56.), (30., 56.), (41.2, 56.), (66.4, 72.)] {
+            let w = action_button_width(measured, min_w);
+            assert!(w >= min_w);
+            assert!(w - 22. >= measured + 4.);
+        }
+    }
 
     #[::core::prelude::v1::test]
     fn failed_sent_record_can_retry_but_not_copy() {

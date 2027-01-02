@@ -106,6 +106,30 @@ pub(super) fn dart_pose(
     })
 }
 
+pub(super) fn dart_clearances(
+    from: (f32, f32),
+    to: (f32, f32),
+    sending: bool,
+) -> (f32, f32) {
+    let (peer, hub) = if sending { (to, from) } else { (from, to) };
+    // Upper peers place their name (+38) and status (+56) directly beneath
+    // the avatar, so push the dart endpoint below both caption lines.
+    let peer_clear = if peer.1 < hub.1 && (peer.0 - hub.0).abs() < 80. {
+        62.
+    } else {
+        29.
+    };
+    if sending {
+        (31., peer_clear)
+    } else {
+        (peer_clear, 31.)
+    }
+}
+
+pub(super) fn hub_label_blocked(dx: f32, dy: f32) -> bool {
+    dx.abs() < 18. && dy > 46.
+}
+
 pub(super) fn transfer_dart(
     from: (f32, f32),
     to: (f32, f32),
@@ -114,11 +138,12 @@ pub(super) fn transfer_dart(
     animated: bool,
     sending: bool,
 ) -> Option<Div> {
+    let (start_clear, end_clear) = dart_clearances(from, to, sending);
     let pose = dart_pose(
         from,
         to,
-        if sending { 31. } else { 29. },
-        if sending { 29. } else { 31. },
+        start_clear,
+        end_clear,
         progress,
         seconds,
         animated,
@@ -317,6 +342,47 @@ fn dart_pose_respects_real_progress_and_reduced_motion() {
     assert!(dart_pose((0., 0.), (71.9, 0.), 31., 29., 0.5, 0., true).is_none());
     assert!(dart_pose((0., 0.), (0., 0.), 31., 29., 0.5, 0., true).is_none());
     assert!(dart_pose((0., 0.), (72., 0.), 31., 29., 0.5, 0., true).is_some());
+}
+
+#[::core::prelude::v1::test]
+fn dart_clearances_clear_upper_peer_labels_and_hide_odd_hub_label() {
+    let hub = (197., 141.);
+    let upper_center = (197., 24.);
+    let upper_near = (129., 46.);
+    let upper_side = (311., 115.);
+    let lower_center = (197., 258.);
+
+    assert_eq!(dart_clearances(upper_center, hub, false), (62., 31.));
+    assert_eq!(dart_clearances(hub, upper_center, true), (31., 62.));
+    assert_eq!(dart_clearances(upper_near, hub, false), (62., 31.));
+    assert_eq!(dart_clearances(hub, upper_near, true), (31., 62.));
+    let upper_pose = dart_pose(upper_center, hub, 62., 31., 0.5, 0., true).unwrap();
+    assert!((upper_pose.start.1 - (upper_center.1 + 62.)).abs() < 1e-4);
+    assert!(upper_pose.start.1 > upper_center.1 + 56.);
+
+    assert_eq!(dart_clearances(upper_side, hub, false), (29., 31.));
+    assert_eq!(dart_clearances(hub, upper_side, true), (31., 29.));
+    assert_eq!(dart_clearances(lower_center, hub, false), (29., 31.));
+    assert_eq!(dart_clearances(hub, lower_center, true), (31., 29.));
+
+    for n in [1, 3, 5, 7] {
+        assert!(
+            (0..n).any(|i| {
+                let (dx, dy) = node(i, n, 117.);
+                hub_label_blocked(dx, dy)
+            }),
+            "expected lower-centre peer to block hub label for n={n}"
+        );
+    }
+    for n in [2, 4, 6, 8] {
+        assert!(
+            !(0..n).any(|i| {
+                let (dx, dy) = node(i, n, 117.);
+                hub_label_blocked(dx, dy)
+            }),
+            "did not expect hub label to be blocked for n={n}"
+        );
+    }
 }
 
 #[::core::prelude::v1::test]
@@ -1071,8 +1137,15 @@ impl Ui {
                     done.then_some(GREEN),
                 ));
             }
-            let solo_transferring = self.state.devices.len() == 1
-                && self.state.devices.first().is_some_and(nearby::transferring);
+            let n = self.state.devices.len();
+            let hide_hub_label = (n == 1 && self.state.devices.first().is_some_and(nearby::transferring))
+                || self.state.devices.iter().enumerate().any(|(i, p)| {
+                    nearby::transferring(p) && {
+                        let (dx, dy) = self.tracks.get(nearby::field(p, "id"))
+                            .map_or_else(|| node(i, n, r), |t| t.position(r, self.still));
+                        hub_label_blocked(dx, dy)
+                    }
+                });
             d = d
                 .child(if let Some(art) = picture {
                     art.centred(x, y, look.hub_size)
@@ -1086,7 +1159,7 @@ impl Ui {
                     )
                     .opacity((t / 0.2).min(1.))
                 })
-                .when(!empty && !solo_transferring, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
+                .when(!empty && !hide_hub_label, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
             if starting {
                 let turn = if self.still || !win.is_window_active() {
                     0.
