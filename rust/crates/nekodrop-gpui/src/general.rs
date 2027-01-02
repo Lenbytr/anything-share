@@ -20,7 +20,6 @@ pub struct General {
     pub font_search: Option<Entity<input::Edit>>,
     pub font_scroll: UniformListScrollHandle,
     pub scanning_fonts: bool,
-    font_query: String,
     pub font_rows: std::rc::Rc<Vec<(String, String)>>,
 }
 

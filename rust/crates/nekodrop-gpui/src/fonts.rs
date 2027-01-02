@@ -206,9 +206,6 @@ thread_local! {
     static USED: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
 }
 
-pub fn scan() -> Catalog {
-    load(true, "")
-}
 pub fn refresh(catalog: Catalog) {
     EXTERNAL.with_borrow_mut(|slot| *slot = None);
     FULL.with_borrow_mut(|slot| *slot = Some(catalog));

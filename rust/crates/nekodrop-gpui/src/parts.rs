@@ -381,11 +381,6 @@ pub const ICONS: [(&str, char); 53] = [
     ("radioOn", '\u{eccb}'),
     ("radioOff", '\u{ecca}'),
 ];
-/// The same glyphs as text, for `icon`, which takes a static string.
-pub fn glyph_text(index: usize) -> &'static str {
-    static TEXT: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    &TEXT.get_or_init(|| ICONS.iter().map(|(_, c)| c.to_string()).collect())[index]
-}
 pub fn glyph(name: &str) -> Option<char> {
     ICONS
         .iter()
@@ -529,19 +524,6 @@ pub fn card_trim() -> f32 {
         let drop = s.drop.map_or(0., |d| d.x.abs().max(d.y.abs()));
         (stairs + drop).min(6.)
     })
-}
-/// How heavy the theme draws: 0 with the usual 1 px line around a card, 1 from
-/// 4 px on. Pixel corners and hard shadows count, for they look like more line.
-/// The wordmark follows it, so it never outweighs what is around it.
-pub fn weight() -> f32 {
-    let line = get(Part::Card).map_or(1., |s| {
-        let border = s.border.map_or(1., |b| b.iter().sum::<f32>() / 4.);
-        let stairs = if skin::user_radius().is_none() { s.step * f32::from(s.steps) } else { 0. };
-        let shadow = s.drop.filter(|d| d.blur == 0.)
-            .map_or(0., |d| (d.x.abs() + d.y.abs()) / 4. * d.alpha);
-        border + stairs + shadow
-    });
-    ((line - 1.) / 3.).clamp(0., 1.)
 }
 /// `None` keeps the standard soft shadow of a popup.
 pub fn popup_shadow(fade: f32) -> Option<Vec<BoxShadow>> {

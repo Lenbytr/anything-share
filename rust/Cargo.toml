@@ -87,8 +87,3 @@ nekodrop-win-platform = { path = "crates/nekodrop-win-platform" }
 nekodrop-win-shell = { path = "crates/nekodrop-win-shell" }
 # zip's aggregate "deflate" also enables Zopfli. Use the workspace flate2 backend instead.
 zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-
-[profile.release.package.tauri-runtime]
-opt-level = 2
-[profile.release.package.tauri-runtime-wry]
-opt-level = 2

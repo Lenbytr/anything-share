@@ -32,12 +32,6 @@ impl Shop {
     pub(super) fn same_aisle(&mut self, other: &Shop) {
         self.aisle = other.aisle;
     }
-    pub(super) fn select_protocol_category(&mut self) {
-        self.category = CATS
-            .iter()
-            .position(|(cat, _)| *cat == "protocol")
-            .unwrap_or(0);
-    }
 }
 const CATALOG_AGE: std::time::Duration = std::time::Duration::from_secs(300);
 const THEMES: &str = "theme";

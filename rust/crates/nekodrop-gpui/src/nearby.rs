@@ -89,7 +89,7 @@ pub(super) fn transferring(p: &serde_json::Value) -> bool {
 impl Ui {
     pub fn nearby(
         &self,
-        mut d: Div,
+        d: Div,
         w: f32,
         h: f32,
         r: f32,

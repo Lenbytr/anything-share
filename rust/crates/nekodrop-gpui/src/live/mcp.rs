@@ -22,9 +22,6 @@ pub(super) use controls::Pending;
 mod query;
 mod system;
 mod test_events;
-pub(crate) fn feedback_system() -> Value {
-    system::capture()
-}
 pub(super) type Call = (Value, oneshot::Sender<Value>);
 #[derive(Default)]
 pub(super) struct Access {
