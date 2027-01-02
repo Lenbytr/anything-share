@@ -1261,7 +1261,7 @@ if ($card) {
   }
   if ($otherWireless.Count) {
     W ''
-    W 'Which cards nekodrop can support, and why: https://github.com/zheznanohana/nekodrop/blob/main/docs/HARDWARE.md'
+    W 'Which cards anything-share can support, and why: https://github.com/Lenbytr/anything-share/blob/main/docs/HARDWARE.md'
   }
 }
 if ($config) {

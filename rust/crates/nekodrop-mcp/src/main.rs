@@ -113,7 +113,7 @@ fn host_reply(v: Value) -> Result<Value, &'static str> {
             Some("worker_timeout") => "Worker did not acknowledge. Verify via buffer_status.",
             Some("invalid_buffer") => "Use integers within the worker's buffer_status limits.",
             Some("busy") => "Wait for transfers and radio changes to finish.",
-            Some("gap") => "Telemetry gap: repeat baseline.",
+            Some("gap") => "Measurement gap: repeat baseline.",
             Some("invalid_test_cursor") => "Use an empty cursor to start or pass the previous test_events cursor unchanged.",
             Some("themes_off") => "Install the Themes module in nekodrop first.",
             Some("unknown_theme") => "No theme with this id. Read theme_list.",

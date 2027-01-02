@@ -59,7 +59,7 @@ pub(super) fn activate(s: &mut Ui, w: &mut Window, cx: &mut Context<Ui>, b: &Val
     let run = get(&r["view"]["record"]["proof"], "run");
     let op = get(b, "native");
     match op {
-        "board" => cx.open_url("https://nekodrop.studiozhe.com/race/"),
+        "board" => {}
         "store" => {
             if let Some(parent) = s.nav.parent.clone() {
                 w.defer(cx, move |w, cx| {
