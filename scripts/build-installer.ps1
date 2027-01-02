@@ -162,7 +162,7 @@ Copy-Item -LiteralPath "$release\anything-share-gpui.exe" -Destination "$stage\a
 if ($LASTEXITCODE) { throw 'anything-share-engine.exe self-test failed' }
 & "$stage\anything-share-engine.exe" cli verify-manifests "$repo"
 if ($LASTEXITCODE) { throw 'Manifest verification failed' }
-foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','anything-share.dll','anything-share-plugin-host.dll') {
+foreach ($managed in 'coreclr.dll','hostfxr.dll','PresentationFramework.dll','NekoDrop.dll','NekoDrop.PluginHost.dll','anything-share.dll','anything-share-plugin-host.dll') {
   if (Test-Path -LiteralPath "$stage\$managed") { throw "Managed desktop artifact in staging: $managed" }
 }
 Copy-Item "$repo\installer\install.ps1", "$repo\installer\uninstall.ps1", "$repo\installer\setup-tap.ps1",
@@ -184,7 +184,7 @@ foreach ($script in 'install.ps1', 'uninstall.ps1', 'restore.ps1', 'report.ps1')
 
 # Refuse packages contaminated by legacy bridge or service outputs.
 $legacy = Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
-  $_.Name -match '^(python(w|[0-9]+)?\.(exe|dll|zip)|AnythingShareService\.(exe|dll))$|\.(py|pyc|pyd)$'
+  $_.Name -match '^(python(w|[0-9]+)?\.(exe|dll|zip)|(NekoDropService|AnythingShareService)\.(exe|dll))$|\.(py|pyc|pyd)$'
 }
 if ($legacy) { throw "Legacy runtime in payload: $($legacy.FullName -join ', ')" }
 'downloads'

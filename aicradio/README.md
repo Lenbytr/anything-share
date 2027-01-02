@@ -5,7 +5,7 @@ Pure user-mode Windows radio daemon (`nekodrop-radio-aic.exe`) for the **UGREEN 
 ## Supported scope (Experimental, Stage 3)
 
 - **Hardware match**: strictly `USB\VID_A69C&PID_88DE` (`chip_id=0x07`, `chip_sub_id=1`). Other AICSemi USB IDs (such as `A69C:8D81`) are not matched.
-- **Mode**: **On-Demand only** (`supports_concurrent_wifi = false`). While AirDrop runs, `NekoDropService` binds `nekodrop_winusb.inf` (`WinUSB`); when idle or stopped, the adapter is handed back to the vendor `aicusbwifi` driver.
+- **Mode**: **On-Demand only** (`supports_concurrent_wifi = false`). While AirDrop runs, `AnythingShareService` binds `anything_share_winusb.inf` (`WinUSB`); when idle or stopped, the adapter is handed back to the vendor `aicusbwifi` driver.
 - **Channel / bandwidth**: 2.4 GHz channel 6 / 20 MHz, single spatial stream (`single_stream = true`).
 - **Pending**: Stage 4 throughput tuning / Block Ack aggregation, Stage 5 Concurrent Wi-Fi, and Stage 6 sleep/wake hardening.
 

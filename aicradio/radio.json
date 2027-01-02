@@ -25,7 +25,7 @@
       "vendorProviderPatterns": ["AIC", "UGREEN"],
       "minBarBytes": "0x0",
       "driver": "winusb",
-      "proxyInf": "nekodrop_winusb.inf",
+      "proxyInf": "anything_share_winusb.inf",
       "proxyService": "WinUSB",
       "proxyProvider": "winairdrop project"
     }

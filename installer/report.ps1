@@ -864,7 +864,7 @@ if (-not $isAdmin) {
              "-UserData `"$env:LOCALAPPDATA`" -UserName `"$env:USERNAME`""
   if ($NoOpen) { $argLine += ' -NoOpen' }
   try { Start-Process powershell.exe -ArgumentList $argLine -Verb RunAs | Out-Null }
-  catch { Write-Host 'nekodrop: the diagnostic report needs administrator rights.' }
+  catch { Write-Host 'anything-share: the diagnostic report needs administrator rights.' }
   exit
 }
 if (-not $OutDir) { $OutDir = [Environment]::GetFolderPath('Desktop') }
@@ -879,11 +879,11 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 $state = Join-Path $env:ProgramData 'anything-share'
 $app = $PSScriptRoot
 # Downloaded on its own (for an older anything-share): the installed copy's folder.
-if (-not ((Test-Path (Join-Path $app 'anything-share-engine.exe')) -or (Test-Path (Join-Path $app 'anything-share-service-rs.exe')) -or (Test-Path (Join-Path $app 'AnythingShareService.exe')))) { $app = Join-Path $env:ProgramFiles 'anything-share' }
+if (-not ((Test-Path (Join-Path $app 'anything-share-engine.exe')) -or (Test-Path (Join-Path $app 'anything-share-service-rs.exe')) -or (Test-Path (Join-Path $app 'AnythingShareService.exe')))) { $app = Join-Path $env:ProgramFiles 'Anything Share' }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
 $reportPath = Join-Path $OutDir "anything-share-report-$stamp.md"
 $logsPath = Join-Path $OutDir "anything-share-logs-$stamp.txt"
-Write-Host 'nekodrop: collecting the diagnostic report...'
+Write-Host 'anything-share: collecting the diagnostic report...'
 
 # ---------------------------------------------------------------- helpers
 function Read-Tail([string]$path, [int]$n) {

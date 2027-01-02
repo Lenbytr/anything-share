@@ -1,4 +1,4 @@
-# Removes nekodrop: gives the Wi-Fi card back to its vendor driver first, then
+# Removes anything-share: gives the Wi-Fi card back to its vendor driver first, then
 # removes the service, the driver package, the certificate trust, the firewall
 # rules, anything-share's TAP adapter, settings and the files. Received files stay
 # where they were saved. Best effort: a step that fails is reported in
@@ -13,7 +13,7 @@
 #
 # Needs administrator rights. It is checked at run time, not with
 # #Requires -RunAsAdministrator, so -SelfTest can run without elevation.
-param([string]$Target = "$env:ProgramFiles\anything-share", [switch]$Inno, [switch]$SelfTest)
+param([string]$Target = "$env:ProgramFiles\Anything Share", [switch]$Inno, [switch]$SelfTest)
 $ErrorActionPreference = 'Continue'
 
 # Started from PowerShell 7, Windows PowerShell inherits PS7's PSModulePath:
@@ -31,7 +31,7 @@ if ($PSVersionTable.PSEdition -eq 'Desktop') {
 
 $Service = 'AnythingShareService'
 $CertSubject = 'CN=anything-share driver (signed on this PC)'
-$UninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{6C1F2E7A-4B8E-4E57-9C61-5E2B1D0A9F31}_is1'
+$UninstallKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{4E65DEB3-2B46-4B39-A758-8ED7B3CC9946}_is1'
 
 function Try-Step($what, [scriptblock]$do) {
   $what

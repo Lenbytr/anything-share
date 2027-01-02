@@ -298,7 +298,7 @@ fn parse_texts(
             if let Some(key_name) = text.strip_prefix('@') {
                 if !builtin {
                     return Err(bad(format!(
-                        "\"{key}\" cannot name a anything-share UI string"
+                        "\"{key}\" cannot name an anything-share UI string"
                     )));
                 }
                 texts.insert("@".to_string(), key_name.to_string());
@@ -729,10 +729,13 @@ impl PluginManifest {
             )));
         }
         if !is_builtin
-            && id.starts_with("org.nekodrop.")
-            && !id.starts_with("org.nekodrop.sample.")
+            && ((id.starts_with("org.anything-share.")
+                && !id.starts_with("org.anything-share.sample."))
+                || (id.starts_with("org.nekodrop.") && !id.starts_with("org.nekodrop.sample.")))
         {
-            return Err(bad("ids under org.nekodrop. are anything-share's own"));
+            return Err(bad(
+                "ids under org.anything-share. or org.nekodrop. are anything-share's own",
+            ));
         }
 
         let version = req_string(obj, "version")?;
@@ -1177,10 +1180,14 @@ mod tests {
 
     #[test]
     fn rejects_reserved_third_party_ids() {
-        let json = V2.replace("com.example.v2", "org.nekodrop.evil");
-        assert!(PluginManifest::parse(&json, false).is_err());
-        let json = V1.replace("com.example.v1", "org.nekodrop.sample.test");
-        assert!(PluginManifest::parse(&json, false).is_ok());
+        for reserved in ["org.nekodrop.evil", "org.anything-share.evil"] {
+            let json = V2.replace("com.example.v2", reserved);
+            assert!(PluginManifest::parse(&json, false).is_err(), "{reserved}");
+        }
+        for sample in ["org.nekodrop.sample.test", "org.anything-share.sample.test"] {
+            let json = V1.replace("com.example.v1", sample);
+            assert!(PluginManifest::parse(&json, false).is_ok(), "{sample}");
+        }
     }
 
     #[test]

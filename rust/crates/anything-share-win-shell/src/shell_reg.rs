@@ -152,7 +152,7 @@ pub fn register_startup(exe: &str, on: bool) {
 pub fn register_identity() {
     for fid in [&FOLDERID_CommonPrograms, &FOLDERID_Programs] {
         if let Some(dir) = known_folder(fid) {
-            if dir.join("anything-share").join("anything-share.lnk").exists() {
+            if dir.join("Anything Share").join("Anything Share.lnk").exists() {
                 return;
             }
         }

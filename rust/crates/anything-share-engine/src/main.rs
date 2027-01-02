@@ -26,11 +26,11 @@ fn applet_from_argv0(argv0: Option<&str>) -> Option<&'static str> {
     let raw = argv0?;
     let stem = Path::new(raw).file_stem()?.to_str()?;
     match stem.to_ascii_lowercase().as_str() {
-        "anything-share-airdrop" | "anything-share-airdrop" => Some("airdrop"),
-        "anything-share-localsend" | "anything-share-localsend" => Some("localsend"),
-        "anything-share-quickshare" | "anything-share-quickshare" => Some("quickshare"),
-        "anything-share-service" | "anything-share-service-rs" | "anything-share-service" => Some("service"),
-        "anything-share-cli" | "anything-share-cli" => Some("cli"),
+        "anything-share-airdrop" => Some("airdrop"),
+        "anything-share-localsend" => Some("localsend"),
+        "anything-share-quickshare" => Some("quickshare"),
+        "anything-share-service" | "anything-share-service-rs" => Some("service"),
+        "anything-share-cli" => Some("cli"),
         _ => None,
     }
 }

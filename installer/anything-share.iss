@@ -6,7 +6,7 @@
 #define AppVersion "1.0.0"
 
 [Setup]
-AppId={{4E65DEB3-2B46-4B39-A758-8ED7B3CC9946}}
+AppId={{4E65DEB3-2B46-4B39-A758-8ED7B3CC9946}
 AppName=Anything Share
 AppVersion={#AppVersion}
 AppPublisher=Anything Share
@@ -82,13 +82,13 @@ ja.StartNow=anything-share を起動
 ja.Desktop=デスクトップにショートカットを作成
 ja.ClashEgress=Clash で anything-share の Wi-Fi に追従（TUN 利用時のオプション）
 ru.Installing=Установка драйвера, адаптера TAP, правил брандмауэра и службы anything-share (около минуты)…
-ru.Failed=Не удалось установить системные компоненты nekodrop:%n%n%1%n%nПолный журнал: %2
+ru.Failed=Не удалось установить системные компоненты anything-share:%n%n%1%n%nПолный журнал: %2
 ru.StartNow=Запустить anything-share
 ru.Desktop=Создать ярлык на рабочем столе
 ru.ClashEgress=Следовать за Wi-Fi anything-share в клиентах Clash (для режима TUN)
 ru.ServiceDisabled=anything-share обновлён. AirDrop приостановлен, потому что его служба Windows отключена.%n%nЧтобы снова пользоваться им, выберите для службы anything-share AirDrop тип запуска «Автоматически» и запустите её в «Службах» Windows.
 uk.Installing=Встановлення драйвера, адаптера TAP, правил брандмауера та служби anything-share (близько хвилини)…
-uk.Failed=Не вдалося встановити системні компоненти nekodrop:%n%n%1%n%nПовний журнал: %2
+uk.Failed=Не вдалося встановити системні компоненти anything-share:%n%n%1%n%nПовний журнал: %2
 uk.StartNow=Запустити anything-share
 uk.Desktop=Створити ярлик на робочому столі
 uk.ClashEgress=Стежити за Wi-Fi anything-share у клієнтах Clash (для режиму TUN)

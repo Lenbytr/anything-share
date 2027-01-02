@@ -25,7 +25,7 @@
 # only AirDrop (with the radar view) for a new install. Every module's files are
 # always installed; modules.json only says which are on, so the plugin store
 # turns modules on and off without downloading anything.
-param([switch]$DryRun, [string]$Target = "$env:ProgramFiles\anything-share", [switch]$SelfTest, [string]$Modules = 'auto')
+param([switch]$DryRun, [string]$Target = "$env:ProgramFiles\Anything Share", [switch]$SelfTest, [string]$Modules = 'auto')
 $ErrorActionPreference = 'Stop'
 $explicitPlusTrust = ($Modules -split ',' | ForEach-Object { $_.Trim() }) -contains 'appleidplus'
 
@@ -1107,12 +1107,12 @@ if ($SelfTest) {
         $ops.Add('certutil')
         return [pscustomobject]@{ ExitCode = [int]($scenario -ne 'certutil') }
       }
-      if ($ArgumentList -cne 'config AnythingShareService binPath= "\"C:\Program Files\anything-share\anything-share-engine.exe\" service"') {
+      if ($ArgumentList -cne 'config AnythingShareService binPath= "\"C:\Program Files\Anything Share\anything-share-engine.exe\" service"') {
         throw "Incorrect service command: $ArgumentList"
       }
       [pscustomobject]@{ ExitCode = 0 }
     }
-    Set-NekoServiceImage 'C:\Program Files\anything-share\anything-share-engine.exe' ' service'
+    Set-NekoServiceImage 'C:\Program Files\Anything Share\anything-share-engine.exe' ' service'
     $CertSubject = 'CN=fixture'
     $TrustStores = 'Root', 'TrustedPublisher'
     $driver = $PSScriptRoot

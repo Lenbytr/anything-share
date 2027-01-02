@@ -183,7 +183,7 @@ mod win {
     fn create_or_derive_sid(module_id: &str) -> io::Result<AppContainerSid> {
         let name = container_name(module_id);
         let display = format!("anything-share module {module_id}");
-        let desc = format!("A anything-share module ({module_id})");
+        let desc = format!("An anything-share module ({module_id})");
         let w_name = to_wide_null(OsStr::new(&name));
         let w_display = to_wide_null(OsStr::new(&display));
         let w_desc = to_wide_null(OsStr::new(&desc));
