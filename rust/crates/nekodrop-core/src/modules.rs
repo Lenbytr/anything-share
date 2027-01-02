@@ -67,7 +67,7 @@ impl Modules {
 /// Loaded enabled-module state from `{app}\modules.json`.
 ///
 /// When `modules.json` is missing or unreadable (dev builds / legacy installs),
-/// `managed` is `false` and legacy modules remain enabled; Apple ID Plus requires explicit installation.
+/// `managed` is `false`; only the Anything Share local-first defaults are available.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EnabledModules {
     installed: Option<HashSet<String>>,
@@ -82,7 +82,7 @@ impl Default for EnabledModules {
 }
 
 impl EnabledModules {
-    /// Unmanaged state (no `modules.json`): keep legacy modules, not opt-in account helpers.
+    /// Missing/corrupt manifest: allow only the local-first Anything Share defaults.
     pub fn unmanaged() -> Self {
         Self {
             installed: None,
@@ -105,10 +105,13 @@ impl EnabledModules {
         self.clash_auto = on;
     }
 
-    /// True when `module` is listed in `modules.json` (or is a legacy module on an unmanaged install).
+    /// True when `module` is explicitly listed, or in the local-first fallback allowlist.
     pub fn listed(&self, module: &str) -> bool {
         match &self.installed {
-            None => !module.eq_ignore_ascii_case(Modules::APPLE_ID_PLUS),
+            None => [
+                Modules::QUICK_SHARE, Modules::LOCAL_SEND, Modules::THEMES,
+                Modules::VIEW_RADAR, Modules::VIEW_LIST, Modules::VIEW_GRID
+            ].iter().any(|m| module.eq_ignore_ascii_case(m)),
             Some(set) => set.contains(&module.to_ascii_lowercase()),
         }
     }
@@ -464,7 +467,7 @@ fn manifest_fits_running(manifest: &PluginManifest, running: &NumericVersion) ->
 }
 
 /// Loads `{app}\modules.json`. Missing or unreadable files return an unmanaged
-/// [`EnabledModules`] that preserves legacy modules only.
+/// [`EnabledModules`] with a local-first default allowlist.
 pub fn load_enabled_modules(path: &Path) -> EnabledModules {
     let Ok(text) = fs::read_to_string(path) else {
         return EnabledModules::unmanaged();
@@ -784,7 +787,7 @@ mod tests {
         let state = load_enabled_modules(&dir.join("modules.json"));
         assert!(!state.is_managed());
         for m in Modules::ALL {
-            assert_eq!(state.has(m), *m != Modules::APPLE_ID_PLUS, "{m}");
+            assert_eq!(state.has(m), matches!(*m, "quickshare" | "localsend" | "themes" | "radar" | "list" | "grid"), "{m}");
         }
         assert_eq!(state.resolve_view(Some("grid")), "grid");
     }
@@ -831,11 +834,15 @@ mod tests {
         assert!(!settings.finder_look);
         assert!(!settings.apple_id_plus_on);
 
-        // Legacy modules survive a corrupt file; optional account helpers must not.
+        // A corrupt manifest must never enable extra protocols or account helpers.
         fs::write(&path, "{ not valid json").unwrap();
         let broken = load_enabled_modules(&path);
         assert!(!broken.is_managed());
-        assert!(broken.has(Modules::HUAWEI));
+        assert!(!broken.has(Modules::HUAWEI));
+        assert!(!broken.has(Modules::XIAOMI));
+        assert!(!broken.has(Modules::RELAY));
+        assert!(broken.has(Modules::LOCAL_SEND));
+        assert!(broken.has(Modules::QUICK_SHARE));
         assert!(!broken.has("AppleIdPlus"));
     }
 

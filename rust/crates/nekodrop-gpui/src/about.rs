@@ -3,7 +3,6 @@
 use super::*;
 use std::sync::Arc;
 
-mod feedback;
 const SITE: &str = "https://github.com/Lenbytr/anything-share";
 pub(super) const REPO: &str = "https://github.com/Lenbytr/anything-share";
 const QQ: &str = "";
@@ -310,7 +309,7 @@ impl Ui {
             .child(icon(496., 24., arrow, 11., SUB));
         if !self.prefs.updates_expanded {
             let mut end = 474.;
-            for (i, key) in [(8, "set.previewUpdates"), (7, "set.checkUpdates")] {
+            for (i, key) in [(8, "set.previewUpdates")] {
                 if self.options.get(i) == Some(&true) {
                     let t = L::t(key);
                     let w = pages::measure_text(cx, &t, 11., FontWeight::NORMAL).ceil() + 3.;
@@ -341,7 +340,7 @@ impl Ui {
                 "about.bug",
                 "about.bugHint",
                 "about.bugSend",
-                Feedback,
+                Open(GROUP),
             ),
             (
                 "\u{e9d9}",
@@ -397,7 +396,7 @@ impl Ui {
             *top += 38.;
             let mut group = forms::Group::new();
             for &(glyph, title, hint, key, action) in rows {
-                let mut desc = L::t(hint);
+                let mut desc = if title == "about.bug" { GROUP.to_owned() } else { L::t(hint) };
                 if let Join(_, _, QQ) = action {
                     desc = format!("{QQ} · {desc}")
                 }
@@ -461,18 +460,16 @@ impl Ui {
 
 #[derive(Clone, Copy)]
 enum Action {
-    Feedback,
     Report,
     Logs,
     Join(&'static str, &'static str, &'static str),
     Open(&'static str),
 }
 impl Action {
-    fn run(self, s: &mut Ui, w: &mut Window, cx: &mut Context<Ui>) {
+    fn run(self, s: &mut Ui, _w: &mut Window, cx: &mut Context<Ui>) {
         match self {
             Self::Join(path, ..) | Self::Open(path) => cx.open_url(&url(path)),
             _ if s.demo || s.live.is_none() => s.prefs.message = L::t("about.demo"),
-            Self::Feedback => feedback::open(s, w, cx),
             Self::Report => s.dispatch(live::Action::Report),
             Self::Logs => s.prefs.message = L::t(launch_logs()),
         }

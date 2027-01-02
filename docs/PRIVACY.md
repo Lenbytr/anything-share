@@ -1,3 +1,5 @@
+> **Historical upstream reference (NekoDrop):** This document describes the inherited upstream project, not current Anything Share behavior. Anything Share's applicable privacy and network policy is [here](anything-share/PRIVACY.md). In particular, the upstream feedback service below is not used by Anything Share.
+
 # Privacy / 隐私说明
 
 **nekodrop does not automatically upload diagnostics.** It does not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The connections it can make are listed below.

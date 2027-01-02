@@ -66,6 +66,8 @@ pub struct CoreRuntime {
     paths: AppPaths,
     lan_only: bool,
     settings: SettingsRepository,
+    // Transfer history belongs to this process session, never the filesystem.
+    session_history: Mutex<Vec<TransferRecord>>,
     hosts: Arc<Mutex<Hosts>>,
     events: broadcast::Sender<Value>,
     tasks: Tasks,
@@ -166,6 +168,7 @@ impl CoreRuntime {
             lan_only: paths.plugins.with_file_name("lan-share-only").is_file(),
             paths,
             settings,
+            session_history: Mutex::new(Vec::new()),
             hosts: Arc::new(Mutex::new(hosts)),
             // Room for bursts of worker log lines: a lagging client has to resync.
             events: broadcast::channel(4096).0,
@@ -499,7 +502,8 @@ impl CoreRuntime {
     }
 
     pub fn save_history(&self, items: &[TransferRecord]) -> io::Result<()> {
-        TransferHistory::save(&self.paths.history, items)
+        *self.session_history.lock().unwrap() = items.iter().take(TransferHistory::MAX_ENTRIES).cloned().collect();
+        Ok(())
     }
 
     /// Prevent settings/reconciliation from relaunching the host before the
@@ -559,7 +563,7 @@ impl CoreRuntime {
     }
 
     pub fn history(&self) -> Vec<TransferRecord> {
-        TransferHistory::load(&self.paths.history)
+        self.session_history.lock().unwrap().clone()
     }
 
     pub fn plugins(&self, dir: Option<&Path>) -> Value {
