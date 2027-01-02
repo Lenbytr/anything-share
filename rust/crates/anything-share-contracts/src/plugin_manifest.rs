@@ -950,14 +950,6 @@ impl PluginManifest {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::{Path, PathBuf};
-
-    fn repo_root() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join("..")
-            .join("..")
-    }
 
     fn parse_ok(json: &str, builtin: bool) -> PluginManifest {
         PluginManifest::parse(json, builtin)

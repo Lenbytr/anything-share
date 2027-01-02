@@ -8,7 +8,6 @@ publish = false
 [dependencies]
 anything-share-contracts.workspace = true
 anything-share-core.workspace = true
-anything-share-win-platform.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
