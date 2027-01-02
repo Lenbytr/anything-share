@@ -149,16 +149,8 @@ pub(super) fn received(
             title: None,
             thumb_path: icon,
         };
-        if trusted && item.is_link() {
-            if let Ok(found) = tokio::time::timeout(
-                preview::PREVIEW_TIMEOUT,
-                preview::try_fetch_link_preview(&item.url, result.thumb_path.as_deref()),
-            )
-            .await
-            {
-                result = found;
-            }
-        } else if trusted {
+        // A received link is never fetched automatically. Opening it is the user's choice.
+        if trusted && !item.is_link() {
             if let Some(path) = media_path(&item) {
                 if MediaTypes::is_toast_previewable(&path) {
                     result.thumb_path = Some(path);

@@ -355,7 +355,7 @@ impl Ui {
                     list = checks.place(list, &mut top);
                     return self.about_support(list, &mut top, cx);
                 }
-                for (i,key,hint) in [(7,"set.checkUpdates",L::t("set.updates.hint")),(8,"set.previewUpdates",String::new())]{
+                for (i,key,hint) in [(8,"set.previewUpdates",String::new())]{
                     let cy=checks.row(cx,L::t(key),hint,40.,false);
                     checks.child(self.switch(i,cy-10.,cx));
                 }
