@@ -106,28 +106,35 @@ pub(super) fn dart_pose(
     })
 }
 
-pub(super) fn dart_clearances(
+pub(super) fn dart_route(
     from: (f32, f32),
     to: (f32, f32),
     sending: bool,
-) -> (f32, f32) {
+) -> ((f32, f32), (f32, f32), f32, f32) {
     let (peer, hub) = if sending { (to, from) } else { (from, to) };
-    // Upper peers place their name (+38) and status (+56) directly beneath
-    // the avatar, so push the dart endpoint below both caption lines.
-    let peer_clear = if peer.1 < hub.1 && (peer.0 - hub.0).abs() < 80. {
-        62.
+    let dx = peer.0 - hub.0;
+    let (peer_pt, peer_clear) = if peer.1 < hub.1 && dx.abs() > 18. {
+        // Diagonal upper peers: anchor at the inner side rim of the peer bubble
+        // so the dart travels cleanly above both captions (+38 / +56).
+        let side = if dx < 0. { 28. } else { -28. };
+        ((peer.0 + side, peer.1), 0.)
+    } else if peer.1 < hub.1 {
+        // Upper peer directly above the hub: clear both caption lines beneath the avatar.
+        (peer, 62.)
     } else {
-        29.
+        (peer, 29.)
     };
     if sending {
-        (31., peer_clear)
+        (hub, peer_pt, 31., peer_clear)
     } else {
-        (peer_clear, 31.)
+        (peer_pt, hub, peer_clear, 31.)
     }
 }
 
 pub(super) fn hub_label_blocked(dx: f32, dy: f32) -> bool {
-    dx.abs() < 18. && dy > 46.
+    // Check where the route from the hub to a lower peer crosses the label line (y = +46).
+    // Covers odd lower-centre seats (0) as well as lower diagonals in n=6 (±26.6) and n=8 (±21.0).
+    dy > 46. && (dx * (46. / dy)).abs() < 28.
 }
 
 pub(super) fn transfer_dart(
@@ -138,10 +145,10 @@ pub(super) fn transfer_dart(
     animated: bool,
     sending: bool,
 ) -> Option<Div> {
-    let (start_clear, end_clear) = dart_clearances(from, to, sending);
+    let (start_anchor, end_anchor, start_clear, end_clear) = dart_route(from, to, sending);
     let pose = dart_pose(
-        from,
-        to,
+        start_anchor,
+        end_anchor,
         start_clear,
         end_clear,
         progress,
@@ -348,33 +355,51 @@ fn dart_pose_respects_real_progress_and_reduced_motion() {
 fn dart_clearances_clear_upper_peer_labels_and_hide_odd_hub_label() {
     let hub = (197., 141.);
     let upper_center = (197., 24.);
-    let upper_near = (129., 46.);
+    let (n4_dx, n4_dy) = node(0, 4, 117.);
+    let upper_near = (hub.0 + n4_dx, hub.1 + n4_dy);
+    let upper_near_left = (hub.0 - n4_dx, hub.1 + n4_dy);
     let upper_side = (311., 115.);
     let lower_center = (197., 258.);
 
-    assert_eq!(dart_clearances(upper_center, hub, false), (62., 31.));
-    assert_eq!(dart_clearances(hub, upper_center, true), (31., 62.));
-    assert_eq!(dart_clearances(upper_near, hub, false), (62., 31.));
-    assert_eq!(dart_clearances(hub, upper_near, true), (31., 62.));
-    let upper_pose = dart_pose(upper_center, hub, 62., 31., 0.5, 0., true).unwrap();
+    // Directly above the hub: clear beneath both caption lines (+38 / +56).
+    let (s, e, sc, ec) = dart_route(upper_center, hub, false);
+    assert_eq!((s, e, sc, ec), (upper_center, hub, 62., 31.));
+    let upper_pose = dart_pose(s, e, sc, ec, 0.5, 0., true).unwrap();
     assert!((upper_pose.start.1 - (upper_center.1 + 62.)).abs() < 1e-4);
     assert!(upper_pose.start.1 > upper_center.1 + 56.);
+    assert_eq!(dart_route(hub, upper_center, true), (hub, upper_center, 31., 62.));
 
-    assert_eq!(dart_clearances(upper_side, hub, false), (29., 31.));
-    assert_eq!(dart_clearances(hub, upper_side, true), (31., 29.));
-    assert_eq!(dart_clearances(lower_center, hub, false), (29., 31.));
-    assert_eq!(dart_clearances(hub, lower_center, true), (31., 29.));
+    // Diagonal upper peers (explicit node(0, 4, 117.) right and mirrored left):
+    // anchor on the inner side rim, well above captions (+38 / +56).
+    let (rs, re, rsc, rec) = dart_route(upper_near, hub, false);
+    assert_eq!((rs, re, rsc, rec), ((upper_near.0 - 28., upper_near.1), hub, 0., 31.));
+    let near_pose = dart_pose(rs, re, rsc, rec, 0.5, 0., true).unwrap();
+    assert!(near_pose.start.1 <= upper_near.1 + 12.);
+    let (ls, le, lsc, lec) = dart_route(hub, upper_near_left, true);
+    assert_eq!((ls, le, lsc, lec), (hub, (upper_near_left.0 + 28., upper_near_left.1), 31., 0.));
+    let near_send_pose = dart_pose(ls, le, lsc, lec, 0.5, 0., true).unwrap();
+    assert!(near_send_pose.end.1 <= upper_near_left.1 + 12.);
 
-    for n in [1, 3, 5, 7] {
+    let (ss, se, ssc, sec) = dart_route(upper_side, hub, false);
+    assert_eq!((ss, se, ssc, sec), ((upper_side.0 - 28., upper_side.1), hub, 0., 31.));
+    let side_pose = dart_pose(ss, se, ssc, sec, 0.5, 0., true).unwrap();
+    assert!(side_pose.start.1 <= upper_side.1 + 12.);
+
+    // Lower peers keep the original rim-to-rim clearances.
+    assert_eq!(dart_route(lower_center, hub, false), (lower_center, hub, 29., 31.));
+    assert_eq!(dart_route(hub, lower_center, true), (hub, lower_center, 31., 29.));
+
+    // Lower-centre (n=1,3,5,7) and lower diagonals crossing inside ±28 at y=+46 (n=6,8).
+    for n in [1, 3, 5, 6, 7, 8] {
         assert!(
             (0..n).any(|i| {
                 let (dx, dy) = node(i, n, 117.);
                 hub_label_blocked(dx, dy)
             }),
-            "expected lower-centre peer to block hub label for n={n}"
+            "expected lower peer to block hub label for n={n}"
         );
     }
-    for n in [2, 4, 6, 8] {
+    for n in [2, 4] {
         assert!(
             !(0..n).any(|i| {
                 let (dx, dy) = node(i, n, 117.);

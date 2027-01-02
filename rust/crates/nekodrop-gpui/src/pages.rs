@@ -377,7 +377,7 @@ impl Ui {
         let (can_open, can_resend) = history_actions(r.sent, r.failed, has_payload);
         // The action strip is right-aligned; the text column stops short of its
         // leftmost control instead of running underneath it. Button widths
-        // follow the localized label, keeping the legacy widths as minimums.
+        // reserve button() chrome + subpixel margin (26px) beyond the localized label.
         let open_label = if r.link { L::t("hist.openLink") } else { L::t("main.open") };
         let open_min: f32 = if r.link { 72. } else { 56. };
         let open_w = action_button_width(measure_text(cx, &open_label, 12., FontWeight::NORMAL), open_min);

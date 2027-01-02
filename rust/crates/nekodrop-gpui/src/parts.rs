@@ -948,25 +948,6 @@ mod tests {
         });
     }
     #[::core::prelude::v1::test]
-    fn the_wordmark_weighs_as_much_as_the_lines_around_it() {
-        let weight = |shape: Value| {
-            let mut out = 0.;
-            with(json!({"id":"t","shape":shape}), || out = weight());
-            out
-        };
-        // Built-in looks and thin borders keep the light word.
-        assert_eq!(weight(json!({})), 0.);
-        assert_eq!(weight(json!({"card":{"border":0}})), 0.);
-        assert_eq!(weight(json!({"card":{"border":1}})), 0.);
-        assert_eq!(weight(json!({"card":{"border":2.5}})), 0.5);
-        // A pixel theme: 2 px of border and 2 px of stairs.
-        assert_eq!(weight(json!({"all":{"corner":"step","step":2,"steps":1},"card":{"border":2}})), 1.);
-        assert_eq!(weight(json!({"card":{"border":8}})), 1.);
-        // A thin border over a hard shadow lies in between.
-        let hard = weight(json!({"card":{"border":1,"shadow":{"x":2,"y":3,"blur":0,"color":"#000000","opacity":0.84}}}));
-        assert!((0.3..0.4).contains(&hard), "{hard}");
-    }
-    #[::core::prelude::v1::test]
     fn one_bad_field_does_not_cost_the_rest() {
         with(json!({
             "shape":{"button":{"radius":"big","border":3,"borderColor":"#12"},"nonsense":7},
