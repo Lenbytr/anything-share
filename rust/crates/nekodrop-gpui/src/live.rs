@@ -215,7 +215,7 @@ impl Desktop {
             {
                 self.account_action(k, args).await
             }
-            "xiaomi_pairing_info" => Ok(json!({"error":"disabled"})),
+            "xiaomi_pairing_info" => Err("disabled".to_owned()),
             _ => self.store_action(name, args).await,
         }
     }

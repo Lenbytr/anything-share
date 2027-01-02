@@ -210,6 +210,7 @@ impl Layout {
             (HeaderPosition::Bottom, _) => (0., 40.),
         }
     }
+    #[cfg(test)]
     pub fn horizontal_bar_y(self, height: f32, nav_bar_h: f32) -> f32 {
         match (self.header, self.rail) {
             (HeaderPosition::Top, RailPosition::Top) => 40.,
