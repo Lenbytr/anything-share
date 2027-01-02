@@ -1,5 +1,5 @@
 # Installs anything-share from the staged folder it sits in. Changes, in order:
-#   1. copies the files to %ProgramFiles%\anything-share
+#   1. copies the files to %ProgramFiles%\Anything Share
 #   2. makes a code-signing certificate on this PC, trusts it, signs the
 #      register-proxy driver with it and deletes its private key (nothing else
 #      can ever be signed with what this PC now trusts); adds the driver to the

@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 # Development: puts a freshly built radio and service from build\stage into an
 # installed anything-share and restarts the service. Logs to build\deploy.log.
-param([string]$Target = "$env:ProgramFiles\anything-share")
+param([string]$Target = "$env:ProgramFiles\Anything Share")
 $repo = Split-Path $PSScriptRoot -Parent
 Start-Transcript "$repo\build\deploy.log" -Force | Out-Null
 try {

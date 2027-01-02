@@ -22,7 +22,7 @@ param([switch]$Uninstall, [switch]$SelfTest)
 $ErrorActionPreference = 'Continue'
 
 # ------------------------------------------------ standalone vendor rollback data
-# Self-contained (never reads %ProgramFiles%\anything-share). Keep $SupportedIntelIds
+# Self-contained (never reads %ProgramFiles%\Anything Share). Keep $SupportedIntelIds
 # in step with iwxradio/src/cards.h, app/service/CardCatalog.cs,
 # driver/regproxy/winawdl_regproxy.inf, driver/winusb/anything_share_winusb.inf,
 # installer/report.ps1 and install.ps1.
@@ -1112,7 +1112,7 @@ if ($dev) {
   if (-not $outcome.Succeeded) { $exitCode = 1 }
 }
 if ($Uninstall) {
-  $un = Join-Path $env:ProgramFiles 'anything-share\uninstall.ps1'
+  $un = Join-Path $env:ProgramFiles 'Anything Share\uninstall.ps1'
   if (Test-Path $un) { 'Uninstalling anything-share'; & $un }
 }
 Stop-Transcript | Out-Null
