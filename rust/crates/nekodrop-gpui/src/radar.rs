@@ -58,6 +58,13 @@ pub(super) struct DartPose {
     pub pos: (f32, f32),
     pub angle: f32,
     pub t: f32,
+    pub indeterminate: bool,
+}
+
+pub(super) fn window_visible(win: &Window) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    let hwnd = placement::handle(win) as _;
+    unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 }
 }
 
 pub(super) fn dart_pose(
@@ -79,12 +86,12 @@ pub(super) fn dart_pose(
     let (ux, uy) = (raw_dx / len, raw_dy / len);
     let start = (from.0 + ux * start_clear, from.1 + uy * start_clear);
     let end = (to.0 - ux * end_clear, to.1 - uy * end_clear);
-    let t = if progress > 0. {
-        progress.clamp(0., 1.)
+    let (t, indeterminate) = if progress > 0. {
+        (progress.clamp(0., 1.), false)
     } else if animated {
-        (seconds / 1.15).rem_euclid(1.)
+        ((seconds / 1.15).rem_euclid(1.), true)
     } else {
-        0.5
+        (0.5, true)
     };
     let (dx, dy) = (end.0 - start.0, end.1 - start.1);
     let pos = (start.0 + dx * t, start.1 + dy * t);
@@ -95,6 +102,7 @@ pub(super) fn dart_pose(
         pos,
         angle,
         t,
+        indeterminate,
     })
 }
 
@@ -115,6 +123,17 @@ pub(super) fn transfer_dart(
         seconds,
         animated,
     )?;
+    let dart_alpha = if pose.indeterminate && animated {
+        if pose.t < 0.15 {
+            (pose.t / 0.15).clamp(0., 1.)
+        } else if pose.t > 0.85 {
+            ((1. - pose.t) / 0.15).clamp(0., 1.)
+        } else {
+            1.
+        }
+    } else {
+        1.
+    };
     Some(
         div().absolute().inset_0().child(
             canvas(
@@ -130,26 +149,48 @@ pub(super) fn transfer_dart(
                         )
                     };
                     let start_pt = to_px(pose.start.0, pose.start.1);
-                    let end_pt = to_px(pose.end.0, pose.end.1);
                     let pos_pt = to_px(pose.pos.0, pose.pos.1);
 
-                    // 1. Subtle dashed route guide between bubble rims.
+                    // 1. Subtle dashed route guide between bubble rims (manual segments; avoids dash_array API drift).
                     let mut guide_color = rgb(EDGE);
                     guide_color.a *= 0.55;
-                    let mut guide = PathBuilder::stroke(px(1.5)).dash_array(&[px(4.), px(4.)]);
-                    guide.move_to(start_pt);
-                    guide.line_to(end_pt);
-                    if let Ok(shape) = guide.build() {
-                        win.paint_path(shape, guide_color);
+                    let route_dx = pose.end.0 - pose.start.0;
+                    let route_dy = pose.end.1 - pose.start.1;
+                    let span = route_dx.hypot(route_dy);
+                    if span > 0. {
+                        let (ux, uy) = (route_dx / span, route_dy / span);
+                        let mut guide = PathBuilder::stroke(px(1.5));
+                        let mut dist = 0.;
+                        let mut drawn = false;
+                        while dist < span {
+                            let seg_end = (dist + 4.).min(span);
+                            guide.move_to(to_px(pose.start.0 + ux * dist, pose.start.1 + uy * dist));
+                            guide.line_to(to_px(pose.start.0 + ux * seg_end, pose.start.1 + uy * seg_end));
+                            drawn = true;
+                            dist += 8.;
+                        }
+                        if drawn && let Ok(shape) = guide.build() {
+                            win.paint_path(shape, guide_color);
+                        }
                     }
 
-                    // 2. Luminous transfer trail from sender rim to current dart position.
+                    // 2. Full progress trail when progress > 0.; short fading tail when indeterminate.
                     let accent_key = if sending { skin::SENDING } else { TEAL };
-                    if pose.t > 0.001 {
+                    let (tail_t, tail_from, tail_alpha) = if pose.indeterminate {
+                        let from_t = (pose.t - 0.18).max(0.);
+                        let from_pt = to_px(
+                            pose.start.0 + route_dx * from_t,
+                            pose.start.1 + route_dy * from_t,
+                        );
+                        (from_t, from_pt, 0.45 * dart_alpha)
+                    } else {
+                        (0., start_pt, 0.75)
+                    };
+                    if pose.t > tail_t + 0.001 {
                         let mut trail_color = rgb(accent_key);
-                        trail_color.a *= 0.75;
+                        trail_color.a *= tail_alpha;
                         let mut trail = PathBuilder::stroke(px(2.4));
-                        trail.move_to(start_pt);
+                        trail.move_to(tail_from);
                         trail.line_to(pos_pt);
                         if let Ok(shape) = trail.build() {
                             win.paint_path(shape, trail_color);
@@ -159,7 +200,7 @@ pub(super) fn transfer_dart(
                     // 3. Soft Liquid Glass halo behind the dart.
                     let dark = skin::style().dark;
                     let mut halo_color = rgb(accent_key);
-                    halo_color.a *= if dark { 0.20 } else { 0.14 };
+                    halo_color.a *= (if dark { 0.20 } else { 0.14 }) * dart_alpha;
                     let mut halo = PathBuilder::fill();
                     for i in 0..24 {
                         let (sy, sx) = (TAU * i as f32 / 24.).sin_cos();
@@ -178,7 +219,7 @@ pub(super) fn transfer_dart(
                     let bot_wing = dart_pt(-9., 7.);
                     let shadow_off = point(px(0.), px(1.8));
                     let mut shadow_color = gpui::rgb(0x000000);
-                    shadow_color.a = if dark { 0.34 } else { 0.16 };
+                    shadow_color.a = (if dark { 0.34 } else { 0.16 }) * dart_alpha;
                     let mut shadow = PathBuilder::fill();
                     shadow.move_to(tip + shadow_off);
                     shadow.line_to(top_wing + shadow_off);
@@ -191,7 +232,7 @@ pub(super) fn transfer_dart(
 
                     // Upper/left facet: obsidian crystal (lightened slightly on dark themes for contrast).
                     let mut wing_dark = gpui::rgb(if dark { 0x334155 } else { 0x1f242c });
-                    wing_dark.a = 0.94;
+                    wing_dark.a = 0.94 * dart_alpha;
                     let mut upper = PathBuilder::fill();
                     upper.move_to(tip);
                     upper.line_to(top_wing);
@@ -203,7 +244,7 @@ pub(super) fn transfer_dart(
 
                     // Lower/right facet: luminous sapphire-cyan crystal harmonized with the active theme.
                     let mut wing_lit = gpui::rgb(skin::mix(skin::raw(accent_key), 0x38bdf8, 0.55));
-                    wing_lit.a = 0.96;
+                    wing_lit.a = 0.96 * dart_alpha;
                     let mut lower = PathBuilder::fill();
                     lower.move_to(tip);
                     lower.line_to(notch);
@@ -215,7 +256,7 @@ pub(super) fn transfer_dart(
 
                     // Central prism ridge highlight.
                     let mut ridge_color = gpui::rgb(0xffffff);
-                    ridge_color.a = 0.90;
+                    ridge_color.a = 0.90 * dart_alpha;
                     let mut ridge = PathBuilder::stroke(px(1.25));
                     ridge.move_to(notch);
                     ridge.line_to(tip);
@@ -235,6 +276,7 @@ fn dart_pose_trims_to_bubble_edges_and_flips_direction() {
     let peer = (197., 258.);
     let send = dart_pose(hub, peer, 31., 29., 0.5, 0., true).unwrap();
     let recv = dart_pose(peer, hub, 29., 31., 0.5, 0., true).unwrap();
+    assert!(!send.indeterminate && !recv.indeterminate);
     assert!((send.start.0 - 197.).abs() < 1e-4 && (send.start.1 - 172.).abs() < 1e-4);
     assert!((send.end.0 - 197.).abs() < 1e-4 && (send.end.1 - 229.).abs() < 1e-4);
     assert!((recv.start.0 - 197.).abs() < 1e-4 && (recv.start.1 - 229.).abs() < 1e-4);
@@ -254,18 +296,24 @@ fn dart_pose_respects_real_progress_and_reduced_motion() {
     let b = (200., 100.);
     for p in [0.01, 0.42, 0.75, 1.0] {
         let pose = dart_pose(a, b, 31., 29., p, 0.9, true).unwrap();
+        assert!(!pose.indeterminate);
         assert!((pose.t - p).abs() < 1e-6);
         assert!((pose.pos.0 - (131. + 40. * p)).abs() < 1e-4);
     }
     let moving = dart_pose(a, b, 31., 29., 0., 1.15 * 0.25, true).unwrap();
+    assert!(moving.indeterminate);
     assert!((moving.t - 0.25).abs() < 1e-4);
     let wrapped = dart_pose(a, b, 31., 29., 0., 1.15 * 1.25, true).unwrap();
+    assert!(wrapped.indeterminate);
     assert!((wrapped.t - 0.25).abs() < 1e-4);
     for s in [0., 0.3, 1.1] {
         let still = dart_pose(a, b, 31., 29., 0., s, false).unwrap();
+        assert!(still.indeterminate);
         assert_eq!(still.t, 0.5);
         assert!((still.pos.0 - 151.).abs() < 1e-4);
     }
+    let nan = dart_pose(a, b, 31., 29., f32::NAN, 0., false).unwrap();
+    assert!(nan.indeterminate && nan.t == 0.5);
     assert!(dart_pose((0., 0.), (71.9, 0.), 31., 29., 0.5, 0., true).is_none());
     assert!(dart_pose((0., 0.), (0., 0.), 31., 29., 0.5, 0., true).is_none());
     assert!(dart_pose((0., 0.), (72., 0.), 31., 29., 0.5, 0., true).is_some());
@@ -942,11 +990,7 @@ impl Ui {
         let starting = air && !self.demo && radio == Some("starting");
         let transferring = self.state.devices.iter().any(nearby::transferring);
         let listening = ready && self.state.online && win.is_window_active() && hint.is_none();
-        let animate = (listening || transferring) && mode == 0 && !self.still && {
-            use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
-            let hwnd = placement::handle(win) as _;
-            unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 }
-        };
+        let animate = (listening || transferring) && mode == 0 && !self.still && window_visible(win);
         let (fade, clock) = self.scene.sample(now, mode, animate, self.still);
         if fade < 1. {
             d = d.top(px(8. * (1. - fade))).opacity(fade);
@@ -1027,6 +1071,8 @@ impl Ui {
                     done.then_some(GREEN),
                 ));
             }
+            let solo_transferring = self.state.devices.len() == 1
+                && self.state.devices.first().is_some_and(nearby::transferring);
             d = d
                 .child(if let Some(art) = picture {
                     art.centred(x, y, look.hub_size)
@@ -1040,7 +1086,7 @@ impl Ui {
                     )
                     .opacity((t / 0.2).min(1.))
                 })
-                .when(!empty, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
+                .when(!empty && !solo_transferring, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
             if starting {
                 let turn = if self.still || !win.is_window_active() {
                     0.

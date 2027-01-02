@@ -190,12 +190,15 @@ impl Ui {
             let progress = track.map_or(0., |t| t.value(receiving, !animated));
             let is_transferring = transferring(p);
             let status=peer_status(p).into_owned();
-            if animated
-                && ((radar
-                    && (waiting && offer < 2.4
-                        || age < 0.2
-                        || is_transferring))
-                    || track.is_some_and(motion::Peer::moving))
+            let pulse_dart = animated
+                && radar
+                && is_transferring
+                && !(progress > 0.)
+                && super::radar::window_visible(win);
+            if pulse_dart
+                || animated
+                    && ((radar && (waiting && offer < 2.4 || age < 0.2))
+                        || track.is_some_and(motion::Peer::moving))
             {
                 win.request_animation_frame()
             }
