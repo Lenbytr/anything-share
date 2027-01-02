@@ -444,8 +444,12 @@ async fn drive(
                             if let Some(editor)=owner.nav.editor.as_ref().filter(|_|owner.nav.tab==Some(i)) {
                                 login=None;
                                 editor.update(cx,|pane,cx|{
-                                    if i==2 {pane.open_login(false,false,w,cx)} else {pane.xiaomi_begin(cx)}
-                                    l.send(Action::LoginRequest(id, "dispatched"));
+                                    if i==2 {
+                                        pane.open_login(false,false,w,cx);
+                                        l.send(Action::LoginRequest(id, "dispatched"));
+                                    } else {
+                                        l.send(Action::LoginRequest(id, "cancelled"));
+                                    }
                                     cx.notify();
                                 });
                             }

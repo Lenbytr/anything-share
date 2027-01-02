@@ -707,7 +707,7 @@ mod tests {
     }
     #[test]
     fn linked_batch_rejects_duplicates_and_stale_selection() {
-        let mut peers:Vec<_>=(0..3).map(|i|json!({"generation":format!("g{i}"),"id":format!("p{i}"),"name":"Same","protocol":format!("proto{i}")})).collect();
+        let peers:Vec<_>=(0..3).map(|i|json!({"generation":format!("g{i}"),"id":format!("p{i}"),"name":"Same","protocol":format!("proto{i}")})).collect();
         let mut group = Group::new("Tablet".into());
         group.entries = peers[..2].iter().map(Entry::capture).collect();
         let mut book = Book {

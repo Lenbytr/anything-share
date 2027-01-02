@@ -858,7 +858,7 @@ impl Ui {
 
 #[cfg(test)]
 mod tests {
-    use super::{builtins, id, json, mix, Palette, BG, EDGE, ON_ACCENT, TEAL};
+    use super::{builtins, id, json, mix, Palette, EDGE, ON_ACCENT, TEAL};
     #[test]
     fn floating_panel_follows_all_builtin_palettes() {
         let mut s = crate::live::Snapshot {
