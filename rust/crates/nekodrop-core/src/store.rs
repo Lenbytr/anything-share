@@ -132,7 +132,7 @@ fn strip_ascii_suffix_ignore_case<'a>(s: &'a str, suffix: &str) -> Option<&'a st
 pub struct StoreCatalog;
 
 impl StoreCatalog {
-    pub const OFFICIAL_REPO: &'static str = "zheznanohana/nekodrop-store";
+    pub const OFFICIAL_REPO: &'static str = "";
     pub const OFFICIAL: &'static str = "official";
     /// Maximum `.nekoplugin` package size (`PluginInstaller.MaxPackageBytes`, 512 MiB).
     pub const MAX_PACKAGE_BYTES: u64 = 512 * 1024 * 1024;
@@ -465,7 +465,11 @@ impl StoreCatalog {
     }
 
     /// Builds the official store submission issue URL for `manifest` and its package `sha256`.
+    /// Returns an empty string when no official store repository is configured.
     pub fn submit_url(manifest: &PluginManifest, sha256: &str) -> String {
+        if Self::OFFICIAL_REPO.is_empty() {
+            return String::new();
+        }
         fn percent_encode(s: &str) -> String {
             let mut out = String::with_capacity(s.len());
             for &b in s.as_bytes() {
@@ -536,6 +540,9 @@ impl StoreCatalog {
         let mut entries = Vec::new();
         let mut themes = Vec::new();
         let mut problems = Vec::new();
+        if Self::OFFICIAL_REPO.is_empty() && repos.is_empty() {
+            return (entries, themes, problems);
+        }
         let Ok(http) = updater::build_http_client(Duration::from_secs(20), "nekodrop-store") else {
             problems.push(L::t("store.online.unreachable"));
             return (entries, themes, problems);
@@ -544,28 +551,30 @@ impl StoreCatalog {
         let raw_prefix = raw_base.trim_end_matches('/');
         let api_prefix = api_base.trim_end_matches('/');
 
-        let index_url = format!("{raw_prefix}/{}/main/index.json", Self::OFFICIAL_REPO);
-        let sig_url = format!("{raw_prefix}/{}/main/index.json.sig", Self::OFFICIAL_REPO);
-        let index = fetch_small_bytes(&http, &index_url, true).await;
-        let sig = fetch_small_bytes(&http, &sig_url, true).await;
+        if !Self::OFFICIAL_REPO.is_empty() {
+            let index_url = format!("{raw_prefix}/{}/main/index.json", Self::OFFICIAL_REPO);
+            let sig_url = format!("{raw_prefix}/{}/main/index.json.sig", Self::OFFICIAL_REPO);
+            let index = fetch_small_bytes(&http, &index_url, true).await;
+            let sig = fetch_small_bytes(&http, &sig_url, true).await;
 
-        match (index, sig) {
-            (None, _) => problems.push(L::t("store.online.unreachable")),
-            (Some(_), None) => problems.push(L::t("store.online.badSignature")),
-            (Some(idx), Some(sig_bytes)) => {
-                let sig_text = String::from_utf8_lossy(&sig_bytes);
-                if !Self::verify(&idx, &sig_text, None) {
-                    problems.push(L::t("store.online.badSignature"));
-                } else {
-                    let text = String::from_utf8_lossy(&idx);
-                    Self::experiment_entries(&text, Self::OFFICIAL,experiments);
-                    match Self::parse_index(&text, Self::OFFICIAL, true, &mut problems) {
-                        Ok(parsed) => entries.extend(parsed),
-                        Err(e) => problems.push(e.to_string()),
-                    }
-                    match Self::parse_themes(&text, Self::OFFICIAL, true, &mut problems) {
-                        Ok(parsed) => themes.extend(parsed),
-                        Err(e) => problems.push(e.to_string()),
+            match (index, sig) {
+                (None, _) => problems.push(L::t("store.online.unreachable")),
+                (Some(_), None) => problems.push(L::t("store.online.badSignature")),
+                (Some(idx), Some(sig_bytes)) => {
+                    let sig_text = String::from_utf8_lossy(&sig_bytes);
+                    if !Self::verify(&idx, &sig_text, None) {
+                        problems.push(L::t("store.online.badSignature"));
+                    } else {
+                        let text = String::from_utf8_lossy(&idx);
+                        Self::experiment_entries(&text, Self::OFFICIAL, experiments);
+                        match Self::parse_index(&text, Self::OFFICIAL, true, &mut problems) {
+                            Ok(parsed) => entries.extend(parsed),
+                            Err(e) => problems.push(e.to_string()),
+                        }
+                        match Self::parse_themes(&text, Self::OFFICIAL, true, &mut problems) {
+                            Ok(parsed) => themes.extend(parsed),
+                            Err(e) => problems.push(e.to_string()),
+                        }
                     }
                 }
             }
@@ -854,8 +863,8 @@ mod tests {
     #[test]
     fn normalize_repo_variants() {
         assert_eq!(
-            normalize_repo("https://github.com/zheznanohana/nekodrop-store.git/"),
-            Some("zheznanohana/nekodrop-store".into())
+            normalize_repo("https://github.com/owner/repo.git/"),
+            Some("owner/repo".into())
         );
         assert_eq!(normalize_repo("owner/repo"), Some("owner/repo".into()));
         assert_eq!(normalize_repo("../escape"), None);
@@ -1043,8 +1052,8 @@ mod tests {
               {{ "manifest": {V2_PLUGIN_JSON}, "download": "https://github.com/x/y/releases/download/t/a.nekoplugin", "sha256": "{a64}", "size": 10 }}
             ], "themes": [
               {{ "type": "theme", "id": "sakura", "name": "Sakura", "author": "someone", "version": "1.0",
-                 "preview": "https://raw.githubusercontent.com/zheznanohana/nekodrop-store/main/themes/sakura/preview.png",
-                 "download": "https://raw.githubusercontent.com/zheznanohana/nekodrop-store/main/themes/sakura/sakura.nekotheme",
+                 "preview": "https://raw.githubusercontent.com/owner/store/main/themes/sakura/preview.png",
+                 "download": "https://raw.githubusercontent.com/owner/store/main/themes/sakura/sakura.nekotheme",
                  "sha256": "{c64}", "size": 1234 }},
               {{ "type": "theme", "id": "Bad Id", "name": "x", "download": "https://a/b", "sha256": "{c64}" }},
               {{ "type": "theme", "id": "insecure", "name": "x", "download": "http://a/b", "sha256": "{c64}" }},

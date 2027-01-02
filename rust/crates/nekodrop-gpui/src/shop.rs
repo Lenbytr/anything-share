@@ -585,7 +585,7 @@ impl Ui {
                 SUB,
             ))
             .child(click(button(414.,60.+hint_h,106.,28.,match L::code() {"zh"=>"开发文档","zh-Hant"=>"開發文件","ja"=>"開発ガイド","ko"=>"개발 문서","es"=>"Guía de API","fr"=>"Guide API","ru"=>"API плагинов","uk"=>"API плагінів","th"=>"เอกสารนักพัฒนา","ar"=>"دليل المطور","tr"=>"Geliştirici belgeleri",_=>"Developer docs"},false),
-               128810,cx,|_,_,cx|cx.open_url("https://github.com/zheznanohana/nekodrop-store/blob/main/DEVELOPERS.md")));
+               128810,cx,|_,_,cx|cx.open_url("https://github.com/Lenbytr/anything-share/blob/main/docs/MODULE-GUIDE.md")));
         let mut y = 16. + header_h + 10.;
         let sources = strings(&self.prefs.installed["sources"]);
         d = d
@@ -601,7 +601,7 @@ impl Ui {
                 31.,
                 y + 22.,
                 400.,
-                format!("{} · zheznanohana/nekodrop-store", L::t("store.source.title")),
+                L::t("store.source.title"),
                 13.,
                 INK,
             )));
@@ -635,7 +635,8 @@ impl Ui {
                             return;
                         };
                         let mut next = strings(&s.prefs.installed["sources"]);
-                        if repo.eq_ignore_ascii_case(StoreCatalog::OFFICIAL_REPO)
+                        if (!StoreCatalog::OFFICIAL_REPO.is_empty()
+                            && repo.eq_ignore_ascii_case(StoreCatalog::OFFICIAL_REPO))
                             || next.iter().any(|v| v.eq_ignore_ascii_case(&repo))
                         {
                             s.prefs.message = L::t("store.source.exists");
