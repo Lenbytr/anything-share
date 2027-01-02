@@ -771,7 +771,9 @@ pub(super) async fn exercise(
     assert!(report.contains("CurrentBuildNumber") && report.contains("本次会话的操作和结果"));
     assert!(report.contains("localsend") && report.contains("GetIfTable2"));
     assert!(!report.contains("初步判断") && !report.contains("NetCfgInstanceId"));
-    assert!(brief["next"].as_str().unwrap().contains("1137780084"));
+    let next = brief["next"].as_str().unwrap();
+    assert!(next.contains("https://github.com/Lenbytr/anything-share/issues"));
+    assert!(!next.contains("1137780084") && !next.contains("QQ"));
     assert!(parse(call("diagnose",json!({})))["initial_analysis"]["check"].is_string());
     let params = json!({"protocol":"localsend"});
     let patch = json!({"protocol":"localsend","values":{"fileRead":87,"receiveCopy":43}});
