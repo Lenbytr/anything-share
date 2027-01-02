@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nekodrop.studiozhe.com/">Офіційний сайт</a> · <a href="../../../../releases/latest">Завантажити</a> · <a href="../ARCHITECTURE.md">Архітектура</a> · <a href="../COMPATIBILITY.md">Сумісність карт</a> · <a href="#адаптація-вашої-wi-fi-карти">Адаптувати карту</a> · <a href="../SPONSOR.md">Субсидії на залізо</a> · <a href="../../CHANGELOG.md">Історія змін</a>
+  <a href="https://github.com/Lenbytr/anything-share">GitHub</a> · <a href="../../../../releases/latest">Завантажити</a> · <a href="../ARCHITECTURE.md">Архітектура</a> · <a href="../COMPATIBILITY.md">Сумісність карт</a> · <a href="#адаптація-вашої-wi-fi-карти">Адаптувати карту</a> · <a href="../../CHANGELOG.md">Історія змін</a>
 </p>
 
 <p align="center">
@@ -32,9 +32,9 @@
   <img alt="protocols" src="../badges/protocols.svg">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
-  <a href="#спільнота"><img alt="QQ Group 1137780084" src="https://img.shields.io/badge/QQ%20Group-1137780084-6366f1?style=flat&labelColor=18181b&logo=qq&logoColor=white"></a>
+  <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
-  <a href="#підтримати-проєкт"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-Buy%20Me%20a%20Coffee%20%7C%20Afdian-6366f1?style=flat&labelColor=18181b&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md"><img alt="Privacy" src="https://img.shields.io/badge/Privacy-Local--first-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
 </p>
 
@@ -60,7 +60,7 @@
 </p>
 
 > [!CAUTION]
-> **Попередження про віруси / шкідливе ПЗ**: **ЄДИНИМИ** офіційними джерелами завантаження NekoDrop є [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) та офіційний сайт **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** — **жодних інших офіційних сайтів чи сторонніх дзеркал НЕМАЄ**. **`neko-drop.com` — підроблений шкідливий сайт, що поширює віруси/трояни** (його 67 МБ архів `NekoDrop.v0.1.1.zip` підміняє інсталятор і змушує обійти SmartScreen та надати права адміністратора) — **НІ В ЯКОМУ РАЗІ нічого звідти не завантажуйте та не запускайте!**
+> **Попередження про безпеку**: Отримуйте `anything-share` лише з [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) або збирайте з вихідного коду та перевіряйте контрольну суму SHA-256 перед запуском. **`neko-drop.com` — підроблений шкідливий сайт, що поширює віруси/трояни** — **НІ В ЯКОМУ РАЗІ нічого звідти не завантажуйте та не запускайте!**
 >
 > **Остерігайтеся шкідливих команд в Issues**: Зловмисники постійно публікують у коментарях Issues шкідливі команди/скрипти під виглядом виправлень. Хоча наш GitHub Action автоматично видаляє їх, будьте пильними — **ніколи не запускайте невідомі команди чи підозрілі посилання з Issues!**
 
@@ -100,7 +100,7 @@
 - **До 74,6 МБ/с напряму:** нативний Rust-рушій AirDrop v3 передав файл 846 МБ на швидкості **74,6 МБ/с** (~на 30% швидше). Підтверджені результати: **53 МБ/с** в обидва боки на Intel AX201 (0 втрат), **~48 МБ/с** на MediaTek MT7922 та **25,8 МБ/с** крос-канальний одночасний прийом / **~32 МБ/с** A-MPDU надсилання на Intel BE200 Wi-Fi 7 ([тести](#швидкість)).
 - **Wi-Fi залишається онлайн + 100% user-mode без драйверів ядра:** **одночасний режим** на Intel і MediaTek (MT7902 / MT7925 / MT7922 / MT7920) зі збереженням оригінальної MAC-адреси. Побудовано на UMDF-проксі й 5 C / C++ user-mode бекендах — **не потрібно вимикати Secure Boot або вмикати Test Signing**, повернення штатного Wi-Fi в один клік.
 - **Зручність на рівні системи:** пункт першого рівня в контекстному меню Провідника Windows 11 (**Надіслати через nekodrop**), плаваюче вікно біля краю екрана (перетягування файлів, URL і веб-зображень на один чи кілька пристроїв), вставка `Ctrl+V` (файли / скриншоти / текст), панель «Поділитися» Windows і автосортування отриманих файлів за типом.
-- **Модульний магазин плагінів + пісочниця AppContainer:** усі протоколи окрім AirDrop вмикаються за потреби. Підтримка [офіційного магазину](https://github.com/zheznanohana/nekodrop-store) (підпис індексу ECDSA P-256) та розширень `ui-bar` / `ui-menu`; сторонні модулі ізольовані в **Windows AppContainer**. Інтерфейс **9 мовами** з миттєвим перемиканням.
+- **Модульна архітектура + пісочниця AppContainer:** усі протоколи окрім AirDrop вмикаються за потреби (типовий зовнішній магазин вимкнено в `anything-share`); сторонні модулі ізольовані в **Windows AppContainer**. Інтерфейс **9 мовами** з миттєвим перемиканням.
 - **Розширені опції та автообслуговування:** опційні **Wi-Fi 6 (HE)** і прискорення тракту даних на Intel (156–200 Мбіт/с), автооновлення Stable / Preview (дзеркала GitHub + SHA-256) і watchdog служби.
 
 ## Поточна архітектура
@@ -195,7 +195,7 @@
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · 80001EAC</sub> | На вимогу | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>[#743](https://github.com/zheznanohana/nekodrop/issues/743)</sub> |
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · E0E617AA</sub> | Одночасно / На вимогу 🧪 | <img src="../badges/tier-silver.png" alt="Silver" height="24"> |
 
-**[Підтримка та тести ↗](https://nekodrop.studiozhe.com/cards/?lang=uk)** · Підтримується / У роботі / Без підтримки · 2026-12-26
+**Підтримка та тести** · Підтримується / У роботі / Без підтримки · 2026-12-26
 <!-- cards:end -->
 
 > **Підвищення та пониження:** Карта підвищується у рівні (Bronze → Silver → Gold → Platinum → Diamond) після підтвердження діагностичним звітом та вимірами швидкості; у разі серйозних невиправлених регресій рівень може бути знижено.
@@ -229,7 +229,7 @@
 > **Відмова від відповідальності:** Встановлення та використання nekodrop передбачає заміну або перехоплення драйвера Wi-Fi адаптера та системних мережевих компонентів, що несе ризик збоїв Wi-Fi, конфліктів драйверів або інших системних проблем. **Наполегливо рекомендується створити точку відновлення Windows перед встановленням або оновленням** (Пуск → «Створення точки відновлення» → увімкнути захист для системного диска → «Створити») та зробити резервну копію важливих даних. Програма надається «як є», без жодних гарантій; ви використовуєте її на власний ризик.
 
 1. Вимоги: **Windows 10 2004+ / Windows 11 x64**, підтримувана Wi-Fi карта, увімкнений Bluetooth.
-2. Завантажте `nekodrop-<version>-setup.exe` із **[Releases](../../../../releases/latest)** або з офіційного сайту **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** та запустіть. *(Інсталятор `v3.3+` важить лише **~19 МБ** і під час першого встановлення завантажує тільки прошивку вашої Wi-Fi карти з перевіркою SHA-256. Підписано через SignPath — наразі тестовий сертифікат, див. [політику підпису](../CODE-SIGNING.md); якщо з'явиться Windows SmartScreen, натисніть **Докладніше → Все одно виконати**. Докладніше в [політиці конфіденційності](../PRIVACY.md).)*
+2. Завантажте інсталятор із **[Releases](../../../../releases/latest)** або зберіть із вихідного коду. *(Перевірте SHA-256 перед запуском; підпис коду в `anything-share` ще не налаштовано, див. [політику підпису](../CODE-SIGNING.md) та [політику конфіденційності](../anything-share/PRIVACY.md).)*
 3. Натисніть на фіолетового котика в треї та увімкніть **Дозволити прийом**. На iPhone виберіть AirDrop **Для всіх на 10 хвилин** (або увійдіть в Apple ID для режиму **Лише контакти**).
 4. Щоб увімкнути **OPPO Share**, **Xiaomi Share**, **Quick Share**, **Huawei Share**, **LocalSend** або **Правила релею**, відкрийте **Налаштування → Обмін і релей**. (Починаючи з preview 2.7.4 чиста інсталяція включає лише AirDrop: спершу увімкніть потрібний модуль у **Налаштування → Плагіни**; при оновленні все зберігається.)
 
@@ -263,7 +263,7 @@
 
 ## Спільнота
 
-Приєднуйтесь до групи користувачів nekodrop у QQ для спілкування та обміну логами тестів: **1137780084**
+Повідомити про проблему або поділитися результатами тестів можна в GitHub Issues: <https://github.com/Lenbytr/anything-share/issues>
 
 Посилання на спільноту: [LINUX DO](https://linux.do/).
 
@@ -276,7 +276,7 @@
 Пожертви насамперед спрямовуються на субсидування купівлі Wi-Fi карт для контриб'юторів спільноти, які портують і тестують нові адаптери на реальному залізі. Правила та всі записи надходжень/виплат публікуються у **[Програмі субсидування обладнання та відкритому звіті](../SPONSOR.md)**.
 
 <a href="https://buymeacoffee.com/nanohana"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-nanohana-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
-<a href="https://afdian.com/a/nanohana"><img alt="Afdian" src="https://img.shields.io/badge/Afdian-nanohana-946ce6?style=for-the-badge"></a>
+<!-- upstream sponsorship link removed -->
 
 ## Ліцензія
 
@@ -286,7 +286,7 @@
 
 - **Незалежний проєкт і торговельні марки**: nekodrop — незалежний проєкт із відкритим вихідним кодом, не пов'язаний і не схвалений Apple, Microsoft, Google, Huawei, Xiaomi, OPPO, vivo, Honor, Intel, MediaTek, Realtek чи іншими виробниками. AirDrop, iPhone, iPad і Mac — торговельні марки Apple Inc.; Windows — торговельна марка Microsoft Corporation; Intel — торговельна марка Intel Corporation; Quick Share, Huawei Share, Xiaomi Share, LocalSend та інші назви належать їхнім правовласникам і згадуються лише для опису сумісності.
 - **Сумісність і дотримання законів**: Проєкт створено виключно на основі публічних open-source драйверів, відкритих матеріалів і досліджень сумісності; він не містить конфіденційного коду чи документації під NDA. Користувач самостійно відповідає за дотримання місцевих правил використання радіочастот і законодавства.
-- **Опціональні облікові записи, плагіни та джерела завантаження**: Опціональний вхід (наприклад, «Лише для контактів») вмикається добровільно й працює локально напряму з офіційними сервісами; проєкт не збирає, не зберігає й не ретранслює облікові дані чи файли. Сторонні плагіни, теми та будь-які збірки поза офіційними [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) або офіційним сайтом [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/) є виключною відповідальністю їхніх авторів і не пов'язані з цим проєктом.
+- **Опціональні облікові записи, плагіни та джерела завантаження**: Опціональний вхід (наприклад, «Лише для контактів») вмикається добровільно й працює локально напряму з офіційними сервісами; проєкт не збирає, не зберігає й не ретранслює облікові дані чи файли. Сторонні плагіни, теми та будь-які збірки поза [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) є виключною відповідальністю їхніх авторів і не пов'язані з цим проєктом.
 - **Без гарантій**: Під час роботи nekodrop тимчасово перебирає керування Wi-Fi адаптером через user-mode проксі. Це експериментальне ПЗ, яке надається «як є» (AS IS) за ліцензією GPL-2.0 без жодних гарантій; усі ризики збоїв мережі, нестабільності системи чи втрати даних користувач бере на себе.
 
 ## Учасники

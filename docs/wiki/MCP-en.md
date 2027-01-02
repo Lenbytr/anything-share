@@ -85,7 +85,7 @@ Start with `diagnose`. Match the incident to the protocol, direction, time and s
 
 The Markdown report contains Windows build and driver fields, service and protocol states, interface counters, radio and buffer settings, event timestamps, errors, measurements and audit entries. Keep the initial assessment separate. The assistant asks “Can you file or add to a GitHub Issue?” and waits for an explicit answer.
 
-If you answer no, copy the report to the nekodrop QQ group **1137780084**. With write access, `save_report` saves a `.md` file under `%LOCALAPPDATA%\nekodrop\reports`. Press Win+R, paste the returned `notepad.exe` command and press Enter. In Notepad press Ctrl+A and Ctrl+C. Paste into the group, or drag the file into chat. Send the steps separately.
+If you answer no, save the report locally with `save_report` (writes a `.md` file under `%LOCALAPPDATA%\nekodrop\reports`). Review it for private details before deciding whether to open an issue at <https://github.com/Lenbytr/anything-share/issues>.
 
 ## Issues and PRs
 

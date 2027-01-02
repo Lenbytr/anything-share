@@ -26,7 +26,7 @@ Click the **`ⓘ` About & Updates** icon at the bottom of the left rail and expa
 - **Download source**: **Auto** (GitHub first, falling back to mirrors), **GitHub**, or **Mirror**. Pick a mirror if GitHub downloads are slow — mirrors only serve the installer, while the **SHA-256 verification hash always comes from GitHub**.
 - **Delete installer after installation**: on by default; deletes the downloaded file only after a successful install (kept if installation fails or is cancelled so you can retry).
 
-The page also puts **Check for updates**, **Release notes**, and direct links to the website, GitHub repo, Wiki, Issues, QQ group (`1137780084`), Telegram channel, License, and Credits in one place.
+The page also puts **Check for updates**, **Release notes**, and direct links to the GitHub repo, Wiki, Issues, License, and Credits in one place.
 
 ## How automatic updates work
 
@@ -43,4 +43,4 @@ The page also puts **Check for updates**, **Release notes**, and direct links to
 
 ## Installer signing
 
-Release installers receive free code signing from [SignPath Foundation](https://signpath.org), currently using SignPath's test certificate until the production certificate is issued. Until then Windows SmartScreen may still warn — click **More info → Run anyway**. Every binary is built from the open-source repo; see the [code signing policy](https://github.com/zheznanohana/nekodrop/blob/main/docs/CODE-SIGNING.md).
+Release code signing is not configured for `anything-share` yet. Local or unsigned installers may trigger a Windows SmartScreen warning; verify the source and SHA-256 checksum before running any installer. See [docs/CODE-SIGNING.md](https://github.com/Lenbytr/anything-share/blob/main/docs/CODE-SIGNING.md).

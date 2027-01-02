@@ -613,9 +613,9 @@ fn cmd_selftest() -> std::process::ExitCode {
         eprintln!("nekodrop-cli selftest failed: updater::NumericVersion");
         return std::process::ExitCode::FAILURE;
     }
-    if nekodrop_core::store::normalize_repo("https://github.com/zheznanohana/nekodrop-store.git")
+    if nekodrop_core::store::normalize_repo("https://github.com/owner/repo.git")
         .as_deref()
-        != Some("zheznanohana/nekodrop-store")
+        != Some("owner/repo")
     {
         eprintln!("nekodrop-cli selftest failed: store::normalize_repo");
         return std::process::ExitCode::FAILURE;

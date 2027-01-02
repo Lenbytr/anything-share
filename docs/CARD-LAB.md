@@ -1,6 +1,6 @@
 # 网卡适配工作台 · Card Lab
 
-[网卡等级与进展](https://nekodrop.studiozhe.com/cards/) · [English workflow](../.agents/skills/add-wifi-card/SKILL.md) · [Radio SDK](../sdk/radio/README.md) · [还原 Wi-Fi](SUPPORT.zh-CN.md)
+[网卡兼容性](COMPATIBILITY.zh-CN.md) · [English workflow](../.agents/skills/add-wifi-card/SKILL.md) · [Radio SDK](../sdk/radio/README.md) · [还原 Wi-Fi](SUPPORT.zh-CN.md)
 
 **先评估，不装驱动。** 在仓库根目录用 PowerShell，已有完整 ID 的人只需 Python 3.10+。硬件 ID 在设备管理器 → 网络适配器 → 属性 → 详细信息 → 硬件 ID 第一行。不是设备实例路径；保留 SUBSYS、REV、MI，不附序列号。
 

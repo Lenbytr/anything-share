@@ -72,8 +72,6 @@ impl PluginPlatformHooks for WinPluginPlatformHooks {
             .args([
                 "-NoProfile",
                 "-NonInteractive",
-                "-ExecutionPolicy",
-                "Bypass",
                 "-File",
             ])
             .arg(script)

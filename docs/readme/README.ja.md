@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nekodrop.studiozhe.com/">公式サイト</a> · <a href="../../../../releases/latest">ダウンロード</a> · <a href="../ARCHITECTURE.md">アーキテクチャ</a> · <a href="../COMPATIBILITY.md">対応カード一覧</a> · <a href="#wi-fi-カードを自分で対応させる">カードを対応させる</a> · <a href="../SPONSOR.md">ハードウェア補助</a> · <a href="../../CHANGELOG.md">変更履歴</a>
+  <a href="https://github.com/Lenbytr/anything-share">GitHub</a> · <a href="../../../../releases/latest">ダウンロード</a> · <a href="../ARCHITECTURE.md">アーキテクチャ</a> · <a href="../COMPATIBILITY.md">対応カード一覧</a> · <a href="#wi-fi-カードを自分で対応させる">カードを対応させる</a> · <a href="../../CHANGELOG.md">変更履歴</a>
 </p>
 
 <p align="center">
@@ -32,9 +32,9 @@
   <img alt="protocols" src="../badges/protocols.svg">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
-  <a href="#コミュニティ"><img alt="QQ Group 1137780084" src="https://img.shields.io/badge/QQ%20Group-1137780084-6366f1?style=flat&labelColor=18181b&logo=qq&logoColor=white"></a>
+  <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
-  <a href="#スポンサー"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-Buy%20Me%20a%20Coffee%20%7C%20Afdian-6366f1?style=flat&labelColor=18181b&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md"><img alt="Privacy" src="https://img.shields.io/badge/Privacy-Local--first-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
 </p>
 
@@ -60,7 +60,7 @@
 </p>
 
 > [!CAUTION]
-> **ウイルス・マルウェア警告**：NekoDrop の**公式配布元**はこのリポジトリの [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) と公式サイト **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** のみであり、**その他のサイトや非公式ミラーは一切存在しません**。**`neko-drop.com` はマルウェア／トロイの木馬を配布する悪質な偽サイトです**（67 MB の `NekoDrop.v0.1.1.zip` を配布し、SmartScreen の回避と管理者権限の許可を誘導します）。**絶対にダウンロード・実行しないでください！**
+> **セキュリティ警告**：`anything-share` は [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) またはソースコードからのビルドのみから取得し、実行前に SHA-256 を確認してください。**`neko-drop.com` はマルウェア／トロイの木馬を配布する悪質な偽サイトです**。**絶対にダウンロード・実行しないでください！**
 >
 > **Issues 欄の悪質なコマンドに注意**：最近、Issues のコメント欄で解決策を装った悪質なコマンド／スクリプトが繰り返し投稿されています。GitHub Action で自動削除する対策を入れていますが、**見知らぬアカウントが投稿した不審なコマンドやリンクは絶対に実行・ダウンロードしないでください！**
 
@@ -100,7 +100,7 @@
 - **最大 74.6 MB/s の高速ダイレクト転送**：v3 ネイティブ Rust AirDrop エンジンで 846 MB ファイルを **74.6 MB/s** 実測（旧エンジン比 約 30% 高速）。Intel AX201 双方向 53 MB/s（ドロップ 0）、MediaTek MT7922 **約 48 MB/s**、Intel BE200（Wi-Fi 7）異チャネル同時受信 25.8 MB/s・A-MPDU 送信 **約 32 MB/s**（[ベンチマーク](#速度)）。
 - **Wi-Fi 同時接続＆純ユーザーモード**：Intel と MediaTek（MT7902 / MT7925 / MT7922 / MT7920）で**同時接続モード**に対応し、元の MAC アドレスを維持したまま Wi-Fi と AirDrop を両立。UMDF レジスタプロキシと 5 つの C / C++ 無線バックエンドにより、**セキュアブート無効化やテスト署名モード不要**でワンクリック復旧が可能です。
 - **OS 標準のように自然な操作感**：Windows 11 エクスプローラ第一階層右クリック（**nekodrop で送信**）、画面端ドロップウィンドウ（ファイル・URL・Web 画像を 1 台または複数台へ送信）、`Ctrl+V` 貼り付け送信（ファイル / スクショ / テキスト）、Windows 共有シート連携、ファイル種別ごとの自動フォルダ仕分け。
-- **モジュラープラグイン商店 + AppContainer サンドボックス**：AirDrop 以外のプロトコルはオンデマンドで有効化可能。[公式プラグインストア](https://github.com/zheznanohana/nekodrop-store)（ECDSA P-256 署名検証）と `ui-bar` / `ui-menu` 拡張に対応し、サードパーティ製モジュールは Windows **AppContainer サンドボックス**内で隔離実行されます。**9 言語 UI** を即時切替可能。
+- **モジュラー構造 + AppContainer サンドボックス**：AirDrop 以外のプロトコルはオンデマンドで有効化可能（既定の上流ストアは `anything-share` では無効化済み）。サードパーティ製モジュールは Windows **AppContainer サンドボックス**内で隔離実行されます。**9 言語 UI** を即時切替可能。
 - **高度な実験機能と自動保守**：Intel 同時接続時の **Wi-Fi 6 (HE)** と **データプレーン高速化**（下り 156–200 Mbps 実測）、Stable / Preview 切替対応の自動アップデータ（GitHub ミラー・SHA-256 検証）、サービス自動復旧を搭載し、実験機能はすべて既定オフです。
 
 ## 現在のアーキテクチャ
@@ -195,7 +195,7 @@
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · 80001EAC</sub> | オンデマンド | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>[#743](https://github.com/zheznanohana/nekodrop/issues/743)</sub> |
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · E0E617AA</sub> | 同時 / オンデマンド 🧪 | <img src="../badges/tier-silver.png" alt="Silver" height="24"> |
 
-**[対応状況と実測記録 ↗](https://nekodrop.studiozhe.com/cards/?lang=ja)** · 対応済み / 対応中 / 未対応 · 2026-12-26
+**対応状況と実測記録** · 対応済み / 対応中 / 未対応 · 2026-12-26
 <!-- cards:end -->
 
 > **昇格と降格：** 該当基準を満たす実機診断レポートと速度計測を提出すれば昇格（Bronze → Silver → Gold → Platinum → Diamond）します。深刻なリグレッションが長期未修正の場合は降格されることがあります。
@@ -229,7 +229,7 @@
 > **免責事項：** nekodrop のインストールおよび使用では Wi-Fi カードのドライバやシステムネットワークコンポーネントを置き換え・制御するため、Wi-Fi の不具合、ドライバ競合、その他のシステムトラブルが生じる可能性があります。**インストールやアップグレードの前に、Windows のシステム復元ポイントを作成することを強く推奨します**（スタートメニューで「復元ポイントの作成」を検索 → システムドライブの保護を有効化 →「作成」をクリック）あわせて重要データのバックアップも行ってください。本ソフトウェアは「現状のまま」無保証で提供され、利用に伴うリスクおよび損害は利用者自身の責任となります。
 
 1. 動作要件：**Windows 10 2004+ / Windows 11 x64**、対応 Wi-Fi カード、Bluetooth 有効化。
-2. **[Releases](../../../../releases/latest)** または公式サイト **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** から `nekodrop-<version>-setup.exe` をダウンロードして実行します。（`v3.3+` のインストーラーは約 **19 MB** で、初回インストール時にカード別 Wi-Fi ファームウェアを SHA-256 検証付きで取得します。SignPath による署名付き（現在はテスト証明書、[コード署名ポリシー](../CODE-SIGNING.md)）；SmartScreen が表示された場合は **「詳細情報」→「実行」** を選択してください。詳細は[プライバシー説明](../PRIVACY.md)を参照）
+2. **[Releases](../../../../releases/latest)** から取得するかソースからビルドして実行します。（実行前に SHA-256 を確認してください。`anything-share` ではコード署名は未設定です。[コード署名ポリシー](../CODE-SIGNING.md)・[プライバシー説明](../anything-share/PRIVACY.md)を参照）
 3. タスクトレイの紫の猫アイコンをクリックして **受信を許可** をオンにし、iPhone の AirDrop を **すべての人（10分間）** に設定します（または Apple ID サインインで **連絡先のみ** を利用）。
 4. **OPPO Share**、**Xiaomi Share**、**Quick Share**、**Huawei Share**、**LocalSend**、**中継ルール** を使うには **設定 → 共有と中継** から有効にします。（プレビュー版 2.7.4 以降の新規インストールでは AirDrop のみ有効なため、先に **設定 → プラグイン** で対象モジュールを有効化してください。アップデート時は既存設定を維持します）
 
@@ -263,7 +263,7 @@
 
 ## コミュニティ
 
-実機テストの共有や相談は nekodrop ユーザー QQ グループへ：**1137780084**
+問題報告や実機テストの共有は GitHub Issues へ：<https://github.com/Lenbytr/anything-share/issues>
 
 コミュニティリンク：[LINUX DO](https://linux.do/)。
 
@@ -276,7 +276,7 @@ UI 翻訳（繁体字中国語、日本語、韓国語、フランス語、ス�
 いただいたご支援は、コミュニティ貢献者が新カードの移植・実機検証のために Wi-Fi カードを購入する費用の補助に優先的に充てられます。規約と収支履歴は **[ハードウェア補助プログラムと収支記録](../SPONSOR.md)** で公開しています。
 
 <a href="https://buymeacoffee.com/nanohana"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-nanohana-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
-<a href="https://afdian.com/a/nanohana"><img alt="Afdian" src="https://img.shields.io/badge/Afdian-nanohana-946ce6?style=for-the-badge"></a>
+<!-- upstream sponsorship link removed -->
 
 ## ライセンス
 
@@ -286,7 +286,7 @@ UI 翻訳（繁体字中国語、日本語、韓国語、フランス語、ス�
 
 - **独立プロジェクトおよび商標について**：nekodrop は独立したオープンソースプロジェクトであり、Apple、Microsoft、Google、Huawei、Xiaomi、OPPO、vivo、Honor、Intel、MediaTek、Realtek その他の端末・チップベンダーとは一切関係がなく、承認や支援も受けていません。AirDrop、iPhone、iPad、Mac は Apple Inc. の商標、Windows は Microsoft Corporation の商標、Intel は Intel Corporation の商標、Quick Share、Huawei Share、Xiaomi Share、LocalSend 等の名称は各権利者に帰属します（互換性説明のためのみ記載）。
 - **相互運用研究と法令遵守**：本プロジェクトは公開済みのオープンソースドライバ・公開プロトコル情報・相互運用性研究のみに基づいて開発されており、秘密保持契約（NDA）下の非公開コードや内部資料は一切含みません。利用者は居住地域の電波法・ネットワーク関連法令を遵守してください。
-- **任意アカウント・プラグイン・配布元の境界**：「連絡先のみ」などの任意サインイン機能は利用者の選択によりローカル端末から公式サービスへ直接接続するものであり、本プロジェクトが認証情報や転送ファイルを収集・保存・中継することはありません。サードパーティ製プラグイン・テーマ、および本リポジトリの [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) および公式サイト [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/) 以外から配布されたバイナリはすべて各提供者の責任であり、本プロジェクトとは無関係です。
+- **任意アカウント・プラグイン・配布元の境界**：「連絡先のみ」などの任意サインイン機能は利用者の選択によりローカル端末から公式サービスへ直接接続するものであり、本プロジェクトが認証情報や転送ファイルを収集・保存・中継することはありません。サードパーティ製プラグイン・テーマ、および本リポジトリの [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) 以外から配布されたバイナリはすべて各提供者の責任であり、本プロジェクトとは無関係です。
 - **無保証**：nekodrop は動作中にユーザーモードプロキシ経由で Wi-Fi アダプタを一時的に制御する実験的ソフトウェアであり、GPL-2.0 に基づき無保証（AS IS）で提供されます。利用に伴う通信断、システム不具合、データ損失、互換性問題等のリスクはすべて利用者の自己責任となります。
 
 ## コントリビューター

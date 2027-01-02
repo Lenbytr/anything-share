@@ -381,11 +381,6 @@ pub const ICONS: [(&str, char); 53] = [
     ("radioOn", '\u{eccb}'),
     ("radioOff", '\u{ecca}'),
 ];
-/// The same glyphs as text, for `icon`, which takes a static string.
-pub fn glyph_text(index: usize) -> &'static str {
-    static TEXT: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    &TEXT.get_or_init(|| ICONS.iter().map(|(_, c)| c.to_string()).collect())[index]
-}
 pub fn glyph(name: &str) -> Option<char> {
     ICONS
         .iter()
@@ -529,19 +524,6 @@ pub fn card_trim() -> f32 {
         let drop = s.drop.map_or(0., |d| d.x.abs().max(d.y.abs()));
         (stairs + drop).min(6.)
     })
-}
-/// How heavy the theme draws: 0 with the usual 1 px line around a card, 1 from
-/// 4 px on. Pixel corners and hard shadows count, for they look like more line.
-/// The wordmark follows it, so it never outweighs what is around it.
-pub fn weight() -> f32 {
-    let line = get(Part::Card).map_or(1., |s| {
-        let border = s.border.map_or(1., |b| b.iter().sum::<f32>() / 4.);
-        let stairs = if skin::user_radius().is_none() { s.step * f32::from(s.steps) } else { 0. };
-        let shadow = s.drop.filter(|d| d.blur == 0.)
-            .map_or(0., |d| (d.x.abs() + d.y.abs()) / 4. * d.alpha);
-        border + stairs + shadow
-    });
-    ((line - 1.) / 3.).clamp(0., 1.)
 }
 /// `None` keeps the standard soft shadow of a popup.
 pub fn popup_shadow(fade: f32) -> Option<Vec<BoxShadow>> {
@@ -964,25 +946,6 @@ mod tests {
             assert!(popup_shadow(1.).is_none() && window_art(10., 10.).is_none());
             assert!(icon_art("\u{e713}", 0., 0., 14., INK).is_none());
         });
-    }
-    #[::core::prelude::v1::test]
-    fn the_wordmark_weighs_as_much_as_the_lines_around_it() {
-        let weight = |shape: Value| {
-            let mut out = 0.;
-            with(json!({"id":"t","shape":shape}), || out = weight());
-            out
-        };
-        // Built-in looks and thin borders keep the light word.
-        assert_eq!(weight(json!({})), 0.);
-        assert_eq!(weight(json!({"card":{"border":0}})), 0.);
-        assert_eq!(weight(json!({"card":{"border":1}})), 0.);
-        assert_eq!(weight(json!({"card":{"border":2.5}})), 0.5);
-        // A pixel theme: 2 px of border and 2 px of stairs.
-        assert_eq!(weight(json!({"all":{"corner":"step","step":2,"steps":1},"card":{"border":2}})), 1.);
-        assert_eq!(weight(json!({"card":{"border":8}})), 1.);
-        // A thin border over a hard shadow lies in between.
-        let hard = weight(json!({"card":{"border":1,"shadow":{"x":2,"y":3,"blur":0,"color":"#000000","opacity":0.84}}}));
-        assert!((0.3..0.4).contains(&hard), "{hard}");
     }
     #[::core::prelude::v1::test]
     fn one_bad_field_does_not_cost_the_rest() {

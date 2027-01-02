@@ -32,7 +32,7 @@ runs the same skill end to end in Claude Code.
 
 The Rust service selects a profile and constructs the daemon launch in [radio_backends.rs](../rust/crates/nekodrop-service/src/radio_backends.rs). The C# service remains a parity reference. Capability flags, firmware and bus-specific binding must agree; never force a card by marketed name.
 
-当前服务以 Rust 为准，C# 用于一致性验证。每个后端只声明实际支持的能力。下表是路径索引；型号、硬件 ID 和实测等级见[网卡目录](https://nekodrop.studiozhe.com/cards/)。
+当前服务以 Rust 为准，C# 用于一致性验证。每个后端只声明实际支持的能力。下表是路径索引；型号、硬件 ID 和实测等级见 [`docs/COMPATIBILITY.zh-CN.md`](COMPATIBILITY.zh-CN.md)。
 
 | Vendor backend | Chip (`ChipKind`) | Daemon | Cards | Station |
 |---|---|---|---|---|

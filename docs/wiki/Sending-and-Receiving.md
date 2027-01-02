@@ -44,7 +44,7 @@
 - 在主面板点 **粘贴** 或按 **Ctrl+V**：可直接发送剪贴板里的文件、截图、网页链接或纯文本（仅在你粘贴时读取剪贴板）。
 - 使用 **拖拽悬浮窗**（见下文）。
 
-![主面板雷达、拖放与最近收发](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![主面板雷达、拖放与最近收发](../screenshots/gpui-home.png)
 
 对方设备需要满足：亮屏解锁、AirDrop 开启、距离电脑不远。
 

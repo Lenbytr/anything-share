@@ -30,7 +30,7 @@ Wi-Fi names (SSIDs), MAC addresses, private IP addresses, your user name and com
 Download [`installer/report.ps1`](https://github.com/zheznanohana/nekodrop/blob/main/installer/report.ps1) and run it from a command prompt:
 
 ```
-powershell -ExecutionPolicy Bypass -File report.ps1
+powershell -File report.ps1
 ```
 
 It also works without nekodrop installed, to see your card model and whether it's supported.
@@ -74,4 +74,4 @@ Each chip needs its own driver port, and the developers can only port cards they
 
 ## Community
 
-- User QQ group: **1137780084** (discussion and real-hardware test reports)
+- Issues: <https://github.com/Lenbytr/anything-share/issues> (review reports for private details before sharing)

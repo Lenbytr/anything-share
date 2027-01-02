@@ -1,6 +1,6 @@
 # 支持的网卡与适配新网卡
 
-[网卡等级与适配进展](https://nekodrop.studiozhe.com/cards/) · [网卡适配工作台](CARD-LAB.md)
+[网卡兼容性](COMPATIBILITY.zh-CN.md) · [网卡适配工作台](CARD-LAB.md)
 
 [English](CARDS.md) · 简体中文 · [返回 README](readme/README.zh-CN.md)
 
@@ -18,8 +18,6 @@ nekodrop 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`�
 哪些在真机上测过，见下表。表外的网卡见[适配新网卡](#适配新网卡)。
 
 **完整跨品牌网卡兼容性文档（Intel / Realtek / MediaTek / 高通）：[docs/COMPATIBILITY.zh-CN.md](COMPATIBILITY.zh-CN.md)** · **更新日志：[CHANGELOG.md](../CHANGELOG.md)** · **底层多网卡架构：[docs/HARDWARE.md](HARDWARE.md)**
-
-**LAN-share-only 例外：** Intel Dual Band Wireless-AC 3165（`8086:3165`）不支持 AirDrop/AWDL，但可以保留 Windows 原生 Wi-Fi 驱动，通过局域网使用小米澎湃 OS 互传。详见 [AC 3165 的小米互传说明](XIAOMI-SHARE-3165.md)。
 
 当前已内置启用的网卡速览：
 
@@ -60,7 +58,7 @@ nekodrop 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`�
 
 网卡按 PCI ID 自动识别。没识别出来时，可以在 *设置 → 网卡* 里手动选择网卡和型号（只对驱动包里列出的硬件 ID 有效）。想给 nekodrop 适配新的网卡家族，见 [docs/ADDING-A-CARD.md](ADDING-A-CARD.md)。
 
-不确定自己是什么网卡，或者希望支持别的网卡？[诊断报告](SUPPORT.zh-CN.md#反馈问题诊断报告)不装 nekodrop 也能用：下载 [`installer/report.ps1`](../installer/report.ps1)，运行 `powershell -ExecutionPolicy Bypass -File report.ps1`。它会列出每块无线网卡的 PCI ID、芯片、驱动，以及 nekodrop 为什么能或不能在上面运行；欢迎贴到 [Issues](../../../issues)。已安装 nekodrop 时，运行 `NekoDropService.exe --status` 可查看匹配到的网卡档案、能力与当前驱动提供者，`NekoDropService.exe --selftest` 可在无网卡、无管理员权限下校验全部 34 个活跃网卡档案以及多后端启动参数规划。Intel 的 radio 启动时会记一行 `backend …` 日志并在每次构建时运行 `iwx_selftest`；Realtek 的 radio 构建会同步运行四项离线单测（`block_ack_test`、`reorder_buffer_test`、`outgoing_session_test`、`dma_address_test`）；`install.ps1 -SelfTest`, `restore.ps1 -SelfTest` 和 `report.ps1 -SelfTest` 也会在每次构建时于 Windows PowerShell 5.1 下运行离线自检。支持其他网卡需要做什么，见 [docs/HARDWARE.md](HARDWARE.md)（英文）。
+不确定自己是什么网卡，或者希望支持别的网卡？[诊断报告](SUPPORT.zh-CN.md#反馈问题诊断报告)不装 nekodrop 也能用：下载 [`installer/report.ps1`](../installer/report.ps1)，运行 `powershell -File report.ps1`。它会列出每块无线网卡的 PCI ID、芯片、驱动，以及 nekodrop 为什么能或不能在上面运行；欢迎贴到 [Issues](../../../issues)。已安装 nekodrop 时，运行 `NekoDropService.exe --status` 可查看匹配到的网卡档案、能力与当前驱动提供者，`NekoDropService.exe --selftest` 可在无网卡、无管理员权限下校验全部 34 个活跃网卡档案以及多后端启动参数规划。Intel 的 radio 启动时会记一行 `backend …` 日志并在每次构建时运行 `iwx_selftest`；Realtek 的 radio 构建会同步运行四项离线单测（`block_ack_test`、`reorder_buffer_test`、`outgoing_session_test`、`dma_address_test`）；`install.ps1 -SelfTest`, `restore.ps1 -SelfTest` 和 `report.ps1 -SelfTest` 也会在每次构建时于 Windows PowerShell 5.1 下运行离线自检。支持其他网卡需要做什么，见 [docs/HARDWARE.md](HARDWARE.md)（英文）。
 
 ## 适配新网卡
 

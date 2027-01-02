@@ -484,34 +484,7 @@ impl Ui {
                 ui.name = s.device_name;
                 ui.sort = s.sort_received_files
             }
-            ui.state.history = std::sync::Arc::new(TransferHistory::load(&paths.history));
-            ui.records = ui
-                .state
-                .history
-                .iter()
-                .map(|r| Record {
-                    id: r.id.clone(),
-                    peer: r.peer.clone(),
-                    name: r.name.clone(),
-                    detail: format!(
-                        "{} · {}",
-                        if r.is_sent() {
-                            L::f("hist.to", &[&r.peer])
-                        } else {
-                            L::f("hist.from", &[&r.peer])
-                        },
-                        nekodrop_core::history::TransferRecord::format_bytes(r.bytes)
-                    ),
-                    path: if r.is_link() {
-                        r.url.clone()
-                    } else {
-                        r.primary_path().into()
-                    },
-                    sent: r.is_sent(),
-                    failed: r.failed(),
-                    link: r.is_link(),
-                })
-                .collect();
+            // Transfer history is populated by the live session snapshot, never from old disk records.
         }
         ui
     }
@@ -1043,5 +1016,3 @@ mod preferences;
 mod radio;
 mod shell;
 mod wireless;
-mod xiaomi_panel;
-mod xiaomi_share;

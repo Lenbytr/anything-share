@@ -219,8 +219,8 @@ impl Default for Settings {
             discoverable: true,
             language: "auto".to_string(),
             service_id: String::new(),
-            check_updates: true,
-            preview_updates: true,
+            check_updates: false,
+            preview_updates: false,
             delete_installer_after_install: true,
             update_launch: "window".to_string(),
             update_source: "auto".to_string(),
@@ -518,8 +518,8 @@ mod tests {
         assert!(settings.discoverable);
         assert!(settings.local_send_on);
         assert!(settings.quick_share_on);
-        assert!(settings.check_updates);
-        assert!(settings.preview_updates);
+        assert!(!settings.check_updates);
+        assert!(!settings.preview_updates);
         assert!(settings.delete_installer_after_install);
         assert_eq!(settings.update_launch, "window");
         assert_eq!(settings.update_source, "auto");

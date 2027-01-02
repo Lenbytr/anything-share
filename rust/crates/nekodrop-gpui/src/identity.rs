@@ -19,7 +19,6 @@ pub struct Profile {
     pub xiaomi_mode: Option<&'static str>,
     pub installed: Value,
     pub shop: shop::Shop,
-    pub art_open: bool,
     pub busy: bool,
     pub message: String,
 }

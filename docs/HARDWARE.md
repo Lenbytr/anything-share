@@ -9,7 +9,7 @@ to add a card.
 
 Run the diagnostic report (Start menu → *nekodrop - diagnostic report*). On a
 PC without nekodrop, download [`installer/report.ps1`](../installer/report.ps1)
-and run `powershell -ExecutionPolicy Bypass -File report.ps1`; it needs no
+and run `powershell -File report.ps1`; it needs no
 nekodrop install. Without a supported card, its *Summary* names the card it
 found and its *Wi-Fi card* section lists every wireless card with its PCI ID
 (`VEN_xxxx&DEV_xxxx`), chip, driver, Device Manager problem code and why

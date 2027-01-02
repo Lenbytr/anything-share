@@ -4,7 +4,6 @@
 
 use nekodrop_transfer::names::is_sendable_url;
 use regex::Regex;
-use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -12,7 +11,6 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 
 pub const MAX_PREVIEW_BYTES: usize = 2 * 1024 * 1024;
 pub const PREVIEW_TIMEOUT: Duration = Duration::from_millis(3500);
-const BILIBILI_HEAD_MAX_BYTES: usize = 98_304;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LinkPreview {
@@ -23,11 +21,6 @@ pub struct LinkPreview {
 fn youtube_id_regex() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new(r"^[A-Za-z0-9_-]{11}$").expect("valid youtube id regex"))
-}
-
-fn bvid_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"BV[0-9A-Za-z]{10}").expect("valid bvid regex"))
 }
 
 fn meta_tag_regex() -> &'static Regex {
@@ -68,7 +61,7 @@ pub fn build_preview_client() -> reqwest::Result<reqwest::Client> {
             }
         }))
         .timeout(PREVIEW_TIMEOUT)
-        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+        .user_agent("anything-share")
         .build()
 }
 
@@ -185,165 +178,12 @@ pub async fn fetch_preview_bytes(
     .flatten()
 }
 
-/// Fetches a 16:9 cover thumbnail and video title for YouTube and Bilibili URLs
-/// within `3500 ms`, falling back silently to `existing_thumb` on offline/timeout.
-pub async fn try_fetch_link_preview(url: &str, existing_thumb: Option<&Path>) -> LinkPreview {
-    let fallback = LinkPreview {
-        title: None,
-        thumb_path: existing_thumb.map(Path::to_path_buf),
-    };
-    if !is_sendable_url(url) {
-        return fallback;
-    }
-    let Ok(parsed) = reqwest::Url::parse(url) else {
-        return fallback;
-    };
-    let Ok(client) = build_preview_client() else {
-        return fallback;
-    };
-
-    if let Some(yt_id) = try_extract_youtube_id(url) {
-        let (title, thumb) = tokio::join!(
-            fetch_youtube_title(&client, &yt_id),
-            fetch_youtube_thumb_16x9(&client, &yt_id),
-        );
-        return LinkPreview {
-            title,
-            thumb_path: thumb.or(fallback.thumb_path),
-        };
-    }
-
-    let host = parsed.host_str().unwrap_or("").to_ascii_lowercase();
-    if matches!(
-        host.as_str(),
-        "b23.tv" | "www.b23.tv" | "bilibili.com" | "www.bilibili.com" | "m.bilibili.com"
-    ) {
-        let mut target = parsed;
-        if target.set_scheme("https").is_ok() && allowed_preview_target(&target) {
-            return fetch_bilibili_preview(&client, target.as_str(), existing_thumb).await;
-        }
-    }
-
-    fallback
-}
-
-async fn fetch_youtube_title(client: &reqwest::Client, video_id: &str) -> Option<String> {
-    let oembed = format!(
-        "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={video_id}&format=json"
-    );
-    let req = client.get(oembed).build().ok()?;
-    let bytes = fetch_preview_bytes(client, req).await?;
-    let val: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
-    val.get("title")
-        .and_then(|v| v.as_str())
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(str::to_string)
-}
-
-async fn fetch_youtube_thumb_16x9(client: &reqwest::Client, video_id: &str) -> Option<PathBuf> {
-    let dir = std::env::temp_dir().join("nekodrop-previews");
-    std::fs::create_dir_all(&dir).ok()?;
-    let target = dir.join(format!("yt16x9-{video_id}.jpg"));
-    if target
-        .metadata()
-        .is_ok_and(|m| m.is_file() && m.len() > 1000)
-    {
-        return Some(target);
-    }
-    for variant in ["maxresdefault.jpg", "mqdefault.jpg"] {
-        let img_url = format!("https://i.ytimg.com/vi/{video_id}/{variant}");
-        let Ok(req) = client.get(img_url).build() else {
-            continue;
-        };
-        let Some(bytes) = fetch_preview_bytes(client, req).await else {
-            continue;
-        };
-        if bytes.len() < 1000 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
-            continue;
-        }
-        if write_atomic_preview(&target, &bytes).is_ok() {
-            return Some(target);
-        }
-    }
-    None
-}
-
-async fn fetch_bilibili_preview(
-    client: &reqwest::Client,
-    url: &str,
-    existing_thumb: Option<&Path>,
-) -> LinkPreview {
-    let fallback = LinkPreview {
-        title: None,
-        thumb_path: existing_thumb.map(Path::to_path_buf),
-    };
-    let Ok(Ok(mut resp)) = tokio::time::timeout(
-        PREVIEW_TIMEOUT,
-        client
-            .get(url)
-            .header(reqwest::header::ACCEPT_LANGUAGE, "zh-CN,zh;q=0.9,en;q=0.8")
-            .send(),
-    )
-    .await
-    else {
-        return fallback;
-    };
-    if !resp.status().is_success() {
-        return fallback;
-    }
-    let final_url = resp.url().clone();
-    let final_host = final_url.host_str().unwrap_or("").to_ascii_lowercase();
-    if !final_host.ends_with("bilibili.com") && !final_host.ends_with("b23.tv") {
-        return fallback;
-    }
-
-    let mut head_bytes = Vec::with_capacity(BILIBILI_HEAD_MAX_BYTES);
-    let _ = tokio::time::timeout(PREVIEW_TIMEOUT, async {
-        while head_bytes.len() < BILIBILI_HEAD_MAX_BYTES {
-            match resp.chunk().await {
-                Ok(Some(chunk)) => {
-                    let take = (BILIBILI_HEAD_MAX_BYTES - head_bytes.len()).min(chunk.len());
-                    head_bytes.extend_from_slice(&chunk[..take]);
-                }
-                _ => break,
-            }
-        }
-    })
-    .await;
-
-    let html = String::from_utf8_lossy(&head_bytes);
-    let title = parse_bilibili_title(&html);
-
-    let mut thumb = fallback.thumb_path;
-    if let Some(mut pic) = extract_meta_content(&html, "og:image") {
-        if pic.starts_with("//") {
-            pic = format!("https:{pic}");
-        } else if pic.get(..7).is_some_and(|s| s.eq_ignore_ascii_case("http://")) {
-            pic = format!("https://{}", &pic[7..]);
-        }
-        if let Ok(pic_uri) = reqwest::Url::parse(&pic) {
-            if allowed_preview_target(&pic_uri) && pic_uri
-                .host_str()
-                .is_some_and(|h| h.to_ascii_lowercase().ends_with(".hdslb.com"))
-            {
-                let key = bvid_regex()
-                    .find(final_url.as_str())
-                    .map(|m| m.as_str().to_string())
-                    .unwrap_or_else(|| hex::encode(Sha256::digest(pic.as_bytes()))[..12].to_string());
-                if let Some(dl) =
-                    download_preview_image(client, &pic, &format!("bili-{key}.jpg"), "https://www.bilibili.com/")
-                        .await
-                {
-                    thumb = Some(dl);
-                }
-            }
-        }
-    }
-
+/// Offline-only fallback: external link preview fetching (YouTube/Bilibili) is disabled
+/// in anything-share to prevent outbound network traffic for shared URLs.
+pub async fn try_fetch_link_preview(_url: &str, existing_thumb: Option<&Path>) -> LinkPreview {
     LinkPreview {
-        title,
-        thumb_path: thumb,
+        title: None,
+        thumb_path: existing_thumb.map(Path::to_path_buf),
     }
 }
 
@@ -406,39 +246,6 @@ fn html_unescape(s: &str) -> String {
         .replace("&quot;", "\"")
         .replace("&#39;", "'")
         .replace("&apos;", "'")
-}
-
-async fn download_preview_image(
-    client: &reqwest::Client,
-    img_url: &str,
-    file_name: &str,
-    referer: &str,
-) -> Option<PathBuf> {
-    let dir = std::env::temp_dir().join("nekodrop-previews");
-    std::fs::create_dir_all(&dir).ok()?;
-    let target = dir.join(file_name);
-    if target
-        .metadata()
-        .is_ok_and(|m| m.is_file() && m.len() > 1000)
-    {
-        return Some(target);
-    }
-    let req = client
-        .get(img_url)
-        .header(reqwest::header::REFERER, referer)
-        .build()
-        .ok()?;
-    let bytes = fetch_preview_bytes(client, req).await?;
-    if bytes.len() < 1000 {
-        return None;
-    }
-    let is_jpg = bytes[0] == 0xFF && bytes[1] == 0xD8;
-    let is_png = bytes[0] == 0x89 && bytes[1] == 0x50;
-    if !is_jpg && !is_png {
-        return None;
-    }
-    write_atomic_preview(&target, &bytes).ok()?;
-    Some(target)
 }
 
 fn write_atomic_preview(target: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -527,6 +334,20 @@ fn preview_redirects_stay_on_media_hosts() {
         ("https://www.bilibili.com:8443/", false),
     ] {
         assert_eq!(allowed_preview_target(&reqwest::Url::parse(url).unwrap()), ok);
+    }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn link_preview_returns_offline_fallback() {
+    let existing = Path::new("local-thumb.jpg");
+    for url in [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.bilibili.com/video/BV1xx411c7mD",
+    ] {
+        let out = try_fetch_link_preview(url, Some(existing)).await;
+        assert_eq!(out.title, None);
+        assert_eq!(out.thumb_path.as_deref(), Some(existing));
     }
 }
 

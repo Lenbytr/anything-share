@@ -3,12 +3,9 @@
 use super::*;
 use std::sync::Arc;
 
-mod feedback;
 const SITE: &str = "https://github.com/Lenbytr/anything-share";
 pub(super) const REPO: &str = "https://github.com/Lenbytr/anything-share";
-const QQ: &str = "";
 const GROUP: &str = "https://github.com/Lenbytr/anything-share/issues";
-const TELEGRAM: &str = "https://github.com/Lenbytr/anything-share/releases";
 
 fn url(path: &str) -> String {
     if path.starts_with("https://") {
@@ -37,6 +34,7 @@ fn landscape(accent: Rgba) -> String {
         .replace("var(--first)", &tint(accent, 0x9688eb, 0.24))
 }
 
+#[cfg(test)]
 fn cat(accent: Rgba) -> String {
     include_str!("../../../../app/assets/cat-mark.svg")
         .replace(
@@ -310,7 +308,7 @@ impl Ui {
             .child(icon(496., 24., arrow, 11., SUB));
         if !self.prefs.updates_expanded {
             let mut end = 474.;
-            for (i, key) in [(8, "set.previewUpdates"), (7, "set.checkUpdates")] {
+            for (i, key) in [(8, "set.previewUpdates")] {
                 if self.options.get(i) == Some(&true) {
                     let t = L::t(key);
                     let w = pages::measure_text(cx, &t, 11., FontWeight::NORMAL).ceil() + 3.;
@@ -341,7 +339,7 @@ impl Ui {
                 "about.bug",
                 "about.bugHint",
                 "about.bugSend",
-                Feedback,
+                Open(GROUP),
             ),
             (
                 "\u{e9d9}",
@@ -356,20 +354,6 @@ impl Ui {
                 "about.logsHint",
                 "about.capture",
                 Logs,
-            ),
-            (
-                "\u{e8bd}",
-                "about.qq",
-                "about.qqHint",
-                "about.joinQ",
-                Join(GROUP, "about.copyNumber", QQ),
-            ),
-            (
-                "\u{e724}",
-                "about.tg",
-                "about.tgHint",
-                "about.joinT",
-                Join(TELEGRAM, "about.copyLink", TELEGRAM),
             ),
         ];
         let credits = [
@@ -397,55 +381,35 @@ impl Ui {
             *top += 38.;
             let mut group = forms::Group::new();
             for &(glyph, title, hint, key, action) in rows {
-                let mut desc = L::t(hint);
-                if let Join(_, _, QQ) = action {
-                    desc = format!("{QQ} · {desc}")
-                }
+                let desc = if title == "about.bug" { GROUP.to_owned() } else { L::t(hint) };
                 let label = L::t(key);
                 let w = button_width(cx, &label);
                 let x = forms::END - w;
-                let copy = if let Join(_, key, value) = action {
-                    let name = L::t(key);
-                    Some((button_width(cx, &name), name, value))
-                } else {
-                    None
-                };
-                let width = x - 74. - copy.as_ref().map_or(0., |(w, _, _)| w + 6.);
+                let width = x - 74.;
                 let desc = thai::wrap(cx, desc, width, 12.);
                 let detail = forms::height(cx, &desc, width);
                 let h = 44. + detail;
                 let y = h / 2. - 16.;
-                let mut row = div()
+                let row = div()
                     .when(group.height > 0., |d| d.child(forms::rule(32., 0.)))
                     .child(icon(40., h / 2., glyph, 16., SUB))
                     .child(strong(txt(60., 21., width, L::t(title), 13., INK)))
-                    .child(forms::note(60., 33., width, detail, desc));
-                if let Some((width, name, value)) = copy {
-                    row = row.child(click(
-                        button(x - 6. - width, y, width, 32., name, false),
+                    .child(forms::note(60., 33., width, detail, desc))
+                    .child(click(
+                        button(x, y, w, 32., label, false),
                         id,
                         cx,
-                        move |s, _, cx| {
-                            cx.write_to_clipboard(ClipboardItem::new_string(value.into()));
-                            s.prefs.message = L::t("plugin.copied");
-                        },
+                        move |s, w, cx| action.run(s, w, cx),
                     ));
-                }
-                row = row.child(click(
-                    button(x, y, w, 32., label, matches!(action, Join(..))),
-                    id + 1,
-                    cx,
-                    move |s, w, cx| action.run(s, w, cx),
-                ));
                 group.append(h, row);
-                id += 2;
+                id += 1;
             }
             root = group.place(root, top);
         }
         root = root.child(Art::current().logo(18., *top + 3., 20., false));
         let mut left = 48.;
         for (key, path) in [
-            ("about.privacy", "/blob/main/docs/PRIVACY.md"),
+            ("about.privacy", "/blob/main/docs/anything-share/PRIVACY.md"),
             ("about.cards", "/blob/main/docs/COMPATIBILITY.zh-CN.md"),
         ] {
             let name = L::t(key);
@@ -461,18 +425,15 @@ impl Ui {
 
 #[derive(Clone, Copy)]
 enum Action {
-    Feedback,
     Report,
     Logs,
-    Join(&'static str, &'static str, &'static str),
     Open(&'static str),
 }
 impl Action {
-    fn run(self, s: &mut Ui, w: &mut Window, cx: &mut Context<Ui>) {
+    fn run(self, s: &mut Ui, _w: &mut Window, cx: &mut Context<Ui>) {
         match self {
-            Self::Join(path, ..) | Self::Open(path) => cx.open_url(&url(path)),
+            Self::Open(path) => cx.open_url(&url(path)),
             _ if s.demo || s.live.is_none() => s.prefs.message = L::t("about.demo"),
-            Self::Feedback => feedback::open(s, w, cx),
             Self::Report => s.dispatch(live::Action::Report),
             Self::Logs => s.prefs.message = L::t(launch_logs()),
         }
@@ -522,7 +483,7 @@ mod tests {
 
     #[::core::prelude::v1::test]
     fn community_invites_are_not_repository_paths() {
-        for target in [SITE, GROUP, TELEGRAM] {
+        for target in [SITE, GROUP] {
             assert_eq!(url(target), target);
         }
         assert_eq!(url("/wiki"), format!("{REPO}/wiki"));

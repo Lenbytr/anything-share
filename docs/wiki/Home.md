@@ -10,7 +10,7 @@ nekodrop 是一个开源的 Windows 软件：**用笔记本（或台式机）自
 
 这个百科用尽量白话的方式解释：nekodrop 能做什么、怎么装、为什么会出现「Windows 的 Wi-Fi 图标没了」之类的现象，以及出问题时怎么办。
 
-![nekodrop 主面板：雷达上显示附近的设备](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-home.png)
+![主面板：雷达上显示附近的设备](../screenshots/gpui-home.png)
 
 ## 先看这里
 
@@ -47,11 +47,11 @@ nekodrop 是一个开源的 Windows 软件：**用笔记本（或台式机）自
 
 ## 相关链接
 
-- 官方主页与下载：<https://nekodrop.studiozhe.com/>
+- 仓库与发布：<https://github.com/Lenbytr/anything-share>
 - 代码仓库与下载：<https://github.com/zheznanohana/nekodrop>
 - 最新版下载：<https://github.com/zheznanohana/nekodrop/releases/latest>
 - 更新日志：<https://github.com/zheznanohana/nekodrop/blob/main/CHANGELOG.md>
 - 帮忙翻译界面：<https://crowdin.com/project/nekodrop>
-- 用户 QQ 群：**1137780084**
+- 问题反馈：<https://github.com/Lenbytr/anything-share/issues>
 
 > nekodrop 是独立开源项目（GPL-2.0），与 Apple、Google、华为、小米、Intel、MediaTek、Realtek 无关。它会临时接管你的无线网卡，属于实验性软件，按原样提供，不提供任何担保。

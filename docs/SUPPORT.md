@@ -76,7 +76,7 @@ Logs are what let us fix things, especially on cards we don't have. Please attac
    - `nekodrop-logs-<time>.txt`: the full redacted logs — **drag it into the issue** as an attachment.
 3. SSIDs, MAC and private IP addresses, your user name, and computer name are replaced with placeholders such as `<SSID-1>` and `<MAC-2>`. Nothing is uploaded automatically. Review the file before posting.
 
-**On an older nekodrop or before installing**, download [`installer/report.ps1`](../installer/report.ps1) and run `powershell -ExecutionPolicy Bypass -File report.ps1`. You can also inspect local logs manually:
+**On an older nekodrop or before installing**, download [`installer/report.ps1`](../installer/report.ps1) and run `powershell -File report.ps1`. You can also inspect local logs manually:
 
 | File | What's in it |
 |---|---|

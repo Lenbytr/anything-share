@@ -5,7 +5,7 @@ English · [简体中文](SPONSOR.zh-CN.md) · [Back to README](../README.md)
 Porting and validating Wi-Fi drivers for nekodrop requires real hardware across many vendors and chip revisions — far more cards than a single maintainer owns. Under this voluntary sponsorship program, **the maintainer dedicates incoming community sponsorships primarily to subsidizing Wi-Fi card purchases for contributors who port, fix, and test adapters on real Windows hardware**, with all income and payouts logged publicly on this page.
 
 - **Buy Me a Coffee (Global)**: https://buymeacoffee.com/nanohana
-- **Afdian 爱发电 (China / WeChat Pay & Alipay)**: https://afdian.com/a/nanohana
+- *(Upstream sponsorship links removed in `anything-share`.)*
 
 ---
 
@@ -70,7 +70,7 @@ This program operates strictly on a **pay-as-available, no-overdraft** basis; th
 
 | Platform / Currency | Net Income | Total Payouts | Available Balance |
 |---|---:|---:|---:|
-| Afdian (CNY) | `¥140.00` | `¥0.00` | `¥140.00` |
+| Upstream ledger (CNY, historical) | `¥140.00` | `¥0.00` | `¥140.00` |
 | Buy Me a Coffee (USD) | `$10.00` | `$0.00` | `$10.00` |
 
 ### Adapter Wishlist / Active & Pending Queue
@@ -84,10 +84,10 @@ This program operates strictly on a **pay-as-available, no-overdraft** basis; th
 | Date | Platform | Supporter / Note | Net Received | Balance Snapshot |
 |---|---|---|---:|---:|
 | `2026-12-04` | — | Program initialized | `¥0.00` / `$0.00` | `¥0.00` / `$0.00` |
-| `2026-12-06` | Afdian | Community sponsorships summary (as of 2026-12-06) | `+¥45.00` | `¥45.00` |
+| `2026-12-06` | Upstream | Community sponsorships summary (as of 2026-12-06) | `+¥45.00` | `¥45.00` |
 | `2026-12-06` | Buy Me a Coffee | Community sponsorships summary (as of 2026-12-06) | `+$10.00` | `$10.00` |
-| `2026-12-14` | Afdian | Community sponsorships summary (2026-12-07 to 2026-12-14) | `+¥35.00` | `¥80.00` |
-| `2026-12-22` | Afdian | Community sponsorships summary (2026-12-15 to 2026-12-22) | `+¥60.00` | `¥140.00` |
+| `2026-12-14` | Upstream | Community sponsorships summary (2026-12-07 to 2026-12-14) | `+¥35.00` | `¥80.00` |
+| `2026-12-22` | Upstream | Community sponsorships summary (2026-12-15 to 2026-12-22) | `+¥60.00` | `¥140.00` |
 
 ### Payout Log
 

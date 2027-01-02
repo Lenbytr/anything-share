@@ -29,12 +29,12 @@ Building on those foundations, Anything Share preserves the essential protocols 
   - **Vulcan:** obsidian crimson with volcanic red accent (`#FF5A5F` / `#DC2626`), `Segoe UI Variable Text`, Windows title bar.
   - Centered floating glass bottom dock (`layout.rail = "bottom"`), single frosted white app mark (`anything-share-light.png`), and tri-arc tray icon.
 - **Core Windows Utilities:**
-  - Radar / List / Grid views, Finder-style window, Drag & Drop / `Ctrl+V` clipboard send, Transfer History, Linked Devices, System Tray, Windows 11 Explorer Context Menu (`IExplorerCommand`), global shortcut (`Ctrl+Alt+S`), HEIC→JPG conversion, and GitHub Releases updater (`Lenbytr/anything-share`, requiring SHA-256 digest).
+  - Radar / List / Grid views, Finder-style window, Drag & Drop / `Ctrl+V` clipboard send, Transfer History, Linked Devices, System Tray, Windows 11 Explorer Context Menu (`IExplorerCommand`), global shortcut (`Ctrl+Alt+S`), HEIC→JPG conversion, and manual GitHub Releases updater (`Lenbytr/anything-share`, requiring SHA-256 digest).
 
 ## Scope & Inherited Code (Transparency)
 
 - The **default installer UX** hides/disables the plugin store, third-party themes import, font picker, Apple ID login flow, and legacy Chinese ecosystem protocols via `modules.json` and simplified locales (`es.json` / `en.json`).
-- **Important distinction:** hidden/disabled in the UI does **not** mean physically removed from the workspace. Crates such as `nekodrop-mcp`, `nekodrop-appleid-tpm`, and `nekodrop-plugin-sdk` remain in `rust/Cargo.toml` for build/test compatibility with upstream, and `modules.rs` defaults to `unmanaged` if `modules.json` is absent.
+- **Important distinction:** hidden/disabled in the UI does **not** mean physically removed from the workspace. Crates such as `nekodrop-mcp`, `nekodrop-appleid-tpm`, and `nekodrop-plugin-sdk` remain in `rust/Cargo.toml` for build/test compatibility with upstream, and the Rust runtime in `modules.rs` restricts missing or unreadable manifests to the local-first default module set (the inherited installer fallback still requires review). See our [privacy and network policy](docs/anything-share/PRIVACY.md) for the source-level privacy changes, session-only history, and release verification gate.
 - Upstream docs directly under `docs/` (`ALPHA-ARCHITECTURE.md`, `COMPATIBILITY.md`, `PRIVACY.md`, `TESTING.md`) reflect historical or upstream NekoDrop context; Anything Share documentation lives under [`docs/anything-share/`](docs/anything-share/).
 
 ## Documentation

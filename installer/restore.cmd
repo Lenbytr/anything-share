@@ -13,6 +13,6 @@ if %errorlevel% neq 0 (
   )
   exit /b
 )
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0restore.ps1" %*
+powershell -NoProfile -File "%~dp0restore.ps1" %*
 echo.
 pause

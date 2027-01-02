@@ -215,7 +215,7 @@ impl Desktop {
             {
                 self.account_action(k, args).await
             }
-            "xiaomi_pairing_info" => crate::xiaomi_share::pairing_info(&self.core, args),
+            "xiaomi_pairing_info" => Ok(json!({"error":"disabled"})),
             _ => self.store_action(name, args).await,
         }
     }
@@ -244,12 +244,10 @@ pub enum Action {
     Unstage(String),
     Skip(String),
     Report,
-    Feedback(std::sync::mpsc::SyncSender<Value>),
     Clear,
     Delete(Option<String>),
     Settings(Value),
     Service(Value),
-    BackgroundCheck,
     Update(Option<String>),
     Dismiss,
     Foreground(bool),
@@ -269,6 +267,9 @@ impl Live {
     }
     pub fn send(&self, a: Action) {
         let _ = self.tx.send(a);
+    }
+    pub(crate) fn session_history(&self) -> Arc<Vec<TransferRecord>> {
+        self.data.lock().map(|s| s.history.clone()).unwrap_or_default()
     }
     pub fn changed(&self, version: u64) -> Option<Snapshot> {
         let s = self.data.lock().ok()?;
@@ -1207,39 +1208,22 @@ async fn run(
     let mut mtav1_hold = false;
     let mut requests = tokio::task::JoinSet::new();
     let mut recent = TransferTrace::default();
-    let mut engine_log = EngineLog::open(
-        cfg!(not(test)).then(|| d.core.paths().settings.with_file_name("engine.log")),
-    );
+    // Do not persist raw protocol events in a debug log by default.
+    let mut engine_log = EngineLog::open(None);
     // A protocol "ready" event does not imply the desktop restarted (#626).
     // These best-effort lifecycle markers carry no arguments or user data.
     engine_log.enqueue("desktop: runtime started");
-    // Check immediately on startup, then recover an exited watcher without
-    // waiting for the next Windows sign-in or toggling the plugin.
-    let mut check_clash = tokio::time::Instant::now();
-    let mut watcher = nekodrop_win_platform::clash_tun::WatcherRepair::default();
-    let mut watcher_job = tokio::task::JoinSet::new();
-    let mut check_receiver = tokio::time::interval(Duration::from_secs(60));
-    check_receiver.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-    let mut repair: Option<tokio::task::AbortHandle> = None;
     let mut tick = tokio::time::interval(Duration::from_millis(40));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let (mut dirty, mut history, mut counter) = (true, true, 0u64);
     let (results, mut updates) = mpsc::unbounded_channel::<Input>();
     let mut pending: Option<updater::Release> = None;
     let mut updating = false;
-    let mut timer = tokio::time::interval_at(
-        tokio::time::Instant::now() + Duration::from_secs(60),
-        Duration::from_secs(6 * 3600),
-    );
-    timer.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-    // Separate diagnostic ring. No pipe, permissions, or MCP session is opened.
-    let mut feedback = mcp::Access::default();
     let mut access = mcp::Access::default();
     access.init(&d,&mut s.mcp);
     let mut apps = app_links::Server::new(&d, &mut s.app_links);
     let mut mcp_io = tokio::task::JoinSet::<mcp::Pending>::new();
     enum Input {
-        Cameras(nekodrop_core::cameras::Catalog),
         Identity(bool,bool,bool),
         Updated(String, Option<updater::Release>),
         Progress(updater::DownloadProgress),
@@ -1251,36 +1235,6 @@ async fn run(
     loop {
         let input = tokio::select! {
                  Some(_)=requests.join_next(), if !requests.is_empty()=>continue,
-                 Some(result)=watcher_job.join_next(), if !watcher_job.is_empty()=>{
-                     watcher = result.unwrap_or_default();
-                     check_clash = watcher.next_check(std::time::Instant::now()).into();
-                     continue;
-                 },
-                 _=tokio::time::sleep_until(check_clash), if !updating && !cfg!(test) && watcher_job.is_empty()=>{
-                     let mut repair = std::mem::take(&mut watcher);
-                     let path = module_file.clone();
-                     let setting = settings.clash_link.clone();
-                     watcher_job.spawn_blocking(move || {
-                         if let Some(sid) = nekodrop_win_shell::single_instance::current_user_sid() {
-                             repair.resume_missing_watcher(&path, &setting, &sid);
-                         }
-                         repair
-                     });
-                     continue;
-                 },
-                 _=check_receiver.tick(), if settings.xiaomi_share_on=>{
-                     // A successful sender sign-in may still lack a receiver certificate.
-                     // Registration is rate limited by ensure_receive. Never race a QR login.
-                     if repair.as_ref().is_some_and(|task| !task.is_finished()) { continue; }
-                     let desk = d.clone();
-                     repair = Some(requests.spawn(async move {
-                         let Ok(slot) = desk.accounts.xiaomi.try_lock() else { return };
-                         if slot.is_none() && desk.core.module_enabled(Modules::XIAOMI) {
-                             let _ = nekodrop_core::xiaomi_account::XiaomiLyraAccountManager::ensure_receive().await;
-                         }
-                     }));
-                     continue;
-                 },
                  Some(job)=mcp_io.join_next(), if !mcp_io.is_empty()=>{
                      dirty=true;
                      if let Some(action)=job.ok().and_then(|job|access.finish_io(job,&mut s)){
@@ -1317,25 +1271,12 @@ async fn run(
                  Some(msg)=race_rx.recv()=>Input::Command(Some(Action::Race(msg))),
                  Some(event)=identity_rx.recv()=>event,
                  Some(event)=updates.recv()=>event,
-                 _=timer.tick()=>{
-                     if !settings.check_updates || updating { continue }
-                     let tx = results.clone();
-                     let path = camera_cache.clone();
-                     requests.spawn(async move {
-                         if let Some(names) = nekodrop_core::cameras::Catalog::refresh(&path).await {
-                             let _ = tx.send(Input::Cameras(names));
-                         }
-                     });
-                     if pending.is_some() { continue }
-                     Input::Command(Some(Action::BackgroundCheck))
-                 },
                  ev=events.recv()=>Input::Frame(ev),
                  _=tick.tick()=>Input::Tick,
         Some(sig)=radio.events.recv()=>Input::Radio(sig),
                };
         if let Input::Frame(Ok(v)) = &input {
             recent.record(v);
-            feedback.observe(v);
             engine_log.record(v);
             if s.mcp.enabled {
                 access.observe(v);
@@ -1345,10 +1286,6 @@ async fn run(
         }
         let mut heartbeat = false;
         match input {
-            Input::Cameras(names) => {
-                tr.cameras = names;
-                dirty = true;
-            }
             Input::Identity(automatic,changed,pending)=>{
                 identity_dir=nekodrop_core::appleid::AppleIdentity::default_out_dir();
                 let now=std::time::Instant::now();
@@ -1398,10 +1335,7 @@ async fn run(
                     break;
                 };
                 dirty = true;
-                // A diagnostic snapshot is read-only: preserve the visible error and its presence bit.
-                if !matches!(&cmd, Action::Feedback(_)) {
-                    s.error.clear();
-                }
+                s.error.clear();
                 match cmd {
                     Action::App(slot,rev,id,values)=>{
                         if let Ok((owner,msg))=s.apps.dispatch(slot,rev,&id,&values){
@@ -1503,14 +1437,7 @@ async fn run(
                             }
                         });
                     }
-                    action @ (Action::Update(_) | Action::BackgroundCheck) => {
-                        let automatic = matches!(action, Action::BackgroundCheck);
-                        let tag = if let Action::Update(v) = action {
-                            v
-                        } else {
-                            None
-                        };
-                        let skipped = settings.skip_version.clone();
+                    Action::Update(tag) => {
                         if updating {
                             continue;
                         }
@@ -1563,11 +1490,6 @@ async fn run(
                                 )
                                 .await;
                                 let response = match (result.status, result.release) {
-                                    (updater::CheckStatus::Available, Some(r))
-                                        if automatic && r.version.to_string() == skipped =>
-                                    {
-                                        (L::t("update.skipped"), None)
-                                    }
                                     (updater::CheckStatus::Available, Some(r)) => {
                                         let key = if r.preview { "update.barPreview" } else { "update.bar" };
                                         (L::f(key, &[&r.version]), Some(r))
@@ -1707,13 +1629,6 @@ async fn run(
                             append_staged(&mut d.staged.lock().unwrap(), files);
                         }
                     }
-                    Action::Feedback(reply) => {
-                        let mut data = feedback.feedback_snapshot(&s, &recent);
-                        data["service_connected"] = json!(d.core.service_link().is_some_and(|l|l.is_connected()));
-                        data["protocols"] = d.core.protocol_evidence(&["airdrop","localsend","quickshare","mta","mtav1","xiaomi","xiaomi-lyra","huaweishare"], &settings);
-                        data["relay_enabled"] = json!(settings.relay_on);
-                        let _ = reply.try_send(data);
-                    }
                     Action::Report => {
                         let status = d.core.status();
                         let trace = format!("{}{}", station_note(&s.wifi), recent.report());
@@ -1847,20 +1762,7 @@ async fn run(
                 Ok(v) => match v["event"].as_str().unwrap_or("") {
                     "protocol.log" if v["protocol"] == "airdrop" => {
                         if let Some(line) = v["data"]["line"].as_str().filter(|line| speed_metric(line)) {
-                            feedback.sample(line,&Value::Null);
-                            if s.mcp.enabled {access.sample(line,&s.wifi);}
-                            let file = d.core.paths().settings.with_file_name("airdrop-speed.log");
-                            let line = format!("{} {} mta={} quickshare={}\n",
-                                nekodrop_core::APP_VERSION, line, settings.mta_on, settings.quick_share_on);
-                            requests.spawn_blocking(move || {
-                                use std::io::Write;
-                                if file.metadata().is_ok_and(|m| m.len() >= 1024 * 1024) {
-                                    let _ = std::fs::rename(&file, file.with_extension("log.old"));
-                                }
-                                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(file) {
-                                    let _ = f.write_all(line.as_bytes());
-                                }
-                            });
+                            if s.mcp.enabled { access.sample(line, &s.wifi); }
                         }
                     }
                     "plugin.call" if v["data"]["name"]=="set_page"=>{
@@ -1924,7 +1826,6 @@ async fn run(
                         }
                         if v["protocol"] == "airdrop" && v["data"]["event"] == "looking" {
                             beacon_room.event(&v["data"], std::time::Instant::now());
-                            dirty = true;
                         }
                         if race.active() {
                             if let Err(e)=race.observe(&d,&mut s,&tr,&v,&race_tx){race.fail(&d,&mut s,e);}
@@ -1934,9 +1835,6 @@ async fn run(
                         }
                         apps.refresh(&mut tr);
                         s.transfer_succeeded = tr.transfer_succeeded;
-                        if modules.has(Modules::XIAOMI) {
-                            crate::xiaomi_share::pairing_ready(&v);
-                        }
                         let data = &v["data"];
                         if data["event"] == "stored" {
                             s.stored = Some(std::time::Instant::now());
@@ -1952,9 +1850,6 @@ async fn run(
                     "settings.changed" | "plugins.changed" => {
                         if v["event"]=="plugins.changed" {
                             modules = load_enabled_modules(&module_file);
-                            if !modules.has(Modules::XIAOMI) {
-                                crate::xiaomi_share::reset_pairing();
-                            }
                             let installed=d.installed().unwrap_or_default();
                             d.plugin_ui.lock().unwrap().retain_granted(&installed);
                             s.apps.retain(&installed);
@@ -1965,7 +1860,6 @@ async fn run(
                         let was_enabled=settings.apple_id_on;
                         let was_listening = settings.discoverable;
                         let prev_language=settings.language.clone();
-                        let was_xiaomi = settings.xiaomi_share_on;
                         let updated = d.core.settings().map_err(err)?;
                         if updated.linked_devices != settings.linked_devices {
                             dispatch = None;
@@ -1973,11 +1867,6 @@ async fn run(
                             s.reload_links(&updated.linked_devices);
                         }
                         settings = updated;
-                        if !settings.xiaomi_share_on {
-                            if let Some(task) = repair.take() { task.abort(); }
-                        } else if !was_xiaomi {
-                            check_receiver.reset_immediately();
-                        }
                         // A stale preference must not activate Finder after removal or
                         // silently opt the user back in on a fresh installation.
                         if settings.finder_look && s.finder_installed != modules.has(Modules::FINDER) {
@@ -2042,7 +1931,6 @@ async fn run(
                 },
                 Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
                 Err(_) => {
-                    feedback.note_feedback_gap();
                     access.gap(&d);
                     s.error = L::t("err.eventQueueFull");
                     history = true;
@@ -2241,7 +2129,7 @@ async fn run(
                         settings.xiaomi_share_on,
                         settings.mta_on,
                         settings.show_transfer_speed,
-                        settings.check_updates,
+                        false, // Periodic update checks are not available in Anything Share.
                         settings.preview_updates,
                         settings.delete_installer_after_install,
                         settings.apple_id_on,
@@ -2325,7 +2213,6 @@ async fn run(
         link.set_panel_visible(false).await;
         link.client_quit(Duration::from_millis(750)).await;
     }
-    watcher_job.shutdown().await;
     requests.shutdown().await;
     Arc::try_unwrap(d)
         .map_err(|_| "desktop request still alive")?

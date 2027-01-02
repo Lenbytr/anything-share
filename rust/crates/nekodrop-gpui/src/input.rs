@@ -290,9 +290,6 @@ impl EntityInputHandler for Ui {
 }
 
 impl Edit {
-    pub fn make(cx: &mut App, value: String, secret: bool) -> Entity<Edit> {
-        Self::named(cx,value,secret,String::new())
-    }
     pub fn named(cx:&mut App, value:String, secret:bool, spoken:String)->Entity<Edit> {
         cx.new(|cx| {
             let mut edit = Self::default();

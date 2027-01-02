@@ -8,7 +8,7 @@ nekodrop isn't an ordinary app: it drives the Wi-Fi chip directly, so **only car
 
 - Open **Device Manager → Network adapters** and look for the entry with Wi-Fi or Wireless in its name.
 - The installer checks for you: if there is no supported Wi-Fi card, it refuses to install and lists the cards it found and why.
-- Without installing nekodrop, you can download [`installer/report.ps1`](https://github.com/zheznanohana/nekodrop/blob/main/installer/report.ps1) and run `powershell -ExecutionPolicy Bypass -File report.ps1`. It lists every Wi-Fi card's PCI / USB ID and whether nekodrop can run on it.
+- Without installing, you can inspect [`installer/report.ps1`](https://github.com/Lenbytr/anything-share/blob/main/installer/report.ps1) and run `powershell -File report.ps1`. It lists every Wi-Fi card's PCI / USB ID and whether the service can run on it.
 
 ## Support list
 
@@ -18,7 +18,7 @@ For what "Concurrent" and "On demand" mean, see [Modes](Modes-Concurrent-vs-On-D
 - **On demand**: Windows keeps Wi-Fi as usual; nekodrop borrows the card only while AirDrop is in use, and Wi-Fi drops while it does.
 
 <!-- cards:begin -->
-[Adapter status & evidence](https://nekodrop.studiozhe.com/cards/?lang=en) · 2026-12-26 · [Race](https://nekodrop.studiozhe.com/race/)
+Adapter compatibility table (updated 2026-12-26). See [`docs/COMPATIBILITY.md`](../COMPATIBILITY.md) and [`docs/CARD-LAB.md`](../CARD-LAB.md).
 
 Built-in: Diamond = stable concurrent with 20+ MB/s both ways; Platinum = stable concurrent and restore; Gold = stable on demand and restore; Silver = two-way but limited; Bronze = awaiting two-way tests. Work in progress is not shipped.
 

@@ -1,6 +1,6 @@
 # Supported cards and adding new ones
 
-[Grades and progress](https://nekodrop.studiozhe.com/cards/?lang=en) · [Card Lab](CARD-LAB.md)
+[Compatibility](COMPATIBILITY.md) · [Card Lab](CARD-LAB.md)
 
 English · [简体中文](CARDS.zh-CN.md) · [Back to README](../README.md)
 
@@ -18,8 +18,6 @@ nekodrop talks to the Wi-Fi chip directly through modular backends (`CardCatalog
 The table says which have been tested on real hardware. Cards outside it: see [Supporting a new card](#supporting-a-new-card).
 
 **Full multi-vendor compatibility matrix (Intel / Realtek / MediaTek / Qualcomm): [docs/COMPATIBILITY.md](COMPATIBILITY.md)** · **Release history: [CHANGELOG.md](../CHANGELOG.md)** · **Driver architecture: [docs/HARDWARE.md](HARDWARE.md)**
-
-**LAN-share-only exception:** Intel Dual Band Wireless-AC 3165 (`8086:3165`) can use Xiaomi HyperOS Share over Windows' native Wi-Fi driver without AirDrop/AWDL radio takeover. See [Xiaomi Share on AC 3165](XIAOMI-SHARE-3165.md).
 
 Quick summary of currently active cards:
 
@@ -60,7 +58,7 @@ To check your card: *Device Manager → Network adapters*. On a PC without a sup
 
 Cards are recognized by their PCI ID. When yours is not, *Settings > Wi-Fi card* lets you pick the card and its model by hand (for hardware IDs the driver package lists). To add a new card family to nekodrop, see [docs/ADDING-A-CARD.md](ADDING-A-CARD.md).
 
-Not sure which card you have, or want another card supported? The [diagnostic report](SUPPORT.md#reporting-a-problem-the-diagnostic-report) works without nekodrop installed: download [`installer/report.ps1`](../installer/report.ps1) and run `powershell -ExecutionPolicy Bypass -File report.ps1`. It lists every wireless card with its PCI ID, chip, driver and why nekodrop does or does not run on it; please post it in an [issue](../../../issues). On an installed nekodrop, `NekoDropService.exe --status` prints the matched card profile, capabilities and bound driver provider, and `NekoDropService.exe --selftest` runs offline catalog and radio-launch checks across all 34 active profiles without a card or administrator rights. Intel's radio logs one `backend …` line at start and runs `iwx_selftest` on every build; the Realtek radio build runs its own offline unit tests (`block_ack_test`, `reorder_buffer_test`, `outgoing_session_test`, `dma_address_test`) on every build; `install.ps1 -SelfTest`, `restore.ps1 -SelfTest` and `report.ps1 -SelfTest` likewise run offline under Windows PowerShell 5.1 on every build. What other cards would take: [docs/HARDWARE.md](HARDWARE.md).
+Not sure which card you have, or want another card supported? The [diagnostic report](SUPPORT.md#reporting-a-problem-the-diagnostic-report) works without nekodrop installed: download [`installer/report.ps1`](../installer/report.ps1) and run `powershell -File report.ps1`. It lists every wireless card with its PCI ID, chip, driver and why nekodrop does or does not run on it; please post it in an [issue](../../../issues). On an installed nekodrop, `NekoDropService.exe --status` prints the matched card profile, capabilities and bound driver provider, and `NekoDropService.exe --selftest` runs offline catalog and radio-launch checks across all 34 active profiles without a card or administrator rights. Intel's radio logs one `backend …` line at start and runs `iwx_selftest` on every build; the Realtek radio build runs its own offline unit tests (`block_ack_test`, `reorder_buffer_test`, `outgoing_session_test`, `dma_address_test`) on every build; `install.ps1 -SelfTest`, `restore.ps1 -SelfTest` and `report.ps1 -SelfTest` likewise run offline under Windows PowerShell 5.1 on every build. What other cards would take: [docs/HARDWARE.md](HARDWARE.md).
 
 ## Supporting a new card
 

@@ -26,7 +26,7 @@ GitHub Releases 页面保留最新的 5 个非稳定版（预览版 / 测试版�
 - **下载来源**：**自动**（先试 GitHub，失败自动切镜像）、**官方源（GitHub）** 或 **镜像源**。GitHub 下载慢时可直接选镜像；镜像只负责分发文件，校验用的 **SHA-256 始终来自 GitHub**。
 - **安装后删除安装包**：默认开启，只在安装成功时清理安装包；安装失败或取消时会保留方便重试。
 
-页面顶部还提供 **检查更新** 按钮与当前版本的 **更新内容**，以及官网、GitHub 仓库、Wiki、问题反馈、QQ 群（`1137780084`）、Telegram 频道、许可证与第三方致谢入口。
+页面顶部还提供 **检查更新** 按钮与当前版本的 **更新内容**，以及 GitHub 仓库、Wiki、问题反馈、许可证与第三方致谢入口。
 
 ## 自动更新是怎么工作的
 
@@ -43,4 +43,4 @@ GitHub Releases 页面保留最新的 5 个非稳定版（预览版 / 测试版�
 
 ## 安装包签名
 
-发布版安装程序由 [SignPath Foundation](https://signpath.org) 提供免费代码签名，目前使用 SignPath 测试证书，正式证书签发后自动切换。在此之前 Windows SmartScreen 仍可能提示，点「更多信息 → 仍要运行」即可。所有二进制均由开源仓库自动构建，详见 [代码签名政策](https://github.com/zheznanohana/nekodrop/blob/main/docs/CODE-SIGNING.md)。
+`anything-share` 尚未配置正式代码签名证书。本地或未签名安装包可能触发 Windows SmartScreen 提示，运行前请先核对来源与 SHA-256 摘要。详见 [代码签名说明](https://github.com/Lenbytr/anything-share/blob/main/docs/CODE-SIGNING.md)。

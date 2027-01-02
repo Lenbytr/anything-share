@@ -29,10 +29,10 @@ jobs:
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_INCREMENTAL: '0'
     steps:
-      - name: Exclude workspace and Cargo from Windows Defender
-        shell: pwsh
-        run: Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, "$env:USERPROFILE\.cargo" -ErrorAction SilentlyContinue
       - uses: actions/checkout@v4
+      - name: Verify Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
       - name: Install Rust stable
         shell: pwsh
         run: |
@@ -41,9 +41,10 @@ jobs:
           rustup default stable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: github.event_name != 'pull_request'
         with:
           workspaces: rust
-          shared-key: anything-share-protocols-debug
+          shared-key: anything-share-protocols-debug-defender-protected-v1
           cache-bin: 'false'
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Test protocol, service, and CLI crates
@@ -56,16 +57,20 @@ jobs:
             -p nekodrop-transfer
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Re-check Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
+
   rust-tests-desktop:
     runs-on: windows-2025
     env:
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_INCREMENTAL: '0'
     steps:
-      - name: Exclude workspace and Cargo from Windows Defender
-        shell: pwsh
-        run: Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, "$env:USERPROFILE\.cargo" -ErrorAction SilentlyContinue
       - uses: actions/checkout@v4
+      - name: Verify Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
       - name: Install Rust stable
         shell: pwsh
         run: |
@@ -74,9 +79,10 @@ jobs:
           rustup default stable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: github.event_name != 'pull_request'
         with:
           workspaces: rust
-          shared-key: anything-share-desktop-debug
+          shared-key: anything-share-desktop-debug-defender-protected-v1
           cache-bin: 'false'
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Test core, shell, engine, and GPUI client
@@ -97,6 +103,10 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Re-check Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
+
   rust-release-build:
     if: ${{ !inputs.skip_selftests && inputs.crates == '' }}
     runs-on: windows-2025
@@ -105,10 +115,10 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
       CARGO_PROFILE_RELEASE_LTO: 'false'
     steps:
-      - name: Exclude workspace and Cargo from Windows Defender
-        shell: pwsh
-        run: Add-MpPreference -ExclusionPath $env:GITHUB_WORKSPACE, "$env:USERPROFILE\.cargo" -ErrorAction SilentlyContinue
       - uses: actions/checkout@v4
+      - name: Verify Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
       - name: Install Rust stable
         shell: pwsh
         run: |
@@ -117,9 +127,10 @@ jobs:
           rustup default stable
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: github.event_name != 'pull_request'
         with:
           workspaces: rust
-          shared-key: anything-share-release
+          shared-key: anything-share-release-defender-protected-v1
           cache-bin: 'false'
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build release binaries and run engine/service/CLI selftests
@@ -135,8 +146,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\rust\target\release\nekodrop-cli.exe verify-manifests .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Re-check Windows Defender protection (read-only)
+        shell: pwsh
+        run: .\scripts\verify-defender.ps1
       - name: Upload Anything Share Rust binaries artifact
         uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: anything-share-windows-x64
           path: |

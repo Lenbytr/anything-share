@@ -334,7 +334,7 @@ mod tests {
     }
 
     #[test]
-    fn history_rpc_roundtrip_chinese_paths_and_corrupt_read() {
+    fn history_rpc_roundtrip_is_session_only_and_preserves_legacy_files() {
         let dir = tempfile::tempdir().unwrap();
         let data = dir.path().join("中文历史");
         let make = || DaemonState::new(AppPaths::new(&data, dir.path()));
@@ -361,15 +361,25 @@ mod tests {
         }));
         assert_eq!(save["ok"], true);
 
-        let listed = make().handle_request(&json!({"id": 2, "method": "history.list"}));
+        let listed = d.handle_request(&json!({"id": 2, "method": "history.list"}));
         assert_eq!(listed["ok"], true);
         assert_eq!(listed["result"][0]["Id"], "rec001");
         assert_eq!(listed["result"][0]["Paths"][0], "D:\\接收\\文档.pdf");
 
-        // Corrupt history returns empty list instead of crashing.
-        std::fs::write(data.join("history.json"), "not-json").unwrap();
-        let fallback = d.handle_request(&json!({"id": 3, "method": "history.list"}));
+        assert!(!data.join("history.json").exists(), "history must not be written to disk");
+        let restarted = make().handle_request(&json!({"id": 3, "method": "history.list"}));
+        assert_eq!(restarted["result"], json!([]));
+
+        // Old files are neither read as history nor deleted or overwritten.
+        std::fs::create_dir_all(&data).unwrap();
+        let path = data.join("history.json");
+        std::fs::write(&path, "not-json").unwrap();
+        let new_session = make();
+        let fallback = new_session.handle_request(&json!({"id": 4, "method": "history.list"}));
         assert_eq!(fallback["ok"], true);
         assert_eq!(fallback["result"], json!([]));
+        let clear = new_session.handle_request(&json!({"id": 5, "method": "history.save", "params":{"items":[]}}));
+        assert_eq!(clear["ok"], true);
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "not-json");
     }
 }

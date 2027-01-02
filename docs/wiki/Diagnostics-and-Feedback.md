@@ -30,7 +30,7 @@ Wi-Fi 名称（SSID）、MAC 地址、内网 IP、用户名和电脑名都会在
 下载 [`installer/report.ps1`](https://github.com/zheznanohana/nekodrop/blob/main/installer/report.ps1)，在命令提示符里运行：
 
 ```
-powershell -ExecutionPolicy Bypass -File report.ps1
+powershell -File report.ps1
 ```
 
 不装 nekodrop 也能用它查看自己的网卡型号和能否支持。
@@ -74,4 +74,4 @@ powershell -ExecutionPolicy Bypass -File report.ps1
 
 ## 其他交流渠道
 
-- 用户 QQ 群：**1137780084**（交流和反馈真机测试结果）
+- Issues：<https://github.com/Lenbytr/anything-share/issues>（分享前请先检查报告中是否包含隐私信息）

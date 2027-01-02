@@ -51,6 +51,365 @@ fn discovery_keeps_guides_and_center_still() {
     assert_eq!((hub_y(h), orbit(394., h)), (141., 117.));
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct DartPose {
+    pub start: (f32, f32),
+    pub end: (f32, f32),
+    pub pos: (f32, f32),
+    pub angle: f32,
+    pub t: f32,
+    pub indeterminate: bool,
+}
+
+pub(super) fn window_visible(win: &Window) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    let hwnd = placement::handle(win) as _;
+    unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 }
+}
+
+pub(super) fn dart_pose(
+    from: (f32, f32),
+    to: (f32, f32),
+    start_clear: f32,
+    end_clear: f32,
+    progress: f32,
+    seconds: f32,
+    animated: bool,
+) -> Option<DartPose> {
+    let raw_dx = to.0 - from.0;
+    let raw_dy = to.1 - from.1;
+    let len = raw_dx.hypot(raw_dy);
+    let usable = len - start_clear - end_clear;
+    if !usable.is_finite() || usable < 12. {
+        return None;
+    }
+    let (ux, uy) = (raw_dx / len, raw_dy / len);
+    let start = (from.0 + ux * start_clear, from.1 + uy * start_clear);
+    let end = (to.0 - ux * end_clear, to.1 - uy * end_clear);
+    let (t, indeterminate) = if progress > 0. {
+        (progress.clamp(0., 1.), false)
+    } else if animated {
+        ((seconds / 1.15).rem_euclid(1.), true)
+    } else {
+        (0.5, true)
+    };
+    let (dx, dy) = (end.0 - start.0, end.1 - start.1);
+    let pos = (start.0 + dx * t, start.1 + dy * t);
+    let angle = uy.atan2(ux);
+    Some(DartPose {
+        start,
+        end,
+        pos,
+        angle,
+        t,
+        indeterminate,
+    })
+}
+
+pub(super) fn dart_route(
+    from: (f32, f32),
+    to: (f32, f32),
+    sending: bool,
+) -> ((f32, f32), (f32, f32), f32, f32) {
+    let (peer, hub) = if sending { (to, from) } else { (from, to) };
+    let dx = peer.0 - hub.0;
+    let (peer_pt, peer_clear) = if peer.1 < hub.1 && dx.abs() > 18. {
+        // Diagonal upper peers: anchor at the inner side rim of the peer bubble
+        // so the dart travels cleanly above both captions (+38 / +56).
+        let side = if dx < 0. { 28. } else { -28. };
+        ((peer.0 + side, peer.1), 0.)
+    } else if peer.1 < hub.1 {
+        // Upper peer directly above the hub: clear both caption lines beneath the avatar.
+        (peer, 62.)
+    } else {
+        (peer, 29.)
+    };
+    if sending {
+        (hub, peer_pt, 31., peer_clear)
+    } else {
+        (peer_pt, hub, peer_clear, 31.)
+    }
+}
+
+pub(super) fn hub_label_blocked(dx: f32, dy: f32) -> bool {
+    // Check where the route from the hub to a lower peer crosses the label line (y = +46).
+    // Covers odd lower-centre seats (0) as well as lower diagonals in n=6 (±26.6) and n=8 (±21.0).
+    dy > 46. && (dx * (46. / dy)).abs() < 28.
+}
+
+pub(super) fn transfer_dart(
+    from: (f32, f32),
+    to: (f32, f32),
+    progress: f32,
+    seconds: f32,
+    animated: bool,
+    sending: bool,
+) -> Option<Div> {
+    let (start_anchor, end_anchor, start_clear, end_clear) = dart_route(from, to, sending);
+    let pose = dart_pose(
+        start_anchor,
+        end_anchor,
+        start_clear,
+        end_clear,
+        progress,
+        seconds,
+        animated,
+    )?;
+    let dart_alpha = if pose.indeterminate && animated {
+        if pose.t < 0.15 {
+            (pose.t / 0.15).clamp(0., 1.)
+        } else if pose.t > 0.85 {
+            ((1. - pose.t) / 0.15).clamp(0., 1.)
+        } else {
+            1.
+        }
+    } else {
+        1.
+    };
+    Some(
+        div().absolute().inset_0().child(
+            canvas(
+                |_, _, _| (),
+                move |b, _, win, _| {
+                    let width = f32::from(b.size.width);
+                    let to_px = |x: f32, y: f32| b.origin + point(px(logical_x(x, width)), px(y));
+                    let (sin_a, cos_a) = pose.angle.sin_cos();
+                    let dart_pt = |lx: f32, ly: f32| {
+                        to_px(
+                            pose.pos.0 + lx * cos_a - ly * sin_a,
+                            pose.pos.1 + lx * sin_a + ly * cos_a,
+                        )
+                    };
+                    let start_pt = to_px(pose.start.0, pose.start.1);
+                    let pos_pt = to_px(pose.pos.0, pose.pos.1);
+
+                    // 1. Subtle dashed route guide between bubble rims (manual segments; avoids dash_array API drift).
+                    let mut guide_color = rgb(EDGE);
+                    guide_color.a *= 0.55;
+                    let route_dx = pose.end.0 - pose.start.0;
+                    let route_dy = pose.end.1 - pose.start.1;
+                    let span = route_dx.hypot(route_dy);
+                    if span > 0. {
+                        let (ux, uy) = (route_dx / span, route_dy / span);
+                        let mut guide = PathBuilder::stroke(px(1.5));
+                        let mut dist = 0.;
+                        let mut drawn = false;
+                        while dist < span {
+                            let seg_end = (dist + 4.).min(span);
+                            guide.move_to(to_px(pose.start.0 + ux * dist, pose.start.1 + uy * dist));
+                            guide.line_to(to_px(pose.start.0 + ux * seg_end, pose.start.1 + uy * seg_end));
+                            drawn = true;
+                            dist += 8.;
+                        }
+                        if drawn && let Ok(shape) = guide.build() {
+                            win.paint_path(shape, guide_color);
+                        }
+                    }
+
+                    // 2. Full progress trail when progress > 0.; short fading tail when indeterminate.
+                    let accent_key = if sending { skin::SENDING } else { TEAL };
+                    let (tail_t, tail_from, tail_alpha) = if pose.indeterminate {
+                        let from_t = (pose.t - 0.18).max(0.);
+                        let from_pt = to_px(
+                            pose.start.0 + route_dx * from_t,
+                            pose.start.1 + route_dy * from_t,
+                        );
+                        (from_t, from_pt, 0.45 * dart_alpha)
+                    } else {
+                        (0., start_pt, 0.75)
+                    };
+                    if pose.t > tail_t + 0.001 {
+                        let mut trail_color = rgb(accent_key);
+                        trail_color.a *= tail_alpha;
+                        let mut trail = PathBuilder::stroke(px(2.4));
+                        trail.move_to(tail_from);
+                        trail.line_to(pos_pt);
+                        if let Ok(shape) = trail.build() {
+                            win.paint_path(shape, trail_color);
+                        }
+                    }
+
+                    // 3. Soft Liquid Glass halo behind the dart.
+                    let dark = skin::style().dark;
+                    let mut halo_color = rgb(accent_key);
+                    halo_color.a *= (if dark { 0.20 } else { 0.14 }) * dart_alpha;
+                    let mut halo = PathBuilder::fill();
+                    for i in 0..24 {
+                        let (sy, sx) = (TAU * i as f32 / 24.).sin_cos();
+                        let v = pos_pt + point(px(10.5 * sx), px(10.5 * sy));
+                        if i == 0 { halo.move_to(v); } else { halo.line_to(v); }
+                    }
+                    halo.close();
+                    if let Ok(shape) = halo.build() {
+                        win.paint_path(shape, halo_color);
+                    }
+
+                    // 4. Optical Crystal Prism Dart (~18x14 px) centered on pose.pos.
+                    let tip = dart_pt(9., 0.);
+                    let top_wing = dart_pt(-9., -7.);
+                    let notch = dart_pt(-4.2, 0.);
+                    let bot_wing = dart_pt(-9., 7.);
+                    let shadow_off = point(px(0.), px(1.8));
+                    let mut shadow_color = gpui::rgb(0x000000);
+                    shadow_color.a = (if dark { 0.34 } else { 0.16 }) * dart_alpha;
+                    let mut shadow = PathBuilder::fill();
+                    shadow.move_to(tip + shadow_off);
+                    shadow.line_to(top_wing + shadow_off);
+                    shadow.line_to(notch + shadow_off);
+                    shadow.line_to(bot_wing + shadow_off);
+                    shadow.close();
+                    if let Ok(shape) = shadow.build() {
+                        win.paint_path(shape, shadow_color);
+                    }
+
+                    // Upper/left facet: obsidian crystal (lightened slightly on dark themes for contrast).
+                    let mut wing_dark = gpui::rgb(if dark { 0x334155 } else { 0x1f242c });
+                    wing_dark.a = 0.94 * dart_alpha;
+                    let mut upper = PathBuilder::fill();
+                    upper.move_to(tip);
+                    upper.line_to(top_wing);
+                    upper.line_to(notch);
+                    upper.close();
+                    if let Ok(shape) = upper.build() {
+                        win.paint_path(shape, wing_dark);
+                    }
+
+                    // Lower/right facet: luminous sapphire-cyan crystal harmonized with the active theme.
+                    let mut wing_lit = gpui::rgb(skin::mix(skin::raw(accent_key), 0x38bdf8, 0.55));
+                    wing_lit.a = 0.96 * dart_alpha;
+                    let mut lower = PathBuilder::fill();
+                    lower.move_to(tip);
+                    lower.line_to(notch);
+                    lower.line_to(bot_wing);
+                    lower.close();
+                    if let Ok(shape) = lower.build() {
+                        win.paint_path(shape, wing_lit);
+                    }
+
+                    // Central prism ridge highlight.
+                    let mut ridge_color = gpui::rgb(0xffffff);
+                    ridge_color.a = 0.90 * dart_alpha;
+                    let mut ridge = PathBuilder::stroke(px(1.25));
+                    ridge.move_to(notch);
+                    ridge.line_to(tip);
+                    if let Ok(shape) = ridge.build() {
+                        win.paint_path(shape, ridge_color);
+                    }
+                },
+            )
+            .size_full(),
+        ),
+    )
+}
+
+#[::core::prelude::v1::test]
+fn dart_pose_trims_to_bubble_edges_and_flips_direction() {
+    let hub = (197., 141.);
+    let peer = (197., 258.);
+    let send = dart_pose(hub, peer, 31., 29., 0.5, 0., true).unwrap();
+    let recv = dart_pose(peer, hub, 29., 31., 0.5, 0., true).unwrap();
+    assert!(!send.indeterminate && !recv.indeterminate);
+    assert!((send.start.0 - 197.).abs() < 1e-4 && (send.start.1 - 172.).abs() < 1e-4);
+    assert!((send.end.0 - 197.).abs() < 1e-4 && (send.end.1 - 229.).abs() < 1e-4);
+    assert!((recv.start.0 - 197.).abs() < 1e-4 && (recv.start.1 - 229.).abs() < 1e-4);
+    assert!((recv.end.0 - 197.).abs() < 1e-4 && (recv.end.1 - 172.).abs() < 1e-4);
+    assert!((send.pos.1 - 200.5).abs() < 1e-4);
+    assert!((recv.pos.1 - 200.5).abs() < 1e-4);
+    let diff = (send.angle - recv.angle).abs();
+    assert!((diff - std::f32::consts::PI).abs() < 1e-4);
+    assert!(send.angle > 0. && recv.angle < 0.);
+    let span = (send.end.0 - send.start.0).hypot(send.end.1 - send.start.1);
+    assert!((span - 57.).abs() < 1e-4);
+}
+
+#[::core::prelude::v1::test]
+fn dart_pose_respects_real_progress_and_reduced_motion() {
+    let a = (100., 100.);
+    let b = (200., 100.);
+    for p in [0.01, 0.42, 0.75, 1.0] {
+        let pose = dart_pose(a, b, 31., 29., p, 0.9, true).unwrap();
+        assert!(!pose.indeterminate);
+        assert!((pose.t - p).abs() < 1e-6);
+        assert!((pose.pos.0 - (131. + 40. * p)).abs() < 1e-4);
+    }
+    let moving = dart_pose(a, b, 31., 29., 0., 1.15 * 0.25, true).unwrap();
+    assert!(moving.indeterminate);
+    assert!((moving.t - 0.25).abs() < 1e-4);
+    let wrapped = dart_pose(a, b, 31., 29., 0., 1.15 * 1.25, true).unwrap();
+    assert!(wrapped.indeterminate);
+    assert!((wrapped.t - 0.25).abs() < 1e-4);
+    for s in [0., 0.3, 1.1] {
+        let still = dart_pose(a, b, 31., 29., 0., s, false).unwrap();
+        assert!(still.indeterminate);
+        assert_eq!(still.t, 0.5);
+        assert!((still.pos.0 - 151.).abs() < 1e-4);
+    }
+    let nan = dart_pose(a, b, 31., 29., f32::NAN, 0., false).unwrap();
+    assert!(nan.indeterminate && nan.t == 0.5);
+    assert!(dart_pose((0., 0.), (71.9, 0.), 31., 29., 0.5, 0., true).is_none());
+    assert!(dart_pose((0., 0.), (0., 0.), 31., 29., 0.5, 0., true).is_none());
+    assert!(dart_pose((0., 0.), (72., 0.), 31., 29., 0.5, 0., true).is_some());
+}
+
+#[::core::prelude::v1::test]
+fn dart_clearances_clear_upper_peer_labels_and_hide_odd_hub_label() {
+    let hub = (197., 141.);
+    let upper_center = (197., 24.);
+    let (n4_dx, n4_dy) = node(0, 4, 117.);
+    let upper_near = (hub.0 + n4_dx, hub.1 + n4_dy);
+    let upper_near_left = (hub.0 - n4_dx, hub.1 + n4_dy);
+    let upper_side = (311., 115.);
+    let lower_center = (197., 258.);
+
+    // Directly above the hub: clear beneath both caption lines (+38 / +56).
+    let (s, e, sc, ec) = dart_route(upper_center, hub, false);
+    assert_eq!((s, e, sc, ec), (upper_center, hub, 62., 31.));
+    let upper_pose = dart_pose(s, e, sc, ec, 0.5, 0., true).unwrap();
+    assert!((upper_pose.start.1 - (upper_center.1 + 62.)).abs() < 1e-4);
+    assert!(upper_pose.start.1 > upper_center.1 + 56.);
+    assert_eq!(dart_route(hub, upper_center, true), (hub, upper_center, 31., 62.));
+
+    // Diagonal upper peers (explicit node(0, 4, 117.) right and mirrored left):
+    // anchor on the inner side rim, well above captions (+38 / +56).
+    let (rs, re, rsc, rec) = dart_route(upper_near, hub, false);
+    assert_eq!((rs, re, rsc, rec), ((upper_near.0 - 28., upper_near.1), hub, 0., 31.));
+    let near_pose = dart_pose(rs, re, rsc, rec, 0.5, 0., true).unwrap();
+    assert!(near_pose.start.1 <= upper_near.1 + 12.);
+    let (ls, le, lsc, lec) = dart_route(hub, upper_near_left, true);
+    assert_eq!((ls, le, lsc, lec), (hub, (upper_near_left.0 + 28., upper_near_left.1), 31., 0.));
+    let near_send_pose = dart_pose(ls, le, lsc, lec, 0.5, 0., true).unwrap();
+    assert!(near_send_pose.end.1 <= upper_near_left.1 + 12.);
+
+    let (ss, se, ssc, sec) = dart_route(upper_side, hub, false);
+    assert_eq!((ss, se, ssc, sec), ((upper_side.0 - 28., upper_side.1), hub, 0., 31.));
+    let side_pose = dart_pose(ss, se, ssc, sec, 0.5, 0., true).unwrap();
+    assert!(side_pose.start.1 <= upper_side.1 + 12.);
+
+    // Lower peers keep the original rim-to-rim clearances.
+    assert_eq!(dart_route(lower_center, hub, false), (lower_center, hub, 29., 31.));
+    assert_eq!(dart_route(hub, lower_center, true), (hub, lower_center, 31., 29.));
+
+    // Lower-centre (n=1,3,5,7) and lower diagonals crossing inside ±28 at y=+46 (n=6,8).
+    for n in [1, 3, 5, 6, 7, 8] {
+        assert!(
+            (0..n).any(|i| {
+                let (dx, dy) = node(i, n, 117.);
+                hub_label_blocked(dx, dy)
+            }),
+            "expected lower peer to block hub label for n={n}"
+        );
+    }
+    for n in [2, 4] {
+        assert!(
+            !(0..n).any(|i| {
+                let (dx, dy) = node(i, n, 117.);
+                hub_label_blocked(dx, dy)
+            }),
+            "did not expect hub label to be blocked for n={n}"
+        );
+    }
+}
+
 #[::core::prelude::v1::test]
 fn transfer_feedback_is_independent_of_percentage() {
     use serde_json::json;
@@ -722,11 +1081,7 @@ impl Ui {
         let starting = air && !self.demo && radio == Some("starting");
         let transferring = self.state.devices.iter().any(nearby::transferring);
         let listening = ready && self.state.online && win.is_window_active() && hint.is_none();
-        let animate = (listening || transferring) && mode == 0 && !self.still && {
-            use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
-            let hwnd = placement::handle(win) as _;
-            unsafe { IsWindowVisible(hwnd) != 0 && IsIconic(hwnd) == 0 }
-        };
+        let animate = (listening || transferring) && mode == 0 && !self.still && window_visible(win);
         let (fade, clock) = self.scene.sample(now, mode, animate, self.still);
         if fade < 1. {
             d = d.top(px(8. * (1. - fade))).opacity(fade);
@@ -807,6 +1162,15 @@ impl Ui {
                     done.then_some(GREEN),
                 ));
             }
+            let n = self.state.devices.len();
+            let hide_hub_label = (n == 1 && self.state.devices.first().is_some_and(nearby::transferring))
+                || self.state.devices.iter().enumerate().any(|(i, p)| {
+                    nearby::transferring(p) && {
+                        let (dx, dy) = self.tracks.get(nearby::field(p, "id"))
+                            .map_or_else(|| node(i, n, r), |t| t.position(r, self.still));
+                        hub_label_blocked(dx, dy)
+                    }
+                });
             d = d
                 .child(if let Some(art) = picture {
                     art.centred(x, y, look.hub_size)
@@ -820,7 +1184,7 @@ impl Ui {
                     )
                     .opacity((t / 0.2).min(1.))
                 })
-                .when(!empty, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
+                .when(!empty && !hide_hub_label, |d| d.child(center(x, y + 46., 100., L::t("radar.thisPc"), 11., SUB)));
             if starting {
                 let turn = if self.still || !win.is_window_active() {
                     0.
@@ -1186,14 +1550,9 @@ impl Ui {
         let (mut root,top)=if !send && self.state.race["dir"].is_number(){
             let name=race::protocol_name(self.state.race["protocol"].as_str().unwrap_or(""));
             let caption=format!("竞速 · {name} · {}",if self.state.race["busy"].is_string(){"正在校验"}else if self.state.race["dir"]==0{"发送 1 GB"}else{"等待接收 1 GB"});
-            let qr=self.state.race["protocol"]=="xiaomi" && self.state.race["dir"]==1 && !self.state.race["busy"].is_string();
-            let mut banner=panel(12.,top,width-24.,40.,8.,TINT)
-                .child(txt(14.,20.,width - if qr {234.} else {128.},caption.to_owned(),12.,TEAL))
+            let banner=panel(12.,top,width-24.,40.,8.,TINT)
+                .child(txt(14.,20.,width - 128.,caption.to_owned(),12.,TEAL))
                 .child(click(button(width-102.,6.,66.,28.,"取消",false),91901,cx,|s,_,_|s.dispatch(live::Action::Race(serde_json::json!({"op":"cancel"})))));
-            if qr {
-                banner=banner.child(click(button(width-210.,6.,100.,28.,"显示二维码",true),91902,cx,
-                    |ui,_,cx| crate::xiaomi_share::open(ui,cx)));
-            }
             (root.child(banner),top+44.)
         }else{(root,top)};
         let mut chips = div();

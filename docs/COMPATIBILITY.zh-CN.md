@@ -1,6 +1,6 @@
 # 无线网卡兼容性列表
 
-[网卡等级与适配进展](https://nekodrop.studiozhe.com/cards/) · [网卡适配工作台](CARD-LAB.md)
+[网卡适配工作台](CARD-LAB.md)
 
 [English](COMPATIBILITY.md) · 简体中文 · [返回 README](readme/README.zh-CN.md) · [底层架构与多网卡路线（英文）](HARDWARE.md)
 
@@ -117,7 +117,7 @@ USB 路径不经 PCIe 寄存器代理：`nekodrop-radio-rtl.exe --usb <vid>:<pid
 不用安装 nekodrop，直接下载并运行诊断脚本即可查看完整 PCI ID、芯片与兼容结论：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer\report.ps1
+powershell -File installer\report.ps1
 ```
 
 如果你的网卡尚未支持，欢迎把脱敏后的报告贴到 [Issues](../../../issues) 帮助排期。

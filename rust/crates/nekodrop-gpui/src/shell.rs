@@ -341,7 +341,7 @@ async fn drive(
  }
  E::SecondInstanceArgs(args)=>{
  if let Some(uri)=args.iter().find(|a|a.starts_with("nekodrop:")){
-     match toast_action(uri,&settings) {
+     match toast_action(uri,&settings,&l.session_history()) {
          Some(ToastAction::Answer(token,accept,always))=>l.send(Action::Transfer("answer_toast",json!({"token":token,"accept":accept,"alwaysAccept":always}))),
          Some(ToastAction::Link(url))=>{let _=cx.update(|cx|cx.open_url(&url));}
          Some(ToastAction::Folder(path))=>{let _=std::process::Command::new("explorer.exe").arg(super::pages::shell_display_path(&path)).spawn();}
@@ -444,8 +444,12 @@ async fn drive(
                             if let Some(editor)=owner.nav.editor.as_ref().filter(|_|owner.nav.tab==Some(i)) {
                                 login=None;
                                 editor.update(cx,|pane,cx|{
-                                    if i==2 {pane.open_login(false,false,w,cx)} else {pane.xiaomi_begin(cx)}
-                                    l.send(Action::LoginRequest(id, "dispatched"));
+                                    if i==2 {
+                                        pane.open_login(false,false,w,cx);
+                                        l.send(Action::LoginRequest(id, "dispatched"));
+                                    } else {
+                                        l.send(Action::LoginRequest(id, "cancelled"));
+                                    }
                                     cx.notify();
                                 });
                             }
@@ -482,12 +486,10 @@ enum ToastAction {
     Update,
 }
 
-fn toast_action(uri: &str, settings: &Settings) -> Option<ToastAction> {
-    // Read persisted history, including on a cold launch before the first actor snapshot.
-    let history = if uri.starts_with("nekodrop:openurl?") || uri.starts_with("nekodrop:copy?") || uri.starts_with("nekodrop:folder?") {
-        TransferHistory::load(&AppPaths::discover().ok()?.history)
-    } else { Vec::new() };
-    resolve_action(uri, &history, &settings.effective_save_folder())
+fn toast_action(uri: &str, settings: &Settings, history: &[TransferRecord]) -> Option<ToastAction> {
+    // Only an active session may authorize a history-based toast action. Stale
+    // notifications after exit cannot reconstruct earlier file paths or links.
+    resolve_action(uri, history, &settings.effective_save_folder())
 }
 
 fn resolve_action(uri: &str, history: &[TransferRecord], inbox: &std::path::Path) -> Option<ToastAction> {

@@ -13,9 +13,9 @@
 
 ## 安装步骤
 
-1. 打开 [Releases 下载页](https://github.com/zheznanohana/nekodrop/releases/latest) 或官方主页 [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)（**仅这两处为官方下载渠道**，切勿从 `neko-drop.com` 等仿冒站下载），下载 `nekodrop-<版本>-setup.exe`。
-2. 双击运行。如果 Windows SmartScreen 弹出“已保护你的电脑”，点 **更多信息 → 仍要运行**。
-   - 安装包通过 SignPath 签名，但目前用的还是 SignPath 测试证书，正式证书到位前仍会有这个提示。所有程序都由开源仓库自动构建。
+1. 从本仓库 [GitHub Releases](https://github.com/Lenbytr/anything-share/releases/latest) 获取安装程序，或从源码自行构建。
+2. 运行前请先核对安装程序的 SHA-256 摘要。
+   - 本地或未签名构建可能触发 Windows SmartScreen 提示，请勿对未验证的下载跳过检查。
 3. 一路下一步。安装程序需要管理员权限。
 4. 装完后托盘里会出现小猫图标。点它打开主面板，确认顶部状态显示 **已就绪** 且接收范围已打开。
 

@@ -8,8 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT/"docs/cards.json").read_text(encoding="utf8"))
 BINDINGS = json.loads((ROOT/"sdk/radio/catalog.json").read_text(encoding="utf8"))["bindings"]
-URL = "https://nekodrop.studiozhe.com/cards/"
-GIT = "https://github.com/zheznanohana/nekodrop"
+GIT = "https://github.com/Lenbytr/anything-share"
 LABELS = {
     "en": "Adapter status & evidence|Concurrent / On demand|On demand|Experimental|In progress|Not supported|All supported cards",
     "zh-CN": "网卡等级与实测依据|同时 / 按需|按需|实验性|适配中|暂未适配|已适配",
@@ -63,11 +62,11 @@ def matrix(lang, wiki=False):
                 label+="<br><sub>"+notes+"</sub>"
             out.append(f'| **{c["vendor"]}** | '+chr(96)+backend(c)+chr(96)+f' | {name}<br><sub>{ids}</sub> | {mode} | {label} |')
     if not wiki:
-        out.extend(["",f"**[{title} ↗]({URL}?lang={lang})** · {yes} / {progress} / {no} · {DATA['asOf']}"])
+        out.extend(["",f"**{title}** · {yes} / {progress} / {no} · {DATA['asOf']}"])
         if lang in ("en","zh-CN"):
-            summary = ("TX / RX 为竞速榜 AirDrop 同时模式各方向最高累计均速，非峰值；— 表示暂无记录。合并型号不拆分。"
-                if lang=="zh-CN" else "TX / RX are top per-direction concurrent AirDrop race averages, not peaks. A dash means no result. Grouped models are not split.")
-            out.extend(["",summary+f" [Race](https://nekodrop.studiozhe.com/race/) · [Card Lab]({prefix}CARD-LAB.md)"])
+            summary = ("TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；— 表示暂无记录。合并型号不拆分。"
+                if lang=="zh-CN" else "TX / RX are historical per-direction concurrent AirDrop averages, not peaks. A dash means no result. Grouped models are not split.")
+            out.extend(["",summary+f" [Card Lab]({prefix}CARD-LAB.md)"])
     return "\n".join(out)
 
 
@@ -88,7 +87,7 @@ def render(path):
                if zh else "Built-in: Diamond = stable concurrent with 20+ MB/s both ways; Platinum = stable concurrent and restore; Gold = stable on demand and restore; Silver = two-way but limited; Bronze = awaiting two-way tests. Work in progress is not shipped.")
         note=("TX / RX：竞速榜同时模式 AirDrop 累计均速各方向最高值，非峰值。仅列出部分未适配型号。RTL8821CU 仅用 MI_02，需禁用内置 MI_00 蓝牙并搭配支持 BLE 外设角色的外置蓝牙。"
               if zh else "TX / RX: best concurrent AirDrop race averages, not peaks. Unsupported examples are not exhaustive. RTL8821CU: use MI_02 only, disable internal MI_00 Bluetooth and use external BLE with the peripheral role.")
-        block=f"[{LABELS[lang].split('|')[0]}]({URL}?lang={lang}) · {DATA['asOf']} · [Race](https://nekodrop.studiozhe.com/race/)\n\n{intro}\n\n{note}\n\n| {head} |\n|---|---|---|---|---|\n"+matrix(lang,True)
+        block=f"{LABELS[lang].split('|')[0]} · {DATA['asOf']}\n\n{intro}\n\n{note}\n\n| {head} |\n|---|---|---|---|---|\n"+matrix(lang,True)
         if "<!-- cards:begin -->" in s:
             return replace(s,0,0,block)
         return replace(s,s.index("### Intel"),s.index("## 表格里的几个关键词" if zh else "## What the table terms mean")-2,block)

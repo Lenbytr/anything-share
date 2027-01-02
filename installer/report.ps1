@@ -860,7 +860,7 @@ if (-not $isAdmin) {
   # The signed-in user's Desktop and engine log, before an elevation that may
   # run as another account.
   $desk = [Environment]::GetFolderPath('Desktop')
-  $argLine = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -OutDir `"$desk`" " +
+  $argLine = "-NoProfile -File `"$PSCommandPath`" -OutDir `"$desk`" " +
              "-UserData `"$env:LOCALAPPDATA`" -UserName `"$env:USERNAME`""
   if ($NoOpen) { $argLine += ' -NoOpen' }
   try { Start-Process powershell.exe -ArgumentList $argLine -Verb RunAs | Out-Null }
@@ -1261,7 +1261,7 @@ if ($card) {
   }
   if ($otherWireless.Count) {
     W ''
-    W 'Which cards nekodrop can support, and why: https://github.com/zheznanohana/nekodrop/blob/main/docs/HARDWARE.md'
+    W 'Which cards anything-share can support, and why: https://github.com/Lenbytr/anything-share/blob/main/docs/HARDWARE.md'
   }
 }
 if ($config) {

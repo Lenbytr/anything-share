@@ -21,9 +21,6 @@ pub const FORBIDDEN_ITLWM_COMMIT: &str = "96ff71e0211789239f6fbf6b64ac8e7fd22b41
 /// Pinned `idawnlight/AIC8800DC` commit matching `scripts/fetch-deps.ps1`.
 pub const AIC8800DC_COMMIT: &str = "76f12f44ab397609aaad7be60d6022f9ae4a7779";
 
-// An independent, versioned branch: the main source mirror can be refreshed separately.
-const GITEE_FIRMWARE: &str = "https://gitee.com/nanonoan/nekodrop/raw/firmware-v1/firmware";
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FirmwareOrigin {
     /// Path relative to `linux-firmware` repository root (e.g. `intel/iwlwifi/...`).
@@ -44,7 +41,7 @@ pub struct FirmwareBlob {
 impl FirmwareBlob {
     /// Ordered candidate download URLs for this blob (custom mirror first if set).
     pub fn urls(&self, mirror_base: Option<&str>) -> Vec<String> {
-        let mut out = Vec::with_capacity(4);
+        let mut out = Vec::with_capacity(3);
         if let Some(base) = mirror_base
             .map(str::trim)
             .filter(|s| !s.is_empty())
@@ -79,12 +76,6 @@ impl FirmwareBlob {
                     "https://cdn.jsdelivr.net/gh/idawnlight/AIC8800DC@{AIC8800DC_COMMIT}/{rel}"
                 ));
             }
-        }
-        // Custom mirror (if any), original source, Gitee, then the existing backup.
-        // All downloads still have to match the same compiled-in digest.
-        let gitee = format!("{GITEE_FIRMWARE}/{}", self.name);
-        if !out.contains(&gitee) {
-            out.insert(out.len() - 1, gitee);
         }
         out
     }
@@ -878,8 +869,7 @@ mod tests {
                 b.name
             );
             let urls = b.urls(None);
-            assert_eq!(urls.len(), 3);
-            assert_eq!(urls[1], format!("{GITEE_FIRMWARE}/{}", b.name));
+            assert_eq!(urls.len(), 2);
             assert!(urls[0].starts_with(match b.origin {
                 FirmwareOrigin::ForbiddenItlwm | FirmwareOrigin::Aic8800Dc(_) => {
                     "https://raw.githubusercontent.com/"
@@ -887,7 +877,6 @@ mod tests {
                 FirmwareOrigin::LinuxFirmware(_) => "https://gitlab.com/",
             }));
             assert_eq!(&b.urls(Some("https://example.org/fw"))[1..], urls.as_slice());
-            assert_eq!(b.urls(Some(GITEE_FIRMWARE)).len(), 3);
         }
     }
 

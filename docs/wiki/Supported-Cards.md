@@ -8,7 +8,7 @@ nekodrop 不是普通的 App，它要直接驱动网卡芯片，所以**只有�
 
 - 打开 **设备管理器 → 网络适配器**，找名字里带 Wi-Fi / Wireless 的那一项。
 - 安装程序会自动检查：如果没有受支持的无线网卡，它会拒绝安装，并列出它找到的网卡和原因。
-- 不想先装 nekodrop，也可以下载 [`installer/report.ps1`](https://github.com/zheznanohana/nekodrop/blob/main/installer/report.ps1)，运行 `powershell -ExecutionPolicy Bypass -File report.ps1`，它会列出每块无线网卡的 PCI / USB ID 以及 nekodrop 能不能在上面运行。
+- 不想先安装，也可以查看 [`installer/report.ps1`](https://github.com/Lenbytr/anything-share/blob/main/installer/report.ps1)，运行 `powershell -File report.ps1`，它会列出每块无线网卡的 PCI / USB ID 以及是否受支持。
 
 ## 支持列表
 
@@ -18,7 +18,7 @@ nekodrop 不是普通的 App，它要直接驱动网卡芯片，所以**只有�
 - **按需**：平时 Windows 照常上网，只在收发 AirDrop 时临时借用网卡，借用期间会断网。
 
 <!-- cards:begin -->
-[网卡等级与实测依据](https://nekodrop.studiozhe.com/cards/?lang=zh-CN) · 2026-12-26 · [Race](https://nekodrop.studiozhe.com/race/)
+网卡兼容性汇总（更新于 2026-12-26）。详见 [`docs/COMPATIBILITY.zh-CN.md`](../COMPATIBILITY.zh-CN.md) 与 [`docs/CARD-LAB.md`](../CARD-LAB.md)。
 
 已适配指主线内置。钻石：并发稳定且双向实测均达 20 MB/s；铂金：稳定并发和归还；黄金：稳定按需和归还；白银：已跑通双向但样本或能力有限；青铜：已内置待双向验证。适配中不代表当前版本可用。
 

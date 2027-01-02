@@ -10,9 +10,9 @@
 
 ### Adding or changing a Wi-Fi card? / 适配或修改网卡？
 
-Follow [`.agents/skills/add-wifi-card/SKILL.md`](https://github.com/zheznanohana/nekodrop/blob/main/.agents/skills/add-wifi-card/SKILL.md) (also a guide for people) and [docs/ADDING-A-CARD.md](https://github.com/zheznanohana/nekodrop/blob/main/docs/ADDING-A-CARD.md). Reports without code belong in a new card issue. For a PR, mark pending items and attach a handoff:
+Follow [`.agents/skills/add-wifi-card/SKILL.md`](https://github.com/Lenbytr/anything-share/blob/main/.agents/skills/add-wifi-card/SKILL.md) (also a guide for people) and [docs/ADDING-A-CARD.md](https://github.com/Lenbytr/anything-share/blob/main/docs/ADDING-A-CARD.md). Reports without code belong in a new card issue. For a PR, mark pending items and attach a handoff:
 
-按 [`.agents/skills/add-wifi-card/SKILL.md`](https://github.com/zheznanohana/nekodrop/blob/main/.agents/skills/add-wifi-card/SKILL.md)（人也能直接读）和 [docs/ADDING-A-CARD.md](https://github.com/zheznanohana/nekodrop/blob/main/docs/ADDING-A-CARD.md) 来做。只申请适配请用新网卡 Issue，未完成项请注明待测，可先提草稿 PR：
+按 [`.agents/skills/add-wifi-card/SKILL.md`](https://github.com/Lenbytr/anything-share/blob/main/.agents/skills/add-wifi-card/SKILL.md)（人也能直接读）和 [docs/ADDING-A-CARD.md](https://github.com/Lenbytr/anything-share/blob/main/docs/ADDING-A-CARD.md) 来做。只申请适配请用新网卡 Issue，未完成项请注明待测，可先提草稿 PR：
 
 - [ ] The card: PCI / USB ID (`VEN_xxxx&DEV_yyyy`, subsystem), family, firmware file and where it comes from (pinned commit + SHA-256) / 网卡 PCI / USB ID、家族、固件文件及来源（锁定提交 + SHA-256）
 - [ ] A diagnostic report **and** the full log from a real run (Start menu → *nekodrop - diagnostic report*): bring-up all `ok`, AWDL frames heard / 真机运行的诊断报告**和**完整日志：启动各步 `ok`、收到 AWDL 帧

@@ -38,7 +38,7 @@ Settings for modules you haven't added don't appear. For the protocols, see [And
 
 | Source | Reviewed? | How to install |
 |---|---|---|
-| The official store, [nekodrop-store](https://github.com/zheznanohana/nekodrop-store) | Reviewed by the maintainer; catalog signed with **ECDSA P-256** and verified by SHA-256 | Install it right in the store |
+| Default upstream store | Disabled in `anything-share` (no default remote store fetches) | Add a trusted custom source explicitly if needed |
 | Someone's GitHub repository | **Not reviewed** | Enter `owner/repo` under **Module sources** |
 | A `.nekoplugin` file | **Not reviewed** | Click **Install from file…** |
 
@@ -62,7 +62,7 @@ After installing, you can turn off optional permissions one by one in **Settings
 
 ## Appearance and themes (`v3.3.4+` Rust + GPUI)
 
-![nekodrop GPUI Settings and Themes](https://raw.githubusercontent.com/zheznanohana/nekodrop/main/docs/screenshots/gpui-settings.png)
+![Settings and Themes](../screenshots/gpui-settings.png)
 
 Starting with `v3.3.4` Stable, nekodrop runs on the native **Rust + GPUI** desktop client with built-in appearance controls:
 
@@ -86,4 +86,4 @@ Click **Remove theme** to get rid of one. Themes are kept in `%LocalAppData%\nek
 - Modules: the [module guide](https://github.com/zheznanohana/nekodrop/blob/main/docs/MODULE-GUIDE.md) starts from a sample; the full reference is [PLUGINS.md](https://github.com/zheznanohana/nekodrop/blob/main/docs/PLUGINS.md).
 - **Store module requirements**: the official store accepts manifest `"api": 2` or `"api": 3` (`api 3` requires `"minNekodrop": "3.0.0"` or later and adds `integration` kind, `capabilities`, and `service-state` / `send-urls` / `network-events` / `ui-bar` / `ui-menu` permissions). nekodrop no longer ships a Python runtime, so a module's entrypoint **must be a standalone `.exe` binary**; older Python-script modules do not load and are no longer accepted by the store ([#460](https://github.com/zheznanohana/nekodrop/issues/460)).
 - Themes: [Theme guide](Theme-Guide-en). Colours, shapes, icons, backgrounds, radar, font and motion can all change: click in Settings, ask an AI assistant, or write one yourself.
-- Submitting to the store: click **Submit to the store…** in Settings → Store to open the GitHub submission form, or send a PR to [nekodrop-store](https://github.com/zheznanohana/nekodrop-store) (for compiled `.exe` modules, `mappings/<id>.json` pointing to a GitHub Release asset is recommended; include a link to the source code for review). The module is listed once the maintainer has reviewed it.
+- Custom sources: the upstream default store is disabled in `anything-share`. Install plugins from local verified packages or add a source repository you explicitly trust. See [docs/MODULE-GUIDE.md](../MODULE-GUIDE.md) for module authoring details.
