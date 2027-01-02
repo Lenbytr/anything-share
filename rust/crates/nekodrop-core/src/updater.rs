@@ -1068,8 +1068,6 @@ pub fn build_cleanup_powershell_args(
     let mut args = vec![
         "-NoProfile".into(),
         "-NonInteractive".into(),
-        "-ExecutionPolicy".into(),
-        "Bypass".into(),
         "-File".into(),
         helper_script.to_string_lossy().into_owned(),
         "-Installer".into(),

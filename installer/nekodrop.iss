@@ -136,7 +136,7 @@ Filename: "{app}\nekodrop-flclash-link.exe"; Parameters: "--disable"; Flags: wai
 Filename: "{app}\nekodrop.exe"; Parameters: "--unregister"; Flags: waituntilterminated skipifdoesntexist runhidden; RunOnceId: "nekodrop-unregister"
 ; -Inno keeps the running uninstaller alive and lets Setup remove the shortcuts,
 ; the Add/Remove Programs entry and its own files after uninstall.ps1 returns.
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\uninstall.ps1"" -Target ""{app}"" -Inno"; \
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -File ""{app}\uninstall.ps1"" -Target ""{app}"" -Inno"; \
   Flags: runhidden waituntilterminated; RunOnceId: "nekodrop-uninstall"
 
 [Code]
@@ -225,7 +225,7 @@ begin
     PowerShell := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
   try
     if not Exec(PowerShell,
-        '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\nekodrop-stage\install.ps1') +
+        '-NoProfile -File "' + ExpandConstant('{tmp}\nekodrop-stage\install.ps1') +
         '" -Target "' + ExpandConstant('{app}') + '" -Modules auto',
         '', SW_HIDE, ewWaitUntilTerminated, Code) then
       Code := -1;

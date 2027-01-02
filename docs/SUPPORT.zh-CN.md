@@ -76,7 +76,7 @@ nekodrop 检测到 Clash（mihomo 内核）的 TUN 网卡时，会自动打开 *
    - `nekodrop-logs-<时间>.txt`：完整脱敏日志，**拖进 Issue 作为附件**。
 3. SSID、MAC 地址、内网 IP、用户名和电脑名都会替换成 `<SSID-1>`、`<MAC-2>` 这样的占位符，不会自动上传任何数据。发出前请先看一眼内容。
 
-**旧版本或未安装 nekodrop 时**，可下载 [`installer/report.ps1`](../installer/report.ps1)，在 PowerShell 中运行：`powershell -ExecutionPolicy Bypass -File report.ps1`。也可以手动查看本机日志：
+**旧版本或未安装 nekodrop 时**，可下载 [`installer/report.ps1`](../installer/report.ps1)，在 PowerShell 中运行：`powershell -File report.ps1`。也可以手动查看本机日志：
 
 | 文件 | 内容 |
 |---|---|

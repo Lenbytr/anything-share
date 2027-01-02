@@ -118,7 +118,7 @@ The USB path does not use the PCIe register proxy: `nekodrop-radio-rtl.exe --usb
 Run the standalone diagnostic script without installing nekodrop:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File installer\report.ps1
+powershell -File installer\report.ps1
 ```
 
 It reports every wireless card's PCI ID, chip family, bound driver, and compatibility status. Please attach the redacted report in an [Issue](../../../issues) if your card is not yet supported.

@@ -178,7 +178,7 @@ foreach ($script in 'install.ps1', 'uninstall.ps1', 'setup-tap.ps1', 'restore.ps
 # Offline installer/rollback/report/uninstall self-tests under Windows PowerShell 5.1
 # (no card or admin rights needed).
 foreach ($script in 'install.ps1', 'uninstall.ps1', 'restore.ps1', 'report.ps1') {
-  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$stage\$script" -SelfTest
+  & powershell.exe -NoProfile -File "$stage\$script" -SelfTest
   if ($LASTEXITCODE -ne 0) { throw "$script self-test failed ($LASTEXITCODE)" }
 }
 
