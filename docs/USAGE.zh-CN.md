@@ -40,7 +40,7 @@
 
 ## 安装
 
-> **仅从官方渠道下载**：[GitHub Releases](../../../releases) 或官网 [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)。切勿从第三方仿冒站点下载。
+> **仅从可信渠道获取**：[GitHub Releases](https://github.com/Lenbytr/anything-share/releases) 或从源码自行构建，运行前请核对 SHA-256 摘要。
 
 1. 下载 `nekodrop-<版本>-setup.exe` 并运行（`v3.3+` 安装包精简至约 **19 MB**）。
 2. 安装程序会：
@@ -52,7 +52,7 @@
    - 安装并启动 **NekoDropService** 服务。
 3. 托盘里会出现小猫图标。打开面板，确认左上角接收状态为 **所有人** 或 **仅限联系人**。
 
-- **关于 SmartScreen 提示**：安装包通过 SignPath 签名（目前使用 SignPath 测试证书，正式免费开源证书签发前 SmartScreen 仍可能提示），详情见 [代码签名政策](CODE-SIGNING.md)。
+- **关于 SmartScreen 提示**：`anything-share` 尚未配置正式代码签名证书，运行本地或未签名构建前请核对来源与 SHA-256 摘要。详情见 [代码签名说明](CODE-SIGNING.md)。
 - **从旧版升级**：直接覆盖安装会保留设置、已登录账号、传输历史和插件，并自动清理 `v3.2.x` 遗留的旧客户端文件。若需回退至旧版 C# WPF 客户端，可在 Releases 下载 `v3.2.0`。
 - **仅局域网互传网卡**（如 Intel AC 3165）：安装时保留 Windows 原厂 Wi-Fi 驱动，不接管网卡，可直接使用小米互传、LocalSend、Quick Share 等局域网协议。
 
@@ -65,7 +65,7 @@ nekodrop 启动一分钟后检查 GitHub 新版本，之后每 6 小时检查一
 在 **关于与更新** 页面可以：
 - 手动点击 **检查更新**、查看当前版本的 **更新内容**；
 - 展开 **更新设置**，开关自动检查、选择是否包括预览版、切换下载来源（自动 / GitHub / 镜像）、设置安装完成后自动删除安装包；
-- 一键 **生成诊断报告** 或 **抓取日志**，以及直达官网、GitHub Wiki、Issues、QQ 群（`1137780084`）、Telegram 频道、许可证与第三方致谢。
+- 一键 **生成诊断报告** 或 **抓取日志**，以及直达 GitHub 仓库、Wiki、Issues、许可证与第三方致谢。
 
 版本分为两个通道：
 - **稳定版（Stable）**：当前为 `v3.4.0`；

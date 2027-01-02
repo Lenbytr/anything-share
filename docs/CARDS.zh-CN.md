@@ -1,6 +1,6 @@
 # 支持的网卡与适配新网卡
 
-[网卡等级与适配进展](https://nekodrop.studiozhe.com/cards/) · [网卡适配工作台](CARD-LAB.md)
+[网卡兼容性](COMPATIBILITY.zh-CN.md) · [网卡适配工作台](CARD-LAB.md)
 
 [English](CARDS.md) · 简体中文 · [返回 README](readme/README.zh-CN.md)
 

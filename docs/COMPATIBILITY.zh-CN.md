@@ -1,6 +1,6 @@
 # 无线网卡兼容性列表
 
-[网卡等级与适配进展](https://nekodrop.studiozhe.com/cards/) · [网卡适配工作台](CARD-LAB.md)
+[网卡适配工作台](CARD-LAB.md)
 
 [English](COMPATIBILITY.md) · 简体中文 · [返回 README](readme/README.zh-CN.md) · [底层架构与多网卡路线（英文）](HARDWARE.md)
 

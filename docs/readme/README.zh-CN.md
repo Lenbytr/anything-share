@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nekodrop.studiozhe.com/">官网</a> · <a href="../../../../releases/latest">下载</a> · <a href="../ARCHITECTURE.zh-CN.md">全景架构</a> · <a href="https://console.ironbee.ai/share/code-wiki/e2061877-794c-4ab0-85ae-35f0ce38e36e">Code Wiki</a> · <a href="../COMPATIBILITY.zh-CN.md">网卡兼容性</a> · <a href="#自助适配网卡">自助适配网卡</a> · <a href="../SPONSOR.zh-CN.md">硬件补贴计划</a> · <a href="../wiki/MCP.md">AI 助手 · MCP</a> · <a href="../../CHANGELOG.md">更新日志</a>
+  <a href="https://github.com/Lenbytr/anything-share">GitHub</a> · <a href="../../../../releases/latest">下载</a> · <a href="../ARCHITECTURE.zh-CN.md">全景架构</a> · <a href="../COMPATIBILITY.zh-CN.md">网卡兼容性</a> · <a href="#自助适配网卡">自助适配网卡</a> · <a href="../wiki/MCP.md">AI 助手 · MCP</a> · <a href="../../CHANGELOG.md">更新日志</a>
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
   <img alt="protocols" src="../badges/protocols.zh-CN.svg">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
-  <a href="#交流群"><img alt="QQ群 1137780084" src="https://img.shields.io/badge/QQ%E7%BE%A4-1137780084-6366f1?style=flat&labelColor=18181b&logo=qq&logoColor=white"></a>
+  <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
   <a href="#赞助"><img alt="赞助" src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9-%E7%88%B1%E5%8F%91%E7%94%B5%20%7C%20Buy%20Me%20a%20Coffee-6366f1?style=flat&labelColor=18181b&logo=githubsponsors&logoColor=white"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
@@ -58,7 +58,7 @@
 </p>
 
 > [!CAUTION]
-> **高危病毒/木马警告**：本项目**仅通过**本仓库的 [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) 与官方主页 **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** 提供官方下载，**没有任何其他官网或第三方镜像**。搜索引擎中出现的 **`neko-drop.com` 是冒牌病毒/木马网站**（其分发的 67 MB `NekoDrop.v0.1.1.zip` 为恶意投毒包，并诱导绕过 SmartScreen 与授予管理员权限），**绝对不要下载或运行其中的任何文件**！
+> **安全提示**：请仅从 [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) 获取或从源码自行构建，运行前核对 SHA-256 摘要。搜索引擎中出现的 **`neko-drop.com` 是冒牌病毒/木马网站**，**绝对不要下载或运行其中的任何文件**！
 >
 > **警惕 Issue 区投毒命令**：近期有人持续在 Issues 评论区伪装排障回复发送恶意投毒命令/脚本。虽然我们已部署 GitHub Action 自动查杀删除，但仍请各位保持警惕——**切勿复制运行 Issue 中陌生账号发出的不明命令或下载链接**！
 
@@ -148,7 +148,7 @@
 
 > 当前稳定版为 **v3.9.4**。直接覆盖安装即可保留设置、账号、历史记录和插件。旧版 WPF 客户端仍可从 [v3.2.0](https://github.com/zheznanohana/nekodrop/releases/tag/v3.2.0) 下载。
 
-## [竞速榜](https://nekodrop.studiozhe.com/race/)
+## 速度参考
 
 在插件商店单独安装「竞速」，选择保存位置并生成 1 GB 文件。选择已启用的协议和传输方向，回主页跑一次。成绩先留在本机，可保存 PNG 或选择上传，调优配置单独勾选。
 
@@ -170,7 +170,7 @@
 - **最高 74.6 MB/s 极速直连**：v3 原生 Rust AirDrop 引擎实测 846 MB 文件跑出 **74.6 MB/s**（较旧引擎快约 30%）；Intel AX201 双向 53 MB/s 且 0 丢包，MediaTek MT7922 飙至 **~48 MB/s**，Intel BE200（Wi-Fi 7）跨信道并发接收 25.8 MB/s、A-MPDU 发送达 **32 MB/s**（[实测数据](#速度)）。
 - **单卡同时上网 + 纯用户态零门槛**：Intel 与 MediaTek（MT7902 / MT7925 / MT7922 / MT7920）支持**并发模式**，一张网卡同时连 Wi-Fi 上网与收发 AirDrop（默认沿用原网卡 MAC 地址，DHCP 与 MAC 过滤照常生效）。基于 UMDF 寄存器代理与 5 套用户态 C / C++ 无线电后端，**无需关闭 Secure Boot、无需开启 Windows 测试签名模式**，异常可一键退回 Windows 原厂 Wi-Fi。
 - **顺手到像系统自带**：Windows 11 资源管理器一级右键「**用 nekodrop 发送**」、屏幕边缘悬浮拖放窗（拖文件 / 网页链接 / 网页图片发给单台或多台设备）、`Ctrl+V` 直接粘贴文件 / 截图 / 文字发送、默认发送设备、Windows 共享面板，以及按文件类型自动归类收件。
-- **模块化插件商店 + AppContainer 沙箱**：AirDrop 之外的协议全部模块化按需启停；支持 [官方插件商店](https://github.com/zheznanohana/nekodrop-store)（ECDSA P-256 目录验签）与 `ui-bar` / `ui-menu` 前端扩展，第三方模块独立运行在 Windows **AppContainer 沙箱**中；界面内置 **9 种语言**即时切换。
+- **模块化架构 + AppContainer 沙箱**：AirDrop 之外的协议全部模块化按需启停（`anything-share` 已禁用上游默认商店源）；第三方模块独立运行在 Windows **AppContainer 沙箱**中；界面内置 **9 种语言**即时切换。
 - **高阶实验开关与省心运维**：Intel 并发模式可选开启 **Wi-Fi 6 (HE) 上网** 与 **数据面加速**（多线程下行实测 156–200 Mbps）；内置稳定版 / 预览版双通道自动更新（支持 GitHub 镜像与 SHA-256 校验）与服务看门狗，高风险实验特性全部默认关闭。
 
 ## 当前架构
@@ -265,9 +265,9 @@
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · 80001EAC</sub> | 按需 | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>单机实测：iPhone 双向小文件（信道 44）及 qcwlan 归还；大文件与长时间运行待测。 [#743](https://github.com/zheznanohana/nekodrop/issues/743)</sub> |
 | **Qualcomm** | `qcaradio` | WCN7850 · FastConnect 7800<br><sub>17CB:1107 · E0E617AA</sub> | 同时 / 按需 🧪 | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>单机实测（Lenovo ThinkPad T14s Gen 6 / NCM825）：按需模式 iPhone 双向传文件（信道 149，收 7.13 MB ~5.5 MiB/s、发 5.0 MiB 11.0 MiB/s）；并发模式实测 5 GHz 信道 36（80 MHz WPA2）与 AWDL 信道 149 同芯片跨信道并发（支持 VHT80 MCS9 与实验性 Wi-Fi 6 HE80 MCS11 LDPC、100% TX ACK、硬件 CCMP 加解密 0 错误、外网实测 13–16.9 Mbps，同时 iPhone 隔空投送 5.0 MiB 期间并发 Wi-Fi 0% 丢包）及 qcwlan 归还；大文件、信道 44 与休眠恢复待测。</sub> |
 
-**[网卡等级与实测依据 ↗](https://nekodrop.studiozhe.com/cards/?lang=zh-CN)** · 已适配 / 适配中 / 暂未适配 · 2026-12-26
+**网卡等级与实测依据** · 已适配 / 适配中 / 暂未适配 · 2026-12-26
 
-TX / RX 为竞速榜 AirDrop 同时模式各方向最高累计均速，非峰值；— 表示暂无记录。合并型号不拆分。 [Race](https://nekodrop.studiozhe.com/race/) · [Card Lab](../CARD-LAB.md)
+TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；— 表示暂无记录。合并型号不拆分。 [Card Lab](../CARD-LAB.md)
 <!-- cards:end -->
 
 > **USB 网卡（实验性）**：Realtek RTL8832CU（USB，`2357:0150`）经 WinUSB 绑定后由 `nekodrop-radio-rtl.exe --usb 2357:0150` 驱动，仅按需接管：绑定与接管需管理员权限，AirDrop 期间该卡不上网，传完交还 Realtek / TP-Link 原厂驱动；断电重插后若停在驱动光盘模式，取卡时自动切回网卡模式。已与 iPhone 实测双向 AirDrop（PC→iPhone 峰值约 7.6 MB/s、iPhone→PC 约 20 MB/s），按需双向稳定、传完正常交还 Wi-Fi，定 Gold。另有 **Realtek RTL8821CU（USB，`0BDA:C820`）**，见下方注意。
@@ -305,7 +305,7 @@ TX / RX 为竞速榜 AirDrop 同时模式各方向最高累计均速，非峰值
 > **免责声明**：安装和使用 nekodrop 涉及替换或接管无线网卡驱动及系统网络组件，存在导致 Wi-Fi 异常、驱动冲突或其他系统问题的风险。**强烈建议在安装或升级前先创建 Windows 系统还原点**（开始菜单搜索「创建还原点」→ 为系统盘启用保护 → 点击「创建」），并妥善备份重要数据。本软件按「现状」提供，不作任何明示或暗示担保，使用风险与损失需自行承担。
 
 1. 确认环境：**Windows 10 2004+ / Windows 11 x64**、受支持的无线网卡、打开蓝牙。
-2. 从 **[Releases](../../../../releases/latest)** 或官方主页 **[nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/)** 下载 `nekodrop-<版本>-setup.exe` 并运行（`v3.3+` 安装包仅约 **19 MB**，首次安装会按本机网卡联网拉取对应 Wi-Fi 固件并校验 SHA-256；安装包由 SignPath 签名，目前用的还是测试证书，见[代码签名政策](../CODE-SIGNING.md)；若 Windows SmartScreen 弹出提示，点击「更多信息 → 仍要运行」即可；所有二进制均由本开源仓库构建，详见[隐私说明](../PRIVACY.md)）。
+2. 从 **[Releases](../../../../releases/latest)** 获取或从源码构建安装程序并运行（运行前请核对 SHA-256 摘要；`anything-share` 尚未配置正式代码签名证书，详见[代码签名说明](../CODE-SIGNING.md)与[隐私说明](../anything-share/PRIVACY.md)）。
 3. 点击系统托盘里的紫色小猫，打开 **允许接收**；iPhone 隔空投送设为 **所有人（10 分钟）**（或登录 Apple ID 开启「仅限联系人」）。
 4. 如需使用 **OPPO 互传**、**小米互传**、**Quick Share**、**华为分享**、**LocalSend** 或 **跨生态中继**，在 **设置 → 互传与中继** 中按需开启即可。（预览版 2.7.4 起全新安装只带 AirDrop，先在 **设置 → 插件** 里打开对应模块；升级的用户原有功能都保留。）
 
@@ -340,7 +340,7 @@ TX / RX 为竞速榜 AirDrop 同时模式各方向最高累计均速，非峰值
 
 ## 交流群
 
-欢迎加入 nekodrop 用户 QQ 群交流和反馈真机测试结果：**1137780084**
+如需反馈问题或提交真机测试结果，请前往 GitHub Issues：<https://github.com/Lenbytr/anything-share/issues>
 
 社区友链：[LINUX DO](https://linux.do/)。
 
@@ -352,12 +352,12 @@ TX / RX 为竞速榜 AirDrop 同时模式各方向最高累计均速，非峰值
 
 赞助将优先用于补贴社区贡献者自购无线网卡进行适配开发与真机测试，收支明细与申请规则公开在 **[硬件适配补贴计划与收支记录](../SPONSOR.zh-CN.md)**。
 
-<a href="https://afdian.com/a/nanohana"><img alt="爱发电" src="https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-nanohana-946ce6?style=for-the-badge"></a>
+<!-- upstream sponsorship link removed -->
 <a href="https://buymeacoffee.com/nanohana"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-nanohana-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
 
 ## 代码签名政策 / Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+<!-- code signing not configured in anything-share -->
 
 - **提交者 / Committers**：[@zheznanohana](https://github.com/zheznanohana)、[@Futaoj](https://github.com/Futaoj)
 - **审核与签名批准 / Reviewer and approver**：[@zheznanohana](https://github.com/zheznanohana)
@@ -373,7 +373,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 - **独立项目与商标声明**：nekodrop 是独立开源项目，与 Apple、Microsoft、Google、华为、小米、OPPO、vivo、荣耀、Intel、MediaTek、Realtek 及任何设备或芯片厂商无任何隶属、合作或官方认可关系。AirDrop、iPhone、iPad、Mac 为 Apple Inc. 的注册商标；Windows 为 Microsoft Corporation 的商标；Intel 为 Intel Corporation 的商标；Quick Share、华为分享（Huawei Share）、小米互传（Xiaomi Share）、LocalSend 等名称及标识均归各自权利人所有，此处仅作兼容性说明。
 - **互操作研究与合规使用**：本项目仅基于公开开源驱动、公开协议文档与跨生态互操作性研究构建，不包含任何受保密协议（NDA）约束的厂商专有源码或内部资料。使用者应自行遵守所在地无线电管理、网络安全及相关法律法规。
-- **可选账号、插件与分发渠道边界**：「仅限联系人」等可选登录功能完全由用户自愿启用并在本地直连官方服务，本项目不收集、不存储、不中转任何账号凭据或传输文件；第三方插件、主题以及任何非本仓库 [GitHub Releases](https://github.com/zheznanohana/nekodrop/releases) 或官方主页 [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/) 分发的安装包均由各自发布者独立负责，与本项目无关。
+- **可选账号、插件与分发渠道边界**：「仅限联系人」等可选登录功能完全由用户自愿启用并在本地直连官方服务，本项目不收集、不存储、不中转任何账号凭据或传输文件；第三方插件、主题以及任何非本仓库 [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) 分发的安装包均由各自发布者独立负责，与本项目无关。
 - **无担保与风险自担**：nekodrop 运行时会通过用户态代理临时接管无线网卡，属于实验性软件，依据 GPL-2.0 按「原样（AS IS）」提供，不提供任何明示或暗示担保。因安装、使用或卸载本软件引发的网络中断、系统异常、数据丢失或兼容性风险均由使用者自行承担。
 
 ## 贡献者

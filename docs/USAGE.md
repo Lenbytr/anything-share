@@ -40,7 +40,7 @@ Starting with `v3.3.4`, Home and Settings live in one native GPUI window. Expand
 
 ## Install
 
-> **Download only from official channels:** [GitHub Releases](../../../releases) or [nekodrop.studiozhe.com](https://nekodrop.studiozhe.com/en/). Avoid third-party lookalike sites.
+> **Download only from trusted sources:** [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) or build from source. Verify the SHA-256 digest before running.
 
 1. Download `nekodrop-<version>-setup.exe` and run it (`v3.3+` installers are slimmed down to **~19 MB**).
 2. Setup will:
@@ -52,7 +52,7 @@ Starting with `v3.3.4`, Home and Settings live in one native GPUI window. Expand
    - install and start **NekoDropService**.
 3. The cat icon appears in the system tray. Open the panel and verify receiving is set to **Everyone** or **Contacts Only**.
 
-- **SmartScreen notice:** Release installers are signed via SignPath (currently using SignPath's test certificate until the production SignPath Foundation certificate is issued, so SmartScreen may still prompt). See [Code Signing Policy](CODE-SIGNING.md).
+- **SmartScreen notice:** Release code signing is not configured for `anything-share`. Verify the source and SHA-256 digest before running local or unsigned installers. See [Code Signing Policy](CODE-SIGNING.md).
 - **Upgrading from older versions:** Running the new installer keeps your settings, signed-in accounts, history, and plugins while cleaning up legacy `v3.2.x` WPF files. If you ever need the legacy C# WPF client as a fallback, `v3.2.0` stays available on Releases.
 - **LAN-share-only cards** (such as Intel AC 3165): Setup keeps Windows' native Wi-Fi driver untouched so you can use Xiaomi Share, LocalSend, Quick Share, and other LAN protocols immediately.
 
@@ -65,7 +65,7 @@ nekodrop checks GitHub for updates one minute after startup and every 6 hours th
 From the **About & Updates** page you can:
 - click **Check for updates** or inspect **Release notes**;
 - expand **Update settings** to toggle auto-check, include or exclude preview releases, choose the download source (Auto / GitHub / Mirror), or auto-delete the installer after installation;
-- click **Generate diagnostic report** or **Collect logs**, and jump to the website, GitHub Wiki, Issues, QQ group (`1137780084`), Telegram channel, License, and Credits.
+- click **Generate diagnostic report** or **Collect logs**, and jump to the GitHub repository, Wiki, Issues, License, and Credits.
 
 There are two release channels:
 - **Stable:** currently `v3.4.0`;

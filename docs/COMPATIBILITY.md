@@ -1,6 +1,6 @@
 # Wi-Fi Card Compatibility
 
-[Grades and progress](https://nekodrop.studiozhe.com/cards/?lang=en) · [Card Lab](CARD-LAB.md)
+[Card Lab](CARD-LAB.md)
 
 English · [简体中文](COMPATIBILITY.zh-CN.md) · [Back to README](../README.md) · [Architecture & Driver Roadmap](HARDWARE.md)
 

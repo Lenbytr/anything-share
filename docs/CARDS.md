@@ -1,6 +1,6 @@
 # Supported cards and adding new ones
 
-[Grades and progress](https://nekodrop.studiozhe.com/cards/?lang=en) · [Card Lab](CARD-LAB.md)
+[Compatibility](COMPATIBILITY.md) · [Card Lab](CARD-LAB.md)
 
 English · [简体中文](CARDS.zh-CN.md) · [Back to README](../README.md)
 
