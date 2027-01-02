@@ -4,10 +4,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fs::File, io::Read, path::Path, sync::OnceLock, time::Duration};
 
-const URL: &str =
-    "https://raw.githubusercontent.com/zheznanohana/nekodrop/camera-data/cameras-v1.json";
 const LIMIT: usize = 128 * 1024;
-const TTL: Duration = Duration::from_secs(24 * 3600);
 
 fn embedded() -> &'static [&'static str] {
     static INDEX: OnceLock<Vec<&'static str>> = OnceLock::new();
@@ -84,30 +81,9 @@ impl Catalog {
             .unwrap_or_default()
     }
 
-    // Called by the existing opt-in update loop. No peer data leaves the client.
-    pub async fn refresh(path: &Path) -> Option<Self> {
-        if matches!(Self::cached(path), Some((_, Some(age))) if age < TTL) {
-            return None;
-        }
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_secs(10))
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .ok()?;
-        let mut response = client.get(URL).send().await.ok()?;
-        if response.status() != reqwest::StatusCode::OK {
-            return None;
-        }
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await.ok()? {
-            if chunk.len() > LIMIT - bytes.len() {
-                return None;
-            }
-            bytes.extend_from_slice(&chunk);
-        }
-        let (catalog, feed) = Self::parse(&bytes)?;
-        crate::persistence::save_json(path, &feed).ok()?;
-        Some(catalog)
+    // Remote camera-data feed disabled in anything-share; keep embedded + local cache only.
+    pub async fn refresh(_path: &Path) -> Option<Self> {
+        None
     }
 }
 
