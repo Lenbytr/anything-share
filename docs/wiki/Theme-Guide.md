@@ -70,7 +70,7 @@
 
 阶梯画在控件外面，会往外多占 `step × steps` 像素，它本身就是描边。卡片之间约 13 像素，按钮之间约 8 像素，描边和阴影加起来别超过这个间距，否则会连成一片。卡片建议 `step` 2、`steps` 1、`border` 2。
 
-标题栏的 nekodrop 字标会自动跟着 `shape.card` 的粗细走：边框、阶梯和硬阴影加起来 1 像素以内用细字标，4 像素起用粗字标，中间按比例过渡，不用另外设置。
+标题栏的 anything-share 字标会自动跟着 `shape.card` 的粗细走：边框、阶梯和硬阴影加起来 1 像素以内用细字标，4 像素起用粗字标，中间按比例过渡，不用另外设置。
 
 `fill` 会盖住控件原来的底色，包括悬停和选中的颜色，一般只用在 `card`、`input` 这类底色不变的部件上。
 
@@ -136,11 +136,11 @@
 有图片或字体时，把 `theme.json`、`assets/`、`fonts/` 直接放在 ZIP 最外层，改名为 `.nekotheme`。整包 16 MB 以内，单张图 4 MB，单个字体 12 MB。
 
 ```powershell
-nekodrop.exe --validate-theme my-pixel.nekotheme
-nekodrop.exe --demo --theme=my-pixel.nekotheme
+anything-share.exe --validate-theme my-pixel.nekotheme
+anything-share.exe --demo --theme=my-pixel.nekotheme
 ```
 
-第一条列出会被跳过的内容，第二条用演示数据打开，不影响正在运行的 nekodrop。第二条后面还可以加：`--dark` 深色、`--empty` 没有设备、`--receiving` 接收中、`--list` / `--grid` 列表和网格、`--settings`、`--history`、`--wifi`、`--modules` 插件页、`--store` 商店页。
+第一条列出会被跳过的内容，第二条用演示数据打开，不影响正在运行的 anything-share。第二条后面还可以加：`--dark` 深色、`--empty` 没有设备、`--receiving` 接收中、`--list` / `--grid` 列表和网格、`--settings`、`--history`、`--wifi`、`--modules` 插件页、`--store` 商店页。
 
 ## 上架到商店
 

@@ -6,7 +6,7 @@ Run `./dev.ps1 doctor` and `./dev.ps1 card` first. Identification does not need 
 先做只读评估。PCIe 使用寄存器代理；USB 按接口匹配 WinUSB，不使用 PCI BAR。
 
 ```
-NekoDropService (Rust)                     user-mode radio daemon (C++)          kernel
+AnythingShareService (Rust)                     user-mode radio daemon (C++)          kernel
 ┌──────────────────────────┐   spawn    ┌──────────────────────────┐  IOCTL  ┌────────────────────┐
 │ CardCatalog  (which card)│ ─────────▶ │ radio daemon             │ ──────▶ │ driver/regproxy    │
 │ radio_backends.rs        │            │  speaks winawdl's radio  │         │ (UMDF register     │
@@ -30,7 +30,7 @@ runs the same skill end to end in Claude Code.
 
 ## Today / 现状
 
-The Rust service selects a profile and constructs the daemon launch in [radio_backends.rs](../rust/crates/nekodrop-service/src/radio_backends.rs). The C# service remains a parity reference. Capability flags, firmware and bus-specific binding must agree; never force a card by marketed name.
+The Rust service selects a profile and constructs the daemon launch in [radio_backends.rs](../rust/crates/anything-share-service/src/radio_backends.rs). The C# service remains a parity reference. Capability flags, firmware and bus-specific binding must agree; never force a card by marketed name.
 
 当前服务以 Rust 为准，C# 用于一致性验证。每个后端只声明实际支持的能力。下表是路径索引；型号、硬件 ID 和实测等级见 [`docs/COMPATIBILITY.zh-CN.md`](COMPATIBILITY.zh-CN.md)。
 
@@ -68,9 +68,9 @@ daemon only what its vendor backend's `BuildArgs` returns.
 
 ### 2. The service / 服务
 
-1. [Rust catalog](../rust/crates/nekodrop-service/src/card_catalog.rs): check classify_instance_id, manual_models and near-miss tests. Include subsystem, revision or USB interface restrictions. Inspect card.rs for hand-back and supervisor_launch.rs for startup.
+1. [Rust catalog](../rust/crates/anything-share-service/src/card_catalog.rs): check classify_instance_id, manual_models and near-miss tests. Include subsystem, revision or USB interface restrictions. Inspect card.rs for hand-back and supervisor_launch.rs for startup.
 2. [C# parity](../app/service/CardCatalog.cs): mirror applicable changes in the reference and compare both --dump-radio-launches outputs. Verify unrelated profiles are unchanged. CI runs verify-manifests and parity separately.
-3. Check the [firmware plan](../rust/crates/nekodrop-core/src/firmware.rs), the daemon manifest and scripts/driver-settings.ps1. A dynamic plugin is not a built-in card.
+3. Check the [firmware plan](../rust/crates/anything-share-core/src/firmware.rs), the daemon manifest and scripts/driver-settings.ps1. A dynamic plugin is not a built-in card.
 4. 修改顺序：Rust 服务目录与板型限制 → C# 对照 → 后端、固件与签名驱动声明 → 安装、诊断、恢复 → 离线测试与真机。不要为适配一块板开放整个设备系列。
 
 ### 3. The register proxy / 寄存器代理驱动

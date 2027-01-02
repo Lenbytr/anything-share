@@ -23,23 +23,23 @@
 
 知道这些，后面遇到现象会更好理解：
 
-- 把程序复制到 `C:\Program Files\nekodrop`（统一 Rust 协议引擎 `nekodrop-engine.exe` + 原生 Rust/GPUI 客户端 `nekodrop.exe`，不再安装 .NET 运行时或嵌入 Python；覆盖升级时会自动清理 `v3.2.x` 遗留的旧版 WPF 文件）。
+- 把程序复制到 `C:\Program Files\anything-share`（统一 Rust 协议引擎 `anything-share-engine.exe` + 原生 Rust/GPUI 客户端 `anything-share.exe`，不再安装 .NET 运行时或嵌入 Python；覆盖升级时会自动清理 `v3.2.x` 遗留的旧版 WPF 文件）。
 - **按网卡按需下载 Wi-Fi 固件**：先查本机缓存，缺少时只下载本机网卡所需固件并校验 SHA-256，校验通过才停止旧服务。
 - **在你这台电脑上**生成一个代码签名证书，用它签名并信任轻量级的“寄存器代理”UMDF 驱动，然后**立刻删除私钥**。这个证书以后再也签不了任何别的东西，也不需要关安全启动或开 Windows 测试模式。（受支持的 USB 网卡走 WinUSB，不装寄存器代理。）
-- 创建一块名叫 **nekodrop** 的虚拟网卡（TAP-Windows，OpenVPN 签名）。并发模式下 Windows 就是通过它上网的，系统会把它当成一块“有线网卡”。
-- 添加入站防火墙规则：AirDrop 只允许链路本地地址（TCP 8771-8779、18771-18779、28771-28779 和 mDNS 的 UDP 5353）；OPPO 互传、小米互传、LocalSend、Quick Share、华为分享只允许本地子网。安装程序还会清除拦截 nekodrop 的旧“阻止”规则（[#277](https://github.com/zheznanohana/nekodrop/issues/277)）。
-- 安装并启动后台服务 **NekoDropService**（同样由 `nekodrop-engine.exe` 承载），开机自动运行。
-- 在开始菜单 **nekodrop** 文件夹下创建三个快捷方式：**nekodrop**、**nekodrop - restore Windows Wi-Fi**（一键还原 Windows Wi-Fi）、**nekodrop - diagnostic report**（生成诊断报告）。
+- 创建一块名叫 **anything-share** 的虚拟网卡（TAP-Windows，OpenVPN 签名）。并发模式下 Windows 就是通过它上网的，系统会把它当成一块“有线网卡”。
+- 添加入站防火墙规则：AirDrop 只允许链路本地地址（TCP 8771-8779、18771-18779、28771-28779 和 mDNS 的 UDP 5353）；OPPO 互传、小米互传、LocalSend、Quick Share、华为分享只允许本地子网。安装程序还会清除拦截 anything-share 的旧“阻止”规则（[#277](https://github.com/zheznanohana/nekodrop/issues/277)）。
+- 安装并启动后台服务 **AnythingShareService**（同样由 `anything-share-engine.exe` 承载），开机自动运行。
+- 在开始菜单 **anything-share** 文件夹下创建三个快捷方式：**anything-share**、**anything-share - restore Windows Wi-Fi**（一键还原 Windows Wi-Fi）、**anything-share - diagnostic report**（生成诊断报告）。
 
 ## 第一次启动会发生什么
 
 默认模式是 **上网和 AirDrop 同时用**。在支持并发模式的网卡上：
 
-- nekodrop 会从厂商驱动手里接管网卡，然后**自动连回 Windows 原来连着的 Wi-Fi**（从 Windows 读取已保存的 SSID 与密码，无需重新输入）。
-- 之后 **Windows 任务栏的 Wi-Fi 图标会消失**，这是正常的。以后换 Wi-Fi，请点 nekodrop 左侧栏底部或托盘菜单里的 **Wi-Fi** 面板。
+- anything-share 会从厂商驱动手里接管网卡，然后**自动连回 Windows 原来连着的 Wi-Fi**（从 Windows 读取已保存的 SSID 与密码，无需重新输入）。
+- 之后 **Windows 任务栏的 Wi-Fi 图标会消失**，这是正常的。以后换 Wi-Fi，请点 anything-share 左侧栏底部或托盘菜单里的 **Wi-Fi** 面板。
 - 切换过程会断网几秒钟。
 
-如果你的网卡 [只支持按需](Supported-Cards)（BE200、大多数 MT7921 板型、MT7927 和所有 Realtek PCIe / USB 网卡），或者当前 [Wi-Fi 配置](Modes-Concurrent-vs-On-Demand) 需要交互式 802.1X 登录，nekodrop 会自动改用 **传文件时才开 AirDrop**，Windows 自带 Wi-Fi 照常工作。
+如果你的网卡 [只支持按需](Supported-Cards)（BE200、大多数 MT7921 板型、MT7927 和所有 Realtek PCIe / USB 网卡），或者当前 [Wi-Fi 配置](Modes-Concurrent-vs-On-Demand) 需要交互式 802.1X 登录，anything-share 会自动改用 **传文件时才开 AirDrop**，Windows 自带 Wi-Fi 照常工作。
 
 不确定选哪个模式？看 [两种模式](Modes-Concurrent-vs-On-Demand)。
 
@@ -49,14 +49,14 @@
 
 ## 界面语言
 
-支持简体中文、English、繁體中文、日本語、한국어、Français、Español、Русский、Українська、ไทย 共 10 种语言，在 **设置 → 常规 → 语言 / Language** 里即时切换。欢迎在 [Crowdin](https://crowdin.com/project/nekodrop) 协助校对翻译。
+支持简体中文、English、繁體中文、日本語、한국어、Français、Español、Русский、Українська、ไทย 共 10 种语言，在 **设置 → 常规 → 语言 / Language** 里即时切换。欢迎在 [Crowdin](https://crowdin.com/project/anything-share) 协助校对翻译。
 
 ## 装好了，然后呢
 
 - 收发文件：见 [收发文件](Sending-and-Receiving)。
 - iPhone 看不到电脑：先把 iPhone 的 AirDrop 设为 **所有人（10 分钟）**，再看 [常见问题](FAQ-and-Troubleshooting)。
-- 想撤回：开始菜单 → **nekodrop - restore Windows Wi-Fi**，见 [卸载与恢复](Uninstall-and-Restore-Wi-Fi)。
+- 想撤回：开始菜单 → **anything-share - restore Windows Wi-Fi**，见 [卸载与恢复](Uninstall-and-Restore-Wi-Fi)。
 
 ## 升级与旧版回退
 
-nekodrop 会自动检查更新并提醒你，点「更新」即可覆盖安装，不用先卸载旧版。如果因习惯或旧版 XAML 主题需要回退到旧版 C# WPF 客户端，可在 Releases 下载 `v3.2.0`。详见 [更新与发布通道](Release-Channels)。
+anything-share 会自动检查更新并提醒你，点「更新」即可覆盖安装，不用先卸载旧版。如果因习惯或旧版 XAML 主题需要回退到旧版 C# WPF 客户端，可在 Releases 下载 `v3.2.0`。详见 [更新与发布通道](Release-Channels)。

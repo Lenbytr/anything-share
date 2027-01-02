@@ -2,7 +2,7 @@
 
 简体中文 · [English](Plugins-Store-and-Themes-en)
 
-从 v2.7.4 起，nekodrop 把 AirDrop 以外的功能做成了**可以加装和卸掉的模块**。用不到的不打开，界面更简单，也少占资源。
+从 v2.7.4 起，anything-share 把 AirDrop 以外的功能做成了**可以加装和卸掉的模块**。用不到的不打开，界面更简单，也少占资源。
 
 - **新安装**：只打开 AirDrop 和雷达视图。
 - **从旧版升级**：原来打开的功能都会保留。
@@ -11,7 +11,7 @@
 
 1. 打开 **设置 → 插件**。
 2. 在想要的模块上点 **安装**（不想要的点 **卸载**），可以一次选好几个。
-3. 点 **应用更改**，在 Windows 的管理员提示里点“是”。nekodrop 会自动重启。
+3. 点 **应用更改**，在 Windows 的管理员提示里点“是”。anything-share 会自动重启。
 
 自带模块的文件已经在安装包里，不用另外下载。
 
@@ -24,7 +24,7 @@
 | LocalSend | 和装了 LocalSend 的设备互传 | 打开开关 |
 | 协议间转发 | 按规则把收到的文件自动转给另一台设备 | 打开中继并添加规则 |
 | Apple ID Plus（`v3.3.5+`，可选） | 为启用硬件安全密钥（FIDO）的 Apple ID 提供登录扩展 | 在 设置 → 插件 → 账户 安装后，还需在 设置 → 账号 的 Apple ID 设置中手动开启（见 [Apple ID 与仅限联系人](Apple-ID-Contacts-Only)） |
-| Clash TUN 联动 | 代理开 TUN 时，出口自动跟随 nekodrop 的 Wi-Fi | 不用 |
+| Clash TUN 联动 | 代理开 TUN 时，出口自动跟随 anything-share 的 Wi-Fi | 不用 |
 | 主题管理器 | 换主题、导入自定义主题 | 在 设置 → 常规 选主题 |
 | 拖拽悬浮窗 | 拖文件时在屏幕边缘出现，拖上去就能发 | 在 设置 → 常规 确认已打开 |
 | 访达风格窗口 | 和 Mac 隔空投送一样的窗口 | 在 设置 → 常规 打开「完全模仿访达」 |
@@ -47,12 +47,12 @@
 ### 更新和卸载第三方模块
 
 - **更新**：打开 **设置 → 插件**，有新版本的模块会显示「更新到 …」，也可以点 **全部更新** 一次更新完，只弹一次管理员提示。设置和数据会保留。更新只来自官方商店或模块原来的来源；从文件安装的模块，也可以由你添加的来源更新。
-- **重复安装**：已经装过的模块再装一次，nekodrop 会告诉你是更新、同一版本还是旧版本，由你决定。
-- **卸载与运行中清理**：更新或卸载正在运行的插件前，nekodrop 会先正常停止插件进程再操作（不再报「另一个程序正在使用此文件」），卸载前会弹窗确认；模块的文件、设置、数据和防火墙规则会一起删除，收到的文件会保留。
+- **重复安装**：已经装过的模块再装一次，anything-share 会告诉你是更新、同一版本还是旧版本，由你决定。
+- **卸载与运行中清理**：更新或卸载正在运行的插件前，anything-share 会先正常停止插件进程再操作（不再报「另一个程序正在使用此文件」），卸载前会弹窗确认；模块的文件、设置、数据和防火墙规则会一起删除，收到的文件会保留。
 
 ### 第三方模块能做什么
 
-第三方模块运行在 Windows 沙盒（**AppContainer**）里，只能使用它申请的权限。安装前 nekodrop 会列出这些权限和要开放的端口，包括访问本地网络、访问互联网、发送或接收文件、接收网页链接、显示通知、弹出窗口、打开网址、读写剪贴板文字、使用蓝牙、切换 Wi-Fi、连接这台电脑上的其他程序，以及 `api: 3` 新增的权限：
+第三方模块运行在 Windows 沙盒（**AppContainer**）里，只能使用它申请的权限。安装前 anything-share 会列出这些权限和要开放的端口，包括访问本地网络、访问互联网、发送或接收文件、接收网页链接、显示通知、弹出窗口、打开网址、读写剪贴板文字、使用蓝牙、切换 Wi-Fi、连接这台电脑上的其他程序，以及 `api: 3` 新增的权限：
 
 - `service-state` / `send-urls` / `network-events`：读取服务状态、发送网页链接与监听网络变化；
 - `ui-bar`：在主面板顶部显示跟随主题的紧凑状态与快捷操作条（`set_bar`）；
@@ -64,7 +64,7 @@
 
 ![设置与主题界面](../screenshots/gpui-settings.png)
 
-从 `v3.3.4`（稳定版）起，nekodrop 全面采用全新的 **Rust + GPUI** 原生客户端，自带丰富的外观调节：
+从 `v3.3.4`（稳定版）起，anything-share 全面采用全新的 **Rust + GPUI** 原生客户端，自带丰富的外观调节：
 
 - **原生 Windows Fluent 材质**：支持 **Mica / Mica Alt / Acrylic / 纯色（Solid）**（首页与发送窗默认轻磨砂 Acrylic，设置、历史与 Wi-Fi 默认系统云母 Mica；关闭系统透明、高对比度或不支持合成时自动退回纯色；墨色漫画和美漫主题保留纯色）。
 - **深浅色一键切换**：点击窗口右上角图标即可在 **跟随系统 / 深色 / 浅色** 间循环切换并保存（固定明暗主题仍使用自身配色）。
@@ -79,11 +79,11 @@
 
 > **关于旧版主题包兼容性**：现有 `.nekotheme`（v1 / v2 / v3）中的**配色、Fluent 材质与几何圆角设置**在 GPUI 上继续生效；但 GPUI **不再支持旧版 WPF 的 `styles.xaml`**。如果你需要依赖 XAML 样式的旧主题，仍可在 Releases 中使用旧版 `v3.2.0`（WPF）客户端。
 
-不想要了，点 **移除主题**。主题文件在 `%LocalAppData%\nekodrop\themes\`，点 **主题目录** 可以直接打开。
+不想要了，点 **移除主题**。主题文件在 `%LocalAppData%\anything-share\themes\`，点 **主题目录** 可以直接打开。
 
 ## 自己做一个
 
 - 做模块：[模块制作指南](https://github.com/zheznanohana/nekodrop/blob/main/docs/MODULE-GUIDE.md)（中英双语，从示例开始），完整规范见 [PLUGINS.md](https://github.com/zheznanohana/nekodrop/blob/main/docs/PLUGINS.md)。
-- **商店模块格式要求**：官方商店接受 `"api": 2` 或 `"api": 3` 清单（`api 3` 需 `"minNekodrop": "3.0.0"` 及以上，额外支持 `integration` 类型、`capabilities` 以及 `service-state` / `send-urls` / `network-events` / `ui-bar` / `ui-menu` 权限）。nekodrop 不再自带 Python 运行环境，模块入口**必须是独立的 `.exe` 可执行文件**；旧版基于 Python 脚本的第三方模块不会加载，商店也不再接受（[#460](https://github.com/zheznanohana/nekodrop/issues/460)）。
+- **商店模块格式要求**：官方商店接受 `"api": 2` 或 `"api": 3` 清单（`api 3` 需 `"minNekodrop": "3.0.0"` 及以上，额外支持 `integration` 类型、`capabilities` 以及 `service-state` / `send-urls` / `network-events` / `ui-bar` / `ui-menu` 权限）。anything-share 不再自带 Python 运行环境，模块入口**必须是独立的 `.exe` 可执行文件**；旧版基于 Python 脚本的第三方模块不会加载，商店也不再接受（[#460](https://github.com/zheznanohana/nekodrop/issues/460)）。
 - 做主题：[主题制作指南](Theme-Guide)。颜色、形状、图标、背景、雷达、字体和动画都能换，可以在设置里点、让 AI 做，或自己写。
 - 自定义源：`anything-share` 已禁用默认上游商店源。请从本机已校验的包安装，或仅添加你显式信任的仓库源。模块开发说明见 [docs/MODULE-GUIDE.md](../MODULE-GUIDE.md)。

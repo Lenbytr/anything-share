@@ -9,7 +9,7 @@ By default this PC is a "stranger" to AirDrop. That means:
 - iPhones see this PC only while their AirDrop is set to **Everyone for 10 Minutes**;
 - iPhones set to **Contacts Only** don't see it and don't take what you send.
 
-Apple devices decide "is this a contact?" with an AirDrop certificate issued by Apple. A Mac signed in to an Apple ID has one. nekodrop can get one for this PC too, **so it behaves like your Mac**:
+Apple devices decide "is this a contact?" with an AirDrop certificate issued by Apple. A Mac signed in to an Apple ID has one. anything-share can get one for this PC too, **so it behaves like your Mac**:
 
 - on your own iPhone, the PC shows up like one of your Macs;
 - an iPhone set to Contacts Only sees the PC as long as your Apple ID's e-mail or phone number is in its contacts.
@@ -28,7 +28,7 @@ Afterwards you can also use the status dropdown at the top of the main panel to 
 
 Click **Sign in with Apple ID…**, enter your Apple ID (e-mail or phone) and password, then the 6-digit code shown on your Apple devices or sent to your phone.
 
-- nekodrop asks Apple for an AirDrop certificate as a Mac does, renews it automatically, and reads your iCloud contacts.
+- anything-share asks Apple for an AirDrop certificate as a Mac does, renews it automatically, and reads your iCloud contacts.
 - After signing in, you can also click **Import contacts (.vcf)…** at any time to add or refresh your contacts list.
 - **The first sign-in** downloads a component of iCloud for Windows from Apple (about 160 MB, once; iCloud is not installed). It can take a few minutes.
 - **The password is used once and never stored**; the session is kept encrypted for your Windows account on this PC. Your Apple ID and password go only to Apple.

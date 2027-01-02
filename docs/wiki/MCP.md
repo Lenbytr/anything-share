@@ -6,19 +6,19 @@
 
 用一句话开始：“我的 iPhone 搜不到电脑。先检查运行状态，对照 Wiki 告诉我下一步怎么试。”
 
-![nekodrop AI 助手 · MCP 闭环架构：默认只读感知诊断、授权受控 A/B 调优实验与自动回滚工单闭环](mcp-architecture.zh-CN.svg)
+![anything-share AI 助手 · MCP 闭环架构：默认只读感知诊断、授权受控 A/B 调优实验与自动回滚工单闭环](mcp-architecture.zh-CN.svg)
 
 ## 连接
 
-1. 新安装默认勾选 **AI 助手 (MCP)**。打开 nekodrop，选左侧闪电图标，查看 **启用 MCP 服务** 开关。
-2. 选 **配置提示词 → 复制**，粘贴给 Codex、Claude Code 等支持本地 MCP 的客户端。手动配置时用 **MCP 配置 → 复制**，将 nekodrop 这一项合并到已有服务器列表。
+1. 新安装默认勾选 **AI 助手 (MCP)**。打开 anything-share，选左侧闪电图标，查看 **启用 MCP 服务** 开关。
+2. 选 **配置提示词 → 复制**，粘贴给 Codex、Claude Code 等支持本地 MCP 的客户端。手动配置时用 **MCP 配置 → 复制**，将 anything-share 这一项合并到已有服务器列表。
 3. 让客户端调用 `overview`，核对版本、服务状态和可见设备数量。若客户端尚未刷新服务器列表，重启该客户端。
 
 Codex 的 TOML 示例（以页面生成的实际路径为准）：
 
 ```toml
-[mcp_servers.nekodrop]
-command = 'C:\Program Files\nekodrop\nekodrop-mcp.exe'
+[mcp_servers.anything-share]
+command = 'C:\Program Files\anything-share\anything-share-mcp.exe'
 args = ["--stdio"]
 ```
 
@@ -36,7 +36,7 @@ args = ["--stdio"]
 - `history_query` 用于匿名排查。需要名称和路径时改用 `history_list`，然后用 `history_item` 定位、复制或移除一条记录。移除记录不会删除文件。
 - `preferences_get` 列出可调项目、当前值和默认值，`preference_set`、`preference_reset` 逐项修改。网卡选项先用 `adapter_options` 查询，修改另需开启性能调优。
 - `store_list` 和 `plugins_list` 查看商店和本机插件。使用 `plugin_page` 读取当前页版本，再用 `plugin_control` 执行该页操作。刷新后重新读取。
-- `account_login` 打开本机登录流程。密码和验证码只在 nekodrop 界面填写。使用 `update_status` 核对更新版本。
+- `account_login` 打开本机登录流程。密码和验证码只在 anything-share 界面填写。使用 `update_status` 核对更新版本。
 
 从 3.8.2 起，MCP 按开关直接执行，不再逐次弹窗。只读时可用 `overview` 查看设备数量。打开「允许写入」后，本机 AI 客户端可读取设备名称、剪贴板和历史路径，收发文件并修改设置。授权到期或关闭后恢复只读。性能调优仍需单独开启。返回 `requested` 代表已提交操作，发送后请查询设备进度和历史记录确认结果。
 
@@ -115,10 +115,10 @@ args = ["--stdio"]
 
 ### 回答「不会」：发到用户群
 
-1. 在对话中找到以 `# nekodrop 排障报告` 开头的内容，点击复制。只读模式也能复制。
-2. 想要文件？允许写入后请助手调用 `save_report`。文件保存在 `%LOCALAPPDATA%\nekodrop\reports`，扩展名是 `.md`。助手会给你文件路径和一行以 `notepad.exe` 开头的命令。
+1. 在对话中找到以 `# anything-share 排障报告` 开头的内容，点击复制。只读模式也能复制。
+2. 想要文件？允许写入后请助手调用 `save_report`。文件保存在 `%LOCALAPPDATA%\anything-share\reports`，扩展名是 `.md`。助手会给你文件路径和一行以 `notepad.exe` 开头的命令。
 3. 复制整行命令，按住 Windows 徽标键再按 R，松开后按 Ctrl+V，回车。在记事本里按 Ctrl+A 全选、Ctrl+C 复制。如果打开方式不对，右键文件 → 打开方式 → 记事本。找不到文件就复制聊天里的报告。
-4. 报告保存在本机 `%LOCALAPPDATA%\nekodrop\reports`。分享前请自行检查内容是否包含隐私信息；如需提交，请前往 <https://github.com/Lenbytr/anything-share/issues>。
+4. 报告保存在本机 `%LOCALAPPDATA%\anything-share\reports`。分享前请自行检查内容是否包含隐私信息；如需提交，请前往 <https://github.com/Lenbytr/anything-share/issues>。
 
 ### 回答「会」：在 GitHub 反馈
 

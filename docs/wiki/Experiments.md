@@ -43,4 +43,4 @@
 
 ## 增加底层能力
 
-已有动作在文件中组合即可。新增硬件行为时，先在 Rust 后端实现：在 `nekodrop-service/src/radio_backends.rs` 声明能力并按芯片加入 supportedOptions；在配置、服务命令和启动链路中接入实现及回读；再更新 `hardware.rs` 的命令映射、`tuning.rs` 的可移植字段和 Schema。实验包通过声明式动作调用这些能力。测试覆盖不支持的芯片、切换网卡、开关回读和恢复。
+已有动作在文件中组合即可。新增硬件行为时，先在 Rust 后端实现：在 `anything-share-service/src/radio_backends.rs` 声明能力并按芯片加入 supportedOptions；在配置、服务命令和启动链路中接入实现及回读；再更新 `hardware.rs` 的命令映射、`tuning.rs` 的可移植字段和 Schema。实验包通过声明式动作调用这些能力。测试覆盖不支持的芯片、切换网卡、开关回读和恢复。

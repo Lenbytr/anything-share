@@ -6,7 +6,7 @@
 
 ## 支持的网卡
 
-nekodrop 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`）直接驱动无线网卡芯片，每个网卡家族一个用户态 radio：
+anything-share 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`）直接驱动无线网卡芯片，每个网卡家族一个用户态 radio：
 
 - **Intel** 22000 / AX210 族，以及实验性的 **BE200**（`nekodrop-radio.exe`，移植自 [ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) 的 `hal_iwx`）：同时连 Wi-Fi 或按需接管（BE200 同时模式为实验性）。
 - **Realtek RTL8852CE**（`nekodrop-radio-rtl.exe`，基于 [winawdl](https://github.com/raph559/winawdl)/[devourer](https://github.com/raph559/devourer)）：按需接管。
@@ -54,11 +54,11 @@ nekodrop 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`�
 | Lunar Lake 上的 Intel BE211（Wi-Fi 7，CNVi，WH 射频） | `8086:A840` | 固件不同，未移植 | ❌ |
 | 其他 Realtek、MediaTek、高通、博通 | | | ❌ |
 
-怎么看自己的网卡：打开 *设备管理器 → 网络适配器*。没有受支持的无线网卡时，安装程序会拒绝安装，并列出本机检测到的无线网卡、PCI/USB ID 和不支持原因，以及运行 `installer/report.ps1` 的指引。在未实测的网卡上（包括新内置的 Realtek RTL8852CE 后端），nekodrop 可能启动不了 radio；这时网卡不会坏，运行**[一键回退](SUPPORT.zh-CN.md)**即可，也欢迎在 [Issues](../../../issues) 附上日志反馈。
+怎么看自己的网卡：打开 *设备管理器 → 网络适配器*。没有受支持的无线网卡时，安装程序会拒绝安装，并列出本机检测到的无线网卡、PCI/USB ID 和不支持原因，以及运行 `installer/report.ps1` 的指引。在未实测的网卡上（包括新内置的 Realtek RTL8852CE 后端），anything-share 可能启动不了 radio；这时网卡不会坏，运行**[一键回退](SUPPORT.zh-CN.md)**即可，也欢迎在 [Issues](../../../issues) 附上日志反馈。
 
-网卡按 PCI ID 自动识别。没识别出来时，可以在 *设置 → 网卡* 里手动选择网卡和型号（只对驱动包里列出的硬件 ID 有效）。想给 nekodrop 适配新的网卡家族，见 [docs/ADDING-A-CARD.md](ADDING-A-CARD.md)。
+网卡按 PCI ID 自动识别。没识别出来时，可以在 *设置 → 网卡* 里手动选择网卡和型号（只对驱动包里列出的硬件 ID 有效）。想给 anything-share 适配新的网卡家族，见 [docs/ADDING-A-CARD.md](ADDING-A-CARD.md)。
 
-不确定自己是什么网卡，或者希望支持别的网卡？[诊断报告](SUPPORT.zh-CN.md#反馈问题诊断报告)不装 nekodrop 也能用：下载 [`installer/report.ps1`](../installer/report.ps1)，运行 `powershell -File report.ps1`。它会列出每块无线网卡的 PCI ID、芯片、驱动，以及 nekodrop 为什么能或不能在上面运行；欢迎贴到 [Issues](../../../issues)。已安装 nekodrop 时，运行 `NekoDropService.exe --status` 可查看匹配到的网卡档案、能力与当前驱动提供者，`NekoDropService.exe --selftest` 可在无网卡、无管理员权限下校验全部 34 个活跃网卡档案以及多后端启动参数规划。Intel 的 radio 启动时会记一行 `backend …` 日志并在每次构建时运行 `iwx_selftest`；Realtek 的 radio 构建会同步运行四项离线单测（`block_ack_test`、`reorder_buffer_test`、`outgoing_session_test`、`dma_address_test`）；`install.ps1 -SelfTest`, `restore.ps1 -SelfTest` 和 `report.ps1 -SelfTest` 也会在每次构建时于 Windows PowerShell 5.1 下运行离线自检。支持其他网卡需要做什么，见 [docs/HARDWARE.md](HARDWARE.md)（英文）。
+不确定自己是什么网卡，或者希望支持别的网卡？[诊断报告](SUPPORT.zh-CN.md#反馈问题诊断报告)不装 anything-share 也能用：下载 [`installer/report.ps1`](../installer/report.ps1)，运行 `powershell -File report.ps1`。它会列出每块无线网卡的 PCI ID、芯片、驱动，以及 anything-share 为什么能或不能在上面运行；欢迎贴到 [Issues](../../../issues)。已安装 anything-share 时，运行 `AnythingShareService.exe --status` 可查看匹配到的网卡档案、能力与当前驱动提供者，`AnythingShareService.exe --selftest` 可在无网卡、无管理员权限下校验全部 34 个活跃网卡档案以及多后端启动参数规划。Intel 的 radio 启动时会记一行 `backend …` 日志并在每次构建时运行 `iwx_selftest`；Realtek 的 radio 构建会同步运行四项离线单测（`block_ack_test`、`reorder_buffer_test`、`outgoing_session_test`、`dma_address_test`）；`install.ps1 -SelfTest`, `restore.ps1 -SelfTest` 和 `report.ps1 -SelfTest` 也会在每次构建时于 Windows PowerShell 5.1 下运行离线自检。支持其他网卡需要做什么，见 [docs/HARDWARE.md](HARDWARE.md)（英文）。
 
 ## 适配新网卡
 

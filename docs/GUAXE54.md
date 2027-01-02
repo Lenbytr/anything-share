@@ -36,13 +36,13 @@ phone settings and payload across multiple cold wakes before changing defaults.
 ## Running the experiment
 
 Use Python 3.10+ on Windows with a build that already supports this card.
-Use a trusted, installed NekoDrop MCP executable with read-only overview
+Use a trusted, installed AnythingShare MCP executable with read-only overview
 available. Close the radar panel and wait for Windows to regain the adapter.
 Start from **pin 6, high throughput off, automatic width, on demand, 180 s
 idle, quick release off**. Keep any other profile managers stopped.
 
 Run from the repository root. Set `$mcp` to the absolute path of your installed
-`nekodrop-mcp.exe`. Without a mode flag the helper only checks status.
+`anything-share-mcp.exe`. Without a mode flag the helper only checks status.
 
 ```powershell
 python -B scripts/guaxe54_trial.py --mcp $mcp

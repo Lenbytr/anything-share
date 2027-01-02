@@ -4,7 +4,7 @@
 
 先说最重要的两件事：
 
-- **出了任何严重问题、没网了**：开始菜单 → **nekodrop - restore Windows Wi-Fi**，网卡立刻还给 Windows（见 [卸载与恢复](Uninstall-and-Restore-Wi-Fi)）。
+- **出了任何严重问题、没网了**：开始菜单 → **anything-share - restore Windows Wi-Fi**，网卡立刻还给 Windows（见 [卸载与恢复](Uninstall-and-Restore-Wi-Fi)）。
 - **想让开发者帮你看**：点左下角 `ⓘ` 图标进入 **关于与更新 → 生成诊断报告**（或托盘右键 / 开始菜单入口）并提 issue（见 [反馈问题](Diagnostics-and-Feedback)）。`v3.3.6+` 的诊断工具已适配统一引擎中的 AirDrop 进程并会自动区分历史日志与本次启动记录（[#545](https://github.com/zheznanohana/nekodrop/issues/545)）。
 
 ---
@@ -19,7 +19,7 @@
 2. 在 iPhone 上把 AirDrop 关掉再打开（清掉缓存的旧记录）。
 3. iPhone 解锁、亮屏，停在分享面板上，放在电脑附近；关掉专注模式。
 4. **确认电脑蓝牙是开着的、能用**。AirDrop 先靠蓝牙打招呼，蓝牙不工作 iPhone 基本看不到电脑。雷达上如果出现「Windows 未能启动蓝牙广播…」，就是蓝牙的问题。
-5. 确认 nekodrop 的状态是「已就绪，可收发」，且顶部收发状态下拉菜单不是「接收关闭」。
+5. 确认 anything-share 的状态是「已就绪，可收发」，且顶部收发状态下拉菜单不是「接收关闭」。
 6. **按需模式**下，电脑要先接管网卡 iPhone 才能看到它，会慢几秒；也可以在雷达上点「立即开始寻找」。
 
 ### 电脑能看到 iPhone，iPhone 却看不到电脑（但 iPhone 发给电脑是正常的）
@@ -31,7 +31,7 @@
 3. AirDrop 设为「所有人（10 分钟）」，并停在分享面板；
 4. 解锁屏幕，关掉专注模式。
 
-如果所有手机都看不到这台电脑，可能是 Windows 防火墙里有一条拦截 nekodrop 的“阻止”规则。用最新版安装程序重新安装一次，会自动清掉（[#277](https://github.com/zheznanohana/nekodrop/issues/277)）。
+如果所有手机都看不到这台电脑，可能是 Windows 防火墙里有一条拦截 anything-share 的“阻止”规则。用最新版安装程序重新安装一次，会自动清掉（[#277](https://github.com/zheznanohana/nekodrop/issues/277)）。
 
 ### iPadOS 26.4 / Apple N1 设备搜不到电脑，或传到一半电脑从分享列表消失
 
@@ -62,12 +62,12 @@ Mac 的 AirDrop 有时停在信道 6，而电脑跟着 iPhone 待在 149。把 *
 
 之前运行留下的缓存记录。在 iPhone 上把 AirDrop 关掉再打开即可。
 
-### nekodrop 连上 Wi-Fi 后，AirDrop 就不行了
+### anything-share 连上 Wi-Fi 后，AirDrop 就不行了
 
 很可能是路由器的 5 GHz 信道和 AirDrop（44 或 149）不一样，网卡来回切换跟不上。可以：
 
 - 打开 **设置 → 网卡与高级 → 实验性功能 →「Wi-Fi 和 AirDrop 不在同一信道时按苹果的方式分时」**（[#35](https://github.com/zheznanohana/nekodrop/issues/35)）；
-- 电脑插着网线的话，在 **Wi-Fi…** 窗口里断开 nekodrop 的 Wi-Fi；
+- 电脑插着网线的话，在 **Wi-Fi…** 窗口里断开 anything-share 的 Wi-Fi；
 - 或者把路由器的 5 GHz 信道改成 44 或 149。
 
 ### 在某些国家/地区，iPhone 一直看不到电脑
@@ -84,7 +84,7 @@ Mac 的 AirDrop 有时停在信道 6，而电脑跟着 iPhone 待在 149。把 *
 
 ### 发给 iPhone 很慢
 
-- nekodrop 连的 5 GHz Wi-Fi 和 AirDrop 不在同一信道时会变慢。在 nekodrop 里断开 Wi-Fi（比如插网线时），或者把路由器改到 AirDrop 的信道，会快很多。
+- anything-share 连的 5 GHz Wi-Fi 和 AirDrop 不在同一信道时会变慢。在 anything-share 里断开 Wi-Fi（比如插网线时），或者把路由器改到 AirDrop 的信道，会快很多。
 - Intel 网卡请升级到 v2.7.10 或更新版本：它改善了不同信道时的发送，一台实测电脑从 5.5 MB/s 提升到 38.3 MB/s（[#333](https://github.com/zheznanohana/nekodrop/issues/333)）。
 - 可以试试 **实验性功能 →「高吞吐模式（Wi-Fi 6 HE80 + MTU 1500）」**（适合 AX200 及以上、MT7922、MT7925；出现断流就关掉）。
 
@@ -102,15 +102,15 @@ Intel 网卡在 v2.7.10 之前，接收大文件可能掉到几十 KB/s。升级
 
 ### Windows 的 Wi-Fi 图标没了 / 设置里的 WLAN 不见了
 
-同时模式下是**正常的**：网卡归 nekodrop 管，Windows 看不到无线网卡，上网走名叫 nekodrop 的“有线”网卡。换 Wi-Fi 请用托盘 → **Wi-Fi…**。想要 Windows 自己的 Wi-Fi，切到「传文件时才开 AirDrop」或「关闭 AirDrop」。原理见 [两种模式](Modes-Concurrent-vs-On-Demand)。
+同时模式下是**正常的**：网卡归 anything-share 管，Windows 看不到无线网卡，上网走名叫 anything-share 的“有线”网卡。换 Wi-Fi 请用托盘 → **Wi-Fi…**。想要 Windows 自己的 Wi-Fi，切到「传文件时才开 AirDrop」或「关闭 AirDrop」。原理见 [两种模式](Modes-Concurrent-vs-On-Demand)。
 
-### 开机后要等 nekodrop 启动才能上网
+### 开机后要等 anything-share 启动才能上网
 
-同时模式下从开机起网卡就归 nekodrop，Windows 没法先连。想开机立刻上网，请用按需模式（[#159](https://github.com/zheznanohana/nekodrop/issues/159)）。
+同时模式下从开机起网卡就归 anything-share，Windows 没法先连。想开机立刻上网，请用按需模式（[#159](https://github.com/zheznanohana/nekodrop/issues/159)）。
 
 ### 开不了移动热点
 
-nekodrop 接管网卡时没法开热点，也暂时不会支持热点模式。需要热点时切到按需或关闭 AirDrop（[#156](https://github.com/zheznanohana/nekodrop/issues/156)）。
+anything-share 接管网卡时没法开热点，也暂时不会支持热点模式。需要热点时切到按需或关闭 AirDrop（[#156](https://github.com/zheznanohana/nekodrop/issues/156)）。
 
 ### 某些软件或游戏登录不了、不显示二维码
 
@@ -134,9 +134,9 @@ nekodrop 接管网卡时没法开热点，也暂时不会支持热点模式。�
 
 ### 开了 FlClash 或 mihomo 的 TUN 后网页打不开
 
-同时模式下，代理软件自动选网卡时可能跳过 nekodrop 的虚拟网卡。
+同时模式下，代理软件自动选网卡时可能跳过 anything-share 的虚拟网卡。
 
-**推荐：让 nekodrop 自动处理。** v2.8.8 起，nekodrop 检测到 Clash（mihomo 内核）的 TUN 网卡时，会自动打开「Clash TUN 联动」并弹出通知。在 **设置 → 插件** 移除后，不会再自动打开，需要时可以在同一处加装。打开后，代理的出口会自动跟着 nekodrop 的联网方式切换，支持 FlClash、Clash Verge Rev（服务模式请用 v2.7.3 或更新版本）和 mihomo。FlClash 需要先开启一次本机外部控制器，地址设为 `127.0.0.1`。从 v2.5/v2.6 升级留下的旧版 Clash 开始菜单快捷方式会在升级或卸载 v3.1.5+ 时自动清理（[#481](https://github.com/zheznanohana/nekodrop/issues/481)）。
+**推荐：让 anything-share 自动处理。** v2.8.8 起，anything-share 检测到 Clash（mihomo 内核）的 TUN 网卡时，会自动打开「Clash TUN 联动」并弹出通知。在 **设置 → 插件** 移除后，不会再自动打开，需要时可以在同一处加装。打开后，代理的出口会自动跟着 anything-share 的联网方式切换，支持 FlClash、Clash Verge Rev（服务模式请用 v2.7.3 或更新版本）和 mihomo。FlClash 需要先开启一次本机外部控制器，地址设为 `127.0.0.1`。从 v2.5/v2.6 升级留下的旧版 Clash 开始菜单快捷方式会在升级或卸载 v3.1.5+ 时自动清理（[#481](https://github.com/zheznanohana/nekodrop/issues/481)）。
 
 **手动设置**：先关掉 TUN，在 PowerShell 里运行：
 
@@ -144,10 +144,10 @@ nekodrop 接管网卡时没法开热点，也暂时不会支持热点模式。�
 Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' | Format-Table InterfaceAlias, NextHop
 ```
 
-从 `InterfaceAlias` 一列找到 nekodrop 网卡的名称（通常是 `nekodrop`），然后：
+从 `InterfaceAlias` 一列找到 anything-share 网卡的名称（通常是 `anything-share`），然后：
 
 - **FlClash（Windows 版）**：网络 → 选项 → 出站网卡 设为「自定义」，网卡名称填上面的名字。
-- **mihomo**：在 YAML 配置顶层写 `interface-name: "nekodrop"`，重新加载配置。
+- **mihomo**：在 YAML 配置顶层写 `interface-name: "anything-share"`，重新加载配置。
 
 以后改用其他网卡上网时记得改回来。详见仓库的 [常见问题](https://github.com/zheznanohana/nekodrop/blob/main/docs/SUPPORT.zh-CN.md#flclash-与-mihomo-tun)。
 
@@ -178,11 +178,11 @@ v2.7.11 修复了这个问题（[#334](https://github.com/zheznanohana/nekodrop/
 
 ### 安装程序在“网卡”这一步报错
 
-说明这台电脑没有 nekodrop 支持 AirDrop 的无线网卡。安装程序会列出它找到的网卡和原因，详见 [支持的网卡](Supported-Cards)。有线网卡无法用于 AirDrop；部分 USB 无线网卡（如 RTL8832CU、实验性 RTL8821CU）现已支持，见下方说明（[#144](https://github.com/zheznanohana/nekodrop/issues/144)）。
+说明这台电脑没有 anything-share 支持 AirDrop 的无线网卡。安装程序会列出它找到的网卡和原因，详见 [支持的网卡](Supported-Cards)。有线网卡无法用于 AirDrop；部分 USB 无线网卡（如 RTL8832CU、实验性 RTL8821CU）现已支持，见下方说明（[#144](https://github.com/zheznanohana/nekodrop/issues/144)）。
 
 ### 只有老款 Intel AC 3165 网卡，还能安装吗？
 
-从 `v3.3.5` 起可以（[#494](https://github.com/zheznanohana/nekodrop/issues/494)）。仅有 Intel AC 3165 的电脑可以安装 nekodrop 的**局域网共享功能**（小米互传、OPPO 互传、Quick Share、华为分享、LocalSend），继续使用 Windows 自带 Wi-Fi 驱动，不会接管网卡，也不启用 AirDrop。
+从 `v3.3.5` 起可以（[#494](https://github.com/zheznanohana/nekodrop/issues/494)）。仅有 Intel AC 3165 的电脑可以安装 anything-share 的**局域网共享功能**（小米互传、OPPO 互传、Quick Share、华为分享、LocalSend），继续使用 Windows 自带 Wi-Fi 驱动，不会接管网卡，也不启用 AirDrop。
 
 ### USB 无线网卡（RTL8832CU / RTL8821CU）有什么要注意的？
 
@@ -203,11 +203,11 @@ v2.7.11 修复了这个问题（[#334](https://github.com/zheznanohana/nekodrop/
 
 ### MT7921 / MT7922 突然从电脑里消失，重启也没用
 
-v3.1.1 起，nekodrop 在把 MT7921 / MT7922 归还给 Windows 前会先重置网卡，修复了休眠唤醒后出现代码 10 的问题（[#474](https://github.com/zheznanohana/nekodrop/issues/474)），请先升级。如果网卡仍然卡在异常状态，普通重启不会给它断电，请**关机，拔掉电源（台式机关掉电源开关），等一分钟再开机**（[#338](https://github.com/zheznanohana/nekodrop/issues/338)）。
+v3.1.1 起，anything-share 在把 MT7921 / MT7922 归还给 Windows 前会先重置网卡，修复了休眠唤醒后出现代码 10 的问题（[#474](https://github.com/zheznanohana/nekodrop/issues/474)），请先升级。如果网卡仍然卡在异常状态，普通重启不会给它断电，请**关机，拔掉电源（台式机关掉电源开关），等一分钟再开机**（[#338](https://github.com/zheznanohana/nekodrop/issues/338)）。
 
 ### 日志里有 `WinError 10013` / `os error 10013`，收不到文件
 
-Windows 把 AirDrop 接收要用的端口保留了，常见于开了 Hyper-V、WSL2 或 Docker 的电脑。nekodrop 会依次尝试 8771–8779、18771–18779、28771–28779 共 27 个端口，**只有全部被保留时才会真的收不到**。查看被保留的范围：
+Windows 把 AirDrop 接收要用的端口保留了，常见于开了 Hyper-V、WSL2 或 Docker 的电脑。anything-share 会依次尝试 8771–8779、18771–18779、28771–28779 共 27 个端口，**只有全部被保留时才会真的收不到**。查看被保留的范围：
 
 ```powershell
 netsh int ipv6 show excludedportrange protocol=tcp
@@ -222,16 +222,16 @@ netsh int ipv6 show excludedportrange protocol=tcp
 ### 显示「AirDrop 出错」或 radio 起不来
 
 1. 先点左下角 `ⓘ` 图标进入 **关于与更新 → 生成诊断报告**（或需要完整运行日志时另点 **抓取日志**），报告里有最近一次 radio 启动的逐步检查（驱动绑定 → 固件 → 初始化 → 就绪），详见 [反馈问题](Diagnostics-and-Feedback)。
-2. 想先恢复上网：开始菜单 → **nekodrop - restore Windows Wi-Fi**。
+2. 想先恢复上网：开始菜单 → **anything-share - restore Windows Wi-Fi**。
 3. 带上报告提 issue。
 
 ### 需要关闭安全启动或开测试模式吗？
 
-不需要。nekodrop 的驱动是用户态的，证书在你本机生成后私钥立即删除，见 [工作原理](How-It-Works)。
+不需要。anything-share 的驱动是用户态的，证书在你本机生成后私钥立即删除，见 [工作原理](How-It-Works)。
 
 ### 托盘里的小猫不见了
 
-开始菜单 → **nekodrop** 重新打开。设置 → 常规 里可以打开「登录 Windows 时自动启动」。
+开始菜单 → **anything-share** 重新打开。设置 → 常规 里可以打开「登录 Windows 时自动启动」。
 
 ---
 
@@ -245,21 +245,21 @@ netsh int ipv6 show excludedportrange protocol=tcp
 
 已在 `v3.3.6+` 修复（[#542](https://github.com/zheznanohana/nekodrop/issues/542)）。客户端现在会在渲染提示前校验 Windows 字体并在无法识别时通过 DirectWrite 自动回退；同时在 **设置 → 常规** 新增了**界面字体**选择，默认跟随 Windows，也可以手动指定其他字体。
 
-### 从资源管理器把文件拖到 nekodrop 上没反应（光标是「禁止」）
+### 从资源管理器把文件拖到 anything-share 上没反应（光标是「禁止」）
 
-**nekodrop 正以管理员权限运行。** Windows 的 UIPI 会静默禁止把文件从资源管理器拖进管理员窗口——拖放事件根本不会送到程序，所以界面上没有任何提示。
+**anything-share 正以管理员权限运行。** Windows 的 UIPI 会静默禁止把文件从资源管理器拖进管理员窗口——拖放事件根本不会送到程序，所以界面上没有任何提示。
 
-用普通权限重新启动即可：开始菜单或桌面快捷方式打开，**不要**右键「以管理员身份运行」。如果 nekodrop 是安装脚本拉起来的，它可能继承了管理员权限，退出再正常打开一次就好。设置 → 常规 现在也会在顶部提示这一点。
+用普通权限重新启动即可：开始菜单或桌面快捷方式打开，**不要**右键「以管理员身份运行」。如果 anything-share 是安装脚本拉起来的，它可能继承了管理员权限，退出再正常打开一次就好。设置 → 常规 现在也会在顶部提示这一点。
 
 ### 访达的隔空投送里出现两个同名设备
 
-其中一个是「正在接收」的临时条目：有设备主动发给你时，macOS 会把它自己也在列表里放一份。传完就消失，不是重复注册，也不是 nekodrop 的问题。
+其中一个是「正在接收」的临时条目：有设备主动发给你时，macOS 会把它自己也在列表里放一份。传完就消失，不是重复注册，也不是 anything-share 的问题。
 
 ---
 
 ## 六、隐私
 
-### nekodrop 会上传我的数据吗？
+### anything-share 会上传我的数据吗？
 
 不会。anything-share 没有遥测，也没有自己的服务器。上游默认商店源、远程相机列表、Gitee 镜像以及自动外链预览抓取均已禁用。它只会在你显式使用对应功能时连接：附近的局域网设备（AirDrop / 互传）、GitHub（检查更新或你手动添加的商店源）、Apple（只在你登录 Apple ID 时）或小米（只在你登录小米账号时）。你自己安装的第三方模块可能连接其他地址，安装前会列出它申请的权限。诊断报告只在本机生成，是否发出由你决定。完整列表见 [隐私说明](https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md)。
 

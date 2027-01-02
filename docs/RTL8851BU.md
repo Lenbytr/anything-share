@@ -8,7 +8,7 @@
 - 内置蓝牙（`MI_00`）可以正常配对使用；
 - **只能按需接管**：这张卡不能同时做 Wi‑Fi 上网 + AirDrop（见「并发能力」）。
 
-NekoDrop 只把 WLAN 的 `MI_02` 绑定到 WinUSB，`MI_00` 蓝牙保留给 Windows（必须保留；不要禁用/替换它）。
+AnythingShare 只把 WLAN 的 `MI_02` 绑定到 WinUSB，`MI_00` 蓝牙保留给 Windows（必须保留；不要禁用/替换它）。
 `nekodrop-radio-rtl.exe --usb 0bda:b851 --retries 62` 启动无线电后端。需要外置 BLE 适配器的时代在这张卡上结束。
 
 ## 分级与验证
@@ -47,7 +47,7 @@ NekoDrop 只把 WLAN 的 `MI_02` 绑定到 WinUSB，`MI_00` 蓝牙保留给 Wind
 | 蓝牙功能 | `USB\VID_0BDA&PID_B851&MI_00`，Windows `BTHUSB` + 官方 `RtkBtFilter` |
 
 冷启动若停留在 `1A2B`，需要先做 Realtek 的 SCSI START STOP UNIT eject（`card::switch_realtek_cd_mode()` / 安装器的同一逻辑）。
-`MI_02` 归 NekoDrop 时设备会离线，停用后交还 Windows。只把 `MI_02` 绑定到 `nekodrop_winusb.inf`；`MI_00` 必须留在 Windows。
+`MI_02` 归 AnythingShare 时设备会离线，停用后交还 Windows。只把 `MI_02` 绑定到 `anything_share_winusb.inf`；`MI_00` 必须留在 Windows。
 
 ## 关键前件：官方 B851 蓝牙驱动（并重启）
 
@@ -103,7 +103,7 @@ iPhone 接受最多 64 帧的 A-MPDU，驱动也会在 ADDBA 成功后进入 Amp
 | iPhone → PC | 1,000,000,000 | 127.881 s | 7.5 MiB/s ≈ 62.9 Mbps | 11:02:24 已存储 |
 
 同一天的 iPhone → PC 99,154,902 B 传输也成功（16.335 s，5.8 MiB/s）。
-以上分别出现在 `%LOCALAPPDATA%\nekodrop\airdrop-speed.log`（`AirDrop TX ... upload_ms=207868 ... upload_MiB_s=4.6`，
+以上分别出现在 `%LOCALAPPDATA%\anything-share\airdrop-speed.log`（`AirDrop TX ... upload_ms=207868 ... upload_MiB_s=4.6`，
 `AirDrop RX ... receive_ms=127881 ... receive_MiB_s=7.5`）和 `history.json`。
 
 ## 2026-12-27 参数调优：当前可测范围内已无优化空间
@@ -148,7 +148,7 @@ TX QoS 数据全部 VHT1SS MCS4 / 80 MHz / SGI / BCC；ADDBA 成功（window=64�
   `-coex.py`（共享天线 PTA，RTK_MODE+INNER）、`-cctl.py`（完整 CCTL defaults）、`-txdesc.py`、`-tx-scheduler.py`、
   `-runtime.py`（USB2 DLE/HFC、BTCCA gate、DONE_ACK、`VHT1SS_MCS4/80/SGI` 等运行时修正）。
 - 配套改动：Rust/C# catalog（`Rtl8851Usb`、`supports_concurrent_wifi=false`）、`card.rs` 的 0BDA:1A2B→B851 流程、
-  supervisor slow-start（8851BU 启动需约 30 s，3.6.10 曾因 15 s 超时 `awdld exited`）、installer/report/restore、`nekodrop_winusb.inf`（仅 `MI_02`）。
+  supervisor slow-start（8851BU 启动需约 30 s，3.6.10 曾因 15 s 超时 `awdld exited`）、installer/report/restore、`anything_share_winusb.inf`（仅 `MI_02`）。
 - 直接构建无线电：`scripts/build-radio-rtl.ps1`。安装器由仓库既有 `scripts/build-installer.ps1` 构建。
 
 ## 已知限制 / 排错
@@ -157,12 +157,12 @@ TX QoS 数据全部 VHT1SS MCS4 / 80 MHz / SGI / BCC；ADDBA 成功（window=64�
 - 装蓝牙 filter 后**必须重启**；未重启会误以为更糟。
 - 冷启动若枚举为 `1A2B`，先 eject/切换模式到 `B851`。
 - 3.6.10 的 8851BU slow-start 必须包含 `ChipKind::Rtl8851Usb`（否则 `awdld exited`）。
-- `nekodrop-gpui.exe --background` 可能不会进入 looking（要正常开窗口）；本机 3.6.10 是这样。
+- `anything-share-gpui.exe --background` 可能不会进入 looking（要正常开窗口）；本机 3.6.10 是这样。
 - iPhone 自动锁屏会中断长时间传输（1 GB 约 3.5 分钟）：临时把自动锁定设为「永不」或期间轻触屏幕。
 - 速率选择只在 80 MHz 生效（MCS4）；20/40 MHz 仍为 6M。
 
 ## 证据位置
 
-- `%LOCALAPPDATA%\nekodrop\airdrop-speed.log`：TX/RX 速率；`history.json`：发送 `done`；`engine.log`：`event:send` 的逐字节进度与 `confirmed:true`。
-- `C:\ProgramData\nekodrop\service.log`：`awdld` 统计、radio 日志（如 `a station takes aggregates of up to 64 frames` 与 `radio: ...`）。
+- `%LOCALAPPDATA%\anything-share\airdrop-speed.log`：TX/RX 速率；`history.json`：发送 `done`；`engine.log`：`event:send` 的逐字节进度与 `confirmed:true`。
+- `C:\ProgramData\anything-share\service.log`：`awdld` 统计、radio 日志（如 `a station takes aggregates of up to 64 frames` 与 `radio: ...`）。
 - `docs/RTL8851BU.md` 的旧实验细节已合并/清理；旧版本可在 git 历史中查看。

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="../../app/assets/nekodrop.png" width="128" alt="nekodrop">
+  <img src="../../app/assets/anything-share-light.png" width="128" alt="anything-share">
 </p>
 
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../app/assets/wordmark-dark.svg">
-    <img src="../../app/assets/wordmark.svg" width="320" alt="nekodrop">
+    <img src="../../app/assets/wordmark.svg" width="320" alt="anything-share">
   </picture>
 </h1>
 
@@ -31,7 +31,7 @@
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
   <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
-  <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
+  <a href="https://olud.ai/project/zheznanohana-anything-share.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-anything-share" height="20"></a>
   <a href="#赞助"><img alt="赞助" src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9-%E7%88%B1%E5%8F%91%E7%94%B5%20%7C%20Buy%20Me%20a%20Coffee-6366f1?style=flat&labelColor=18181b&logo=githubsponsors&logoColor=white"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
 </p>
@@ -40,13 +40,13 @@
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift Weekly" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift Weekly" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://upstar.dev/r/zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer">
@@ -118,7 +118,7 @@
 
 [查看从 v3.7.4 到 v3.8.6 的全部提交](https://github.com/zheznanohana/nekodrop/compare/v3.7.4...v3.8.6) · [v3.7.4 及更早版本的说明](../../CHANGELOG.md)
 
-[![如何反馈 Bug · NekoDrop](../screenshots/feedback-guide-zh.png)](../screenshots/feedback-window-zh.png)
+[![如何反馈 Bug · AnythingShare](../screenshots/feedback-guide-zh.png)](../screenshots/feedback-window-zh.png)
 
 </details>
 
@@ -128,21 +128,21 @@
 |---|---|---|---|
 | **Apple AirDrop**（原生 AWDL） | iPhone · iPad · Mac | ✅ 原生免装 | 直接出现在苹果隔空投送列表，实测最高 **74.6 MB/s**；支持「仅限联系人」（Apple ID / 导入 Mac 证书）与 iOS / iPadOS 26.x |
 | **OPPO 互传**（实验性） | OPPO · 一加 · 真我 | ✅ 原生免装 | 同局域网 Wi-Fi 下 BLE 雷达自动发现、双向高速收发，内置隐私脱敏 BLE 诊断扫描器（默认关闭，可在设置开启） |
-| **小米互传**（澎湃 OS / MIUI，实验性） | 小米 · Redmi（澎湃 OS / MIUI） | ✅ 手机自带 | 首次在 nekodrop 扫码登录小米账号一次，或在互传模式中选择「所有人（免登录）」；之后同局域网内通过原生 Lyra / mDNS 双向收发，无需逐次扫码、ADB 或小米电脑管家；已实机验证 Xiaomi 12S Ultra / 17 Pro Max 双向互传，旧设备保留扫码接收回退 |
+| **小米互传**（澎湃 OS / MIUI，实验性） | 小米 · Redmi（澎湃 OS / MIUI） | ✅ 手机自带 | 首次在 anything-share 扫码登录小米账号一次，或在互传模式中选择「所有人（免登录）」；之后同局域网内通过原生 Lyra / mDNS 双向收发，无需逐次扫码、ADB 或小米电脑管家；已实机验证 Xiaomi 12S Ultra / 17 Pro Max 双向互传，旧设备保留扫码接收回退 |
 | **Google Quick Share**（实验性） | Pixel · 三星 · 其他内置快速分享的 Android | ✅ 原生免装 | 同局域网双向收发，接收前核对两端验证码；手机端接收范围需设为「所有人」，暂不支持 Wi-Fi Direct 与联系人模式（默认关闭，欢迎在 [#128](../../../../issues/128) 反馈机型） |
 | **华为分享 Huawei Share**（实验性） | 华为 · 鸿蒙手机和平板 | ✅ 原生免装 | 同局域网双向收发，首次传输需手机选「所有人可见」；基于 [anDrop](https://github.com/TakeruF/androp) 的华为分享实现（GPL-3.0），尚未在 Windows 上用华为设备实机验证（默认关闭） |
 | **LocalSend**（v2，实验性） | Android · iOS · macOS · Windows · Linux | 需对端安装 LocalSend | 同局域网全平台兜底，支持双向 TLS 客户端证书，与 AirDrop 共用同一套雷达与发送界面（默认关闭） |
 | **跨生态规则中继**（可视化流向图） | AirDrop ⇄ OPPO 互传 ⇄ LocalSend 任意组合 | — | 将 Windows 电脑作为本地零配置桥接中转站：按设备配置单向/双向转发规则，仅规则内来源自动接收并无缝转发（Quick Share 与华为分享暂不参与中继） |
 
 > [!WARNING]
-> **Apple C 系列基带设备兼容性**：不少用户反馈，NekoDrop 在部分搭载 Apple C 系列基带的设备上表现不稳定。目前原因尚不明确，也无法确认是否与基带本身有关。
+> **Apple C 系列基带设备兼容性**：不少用户反馈，AnythingShare 在部分搭载 Apple C 系列基带的设备上表现不稳定。目前原因尚不明确，也无法确认是否与基带本身有关。
 
 ## 全新 Rust + GPUI 原生前端（v3.4.0 稳定版）
 
-从 `v3.3.0` 起，nekodrop **告别了旧版 C# WPF 与 .NET 运行时**，整套桌面前端用 **Rust + GPUI** 从零重写：
+从 `v3.3.0` 起，anything-share **告别了旧版 C# WPF 与 .NET 运行时**，整套桌面前端用 **Rust + GPUI** 从零重写：
 
 - **纯原生 GPU 渲染，零 .NET、零 WebView2**：不再拖着浏览器内核或 .NET 运行时跑，界面、核心协议栈与系统服务全链路 Rust 化，冷启更快、常驻更轻。
-- **安装包暴瘦 75%（~78 MB → 19 MB）**：多个协议引擎与后台服务合并为单一 `nekodrop-engine.exe`；安装包不再全量打包各厂商固件，首次安装仅按本机网卡精准下载所需固件并校验 SHA-256。
+- **安装包暴瘦 75%（~78 MB → 19 MB）**：多个协议引擎与后台服务合并为单一 `anything-share-engine.exe`；安装包不再全量打包各厂商固件，首次安装仅按本机网卡精准下载所需固件并校验 SHA-256。
 - **Windows Fluent 质感 & 一体化侧栏交互**：原生支持 **Mica / Mica Alt / Acrylic** 磨砂与云母背景（尊重系统透明与高对比度设置），支持跟随系统 / 深色 / 浅色一键切换、卡片圆角实时调节与自定义主题包；首页与设置合二为一，侧栏展开时自动靠边避让任务栏，带非线性过渡动效，并提供雷达 / 列表 / 网格与「完全模仿访达」视图。
 - **富媒体系统通知**：接收图片直接出图、视频自动提取封面，B 站（含 `b23.tv`）与 YouTube 链接自动抓取标题与封面，在通知栏内即可一键接受、拒绝、打开或复制。
 
@@ -161,7 +161,7 @@
 - **调优配置**：按 KiB 试调七条传输路径的缓冲区，导出、导入或还原 `.nekotune`。通过商店或本地文件安装 [网卡实验包](../wiki/Experiments.md)，为匹配的网卡添加实验开关。
 - **反馈与协作**：先分析卡在哪一步，生成带系统、驱动和协议原始字段的 Markdown 排障报告。可把报告发到 QQ 用户群；使用 GitHub 时，助手会查重并起草补充评论、问题反馈、网卡适配申请或修复 PR。
 
-[![nekodrop AI 助手 · MCP 闭环架构：22 个本地原子工具将静态排障文档转化为感知诊断、对照调优与自动回滚闭环](../wiki/mcp-architecture.zh-CN.svg)](../wiki/MCP.md)
+[![anything-share AI 助手 · MCP 闭环架构：22 个本地原子工具将静态排障文档转化为感知诊断、对照调优与自动回滚闭环](../wiki/mcp-architecture.zh-CN.svg)](../wiki/MCP.md)
 
 [连接 Codex、客户端配置、工具和测试流程 →](../wiki/MCP.md)
 
@@ -169,7 +169,7 @@
 
 - **最高 74.6 MB/s 极速直连**：v3 原生 Rust AirDrop 引擎实测 846 MB 文件跑出 **74.6 MB/s**（较旧引擎快约 30%）；Intel AX201 双向 53 MB/s 且 0 丢包，MediaTek MT7922 飙至 **~48 MB/s**，Intel BE200（Wi-Fi 7）跨信道并发接收 25.8 MB/s、A-MPDU 发送达 **32 MB/s**（[实测数据](#速度)）。
 - **单卡同时上网 + 纯用户态零门槛**：Intel 与 MediaTek（MT7902 / MT7925 / MT7922 / MT7920）支持**并发模式**，一张网卡同时连 Wi-Fi 上网与收发 AirDrop（默认沿用原网卡 MAC 地址，DHCP 与 MAC 过滤照常生效）。基于 UMDF 寄存器代理与 5 套用户态 C / C++ 无线电后端，**无需关闭 Secure Boot、无需开启 Windows 测试签名模式**，异常可一键退回 Windows 原厂 Wi-Fi。
-- **顺手到像系统自带**：Windows 11 资源管理器一级右键「**用 nekodrop 发送**」、屏幕边缘悬浮拖放窗（拖文件 / 网页链接 / 网页图片发给单台或多台设备）、`Ctrl+V` 直接粘贴文件 / 截图 / 文字发送、默认发送设备、Windows 共享面板，以及按文件类型自动归类收件。
+- **顺手到像系统自带**：Windows 11 资源管理器一级右键「**用 anything-share 发送**」、屏幕边缘悬浮拖放窗（拖文件 / 网页链接 / 网页图片发给单台或多台设备）、`Ctrl+V` 直接粘贴文件 / 截图 / 文字发送、默认发送设备、Windows 共享面板，以及按文件类型自动归类收件。
 - **模块化架构 + AppContainer 沙箱**：AirDrop 之外的协议全部模块化按需启停（`anything-share` 已禁用上游默认商店源）；第三方模块独立运行在 Windows **AppContainer 沙箱**中；界面内置 **9 种语言**即时切换。
 - **高阶实验开关与省心运维**：Intel 并发模式可选开启 **Wi-Fi 6 (HE) 上网** 与 **数据面加速**（多线程下行实测 156–200 Mbps）；内置稳定版 / 预览版双通道自动更新（支持 GitHub 镜像与 SHA-256 校验）与服务看门狗，高风险实验特性全部默认关闭。
 
@@ -179,14 +179,14 @@
 
 | 层级 | 组件 | 说明 |
 |---|---|---|
-| **桌面前端** | `nekodrop.exe`（Rust + GPUI） | GPU 加速渲染、Fluent 材质、雷达 / 列表 / 网格 / 访达视图、托盘与富通知 |
-| **统一引擎与服务** | `nekodrop-engine.exe`（Rust） | 单一原生二进制按需承载 AirDrop、OPPO / 小米互传、Quick Share、LocalSend 与 `NekoDropService` |
-| **独立隔离进程** | `nekodrop-huaweishare.exe` · `nekodrop-plugin-host.exe` | 华为分享因 GPL-3.0 许可独立编译；第三方插件运行在 Windows AppContainer 沙箱内 |
+| **桌面前端** | `anything-share.exe`（Rust + GPUI） | GPU 加速渲染、Fluent 材质、雷达 / 列表 / 网格 / 访达视图、托盘与富通知 |
+| **统一引擎与服务** | `anything-share-engine.exe`（Rust） | 单一原生二进制按需承载 AirDrop、OPPO / 小米互传、Quick Share、LocalSend 与 `AnythingShareService` |
+| **独立隔离进程** | `anything-share-huaweishare.exe` · `anything-share-plugin-host.exe` | 华为分享因 GPL-3.0 许可独立编译；第三方插件运行在 Windows AppContainer 沙箱内 |
 | **用户态无线电层** | 5 套 C / C++ 后端 + UMDF 代理 / WinUSB | 覆盖 Intel / MediaTek / Realtek（含 Wi-Fi 7 与 USB 网卡），固件首次安装按卡拉取 |
 
 <sub>注：`app/` 下的 C# WPF 客户端仅为 `v3.2.x` 及更早版本保留参考，不再随新版安装包发布。</sub>
 
-[![nekodrop 当前架构：Rust + GPUI 客户端、统一 Rust 协议引擎、Rust 系统服务与五个 C / C++ 用户态无线电后端](../architecture.zh-CN.svg)](../ARCHITECTURE.zh-CN.md)
+[![anything-share 当前架构：Rust + GPUI 客户端、统一 Rust 协议引擎、Rust 系统服务与五个 C / C++ 用户态无线电后端](../architecture.zh-CN.svg)](../ARCHITECTURE.zh-CN.md)
 
 [全景架构](../ARCHITECTURE.zh-CN.md) · [工作原理](../HOW-IT-WORKS.zh-CN.md)
 
@@ -284,11 +284,11 @@ TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；
 - **技能**是适配方法：识别芯片和板卡版本，判断能否复用现有后端或需要移植哪些部分，然后构建、验证双向 AirDrop 和恢复 Windows Wi-Fi。它按阶段走：点亮（按需模式）→ 提速（Block Ack / A-MPDU，[如何判断瓶颈在空口还是上游](../../.agents/skills/add-wifi-card/references/throughput.md)）→ 同时连 Wi-Fi → 睡眠、扫描、停止和交还网卡的稳定性。还附带[和网卡主人远程实测的流程](../../.agents/skills/add-wifi-card/references/field-testing.md)。
 - **agent** 按这个技能从头做到尾：读硬件 ID 或 issue，先评估再改代码，跑离线自测，最后给出改动说明和一份给网卡主人的测试步骤。它不会在你的电脑上装驱动或启动 radio，除非你明确要求并确认这台就是测试机。
 
-1. 克隆源码，在编程助手中打开 `nekodrop` 仓库根目录。技能随源码提供，无需单独安装。
+1. 克隆源码，在编程助手中打开 `anything-share` 仓库根目录。技能随源码提供，无需单独安装。
 
    ```powershell
    git clone https://github.com/zheznanohana/nekodrop.git
-   cd nekodrop
+   cd anything-share
    ```
 
 2. 在 **设备管理器 → 网络适配器 → 网卡属性 → 详细信息 → 硬件 ID** 复制第一条完整 ID，并准备 Windows 版本。也可以用[诊断报告](../SUPPORT.zh-CN.md#反馈问题诊断报告)获取信息。
@@ -302,14 +302,14 @@ TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；
 ## 安装与回退
 
 > [!WARNING]
-> **免责声明**：安装和使用 nekodrop 涉及替换或接管无线网卡驱动及系统网络组件，存在导致 Wi-Fi 异常、驱动冲突或其他系统问题的风险。**强烈建议在安装或升级前先创建 Windows 系统还原点**（开始菜单搜索「创建还原点」→ 为系统盘启用保护 → 点击「创建」），并妥善备份重要数据。本软件按「现状」提供，不作任何明示或暗示担保，使用风险与损失需自行承担。
+> **免责声明**：安装和使用 anything-share 涉及替换或接管无线网卡驱动及系统网络组件，存在导致 Wi-Fi 异常、驱动冲突或其他系统问题的风险。**强烈建议在安装或升级前先创建 Windows 系统还原点**（开始菜单搜索「创建还原点」→ 为系统盘启用保护 → 点击「创建」），并妥善备份重要数据。本软件按「现状」提供，不作任何明示或暗示担保，使用风险与损失需自行承担。
 
 1. 确认环境：**Windows 10 2004+ / Windows 11 x64**、受支持的无线网卡、打开蓝牙。
 2. 从 **[Releases](../../../../releases/latest)** 获取或从源码构建安装程序并运行（运行前请核对 SHA-256 摘要；`anything-share` 尚未配置正式代码签名证书，详见[代码签名说明](../CODE-SIGNING.md)与[隐私说明](../anything-share/PRIVACY.md)）。
 3. 点击系统托盘里的紫色小猫，打开 **允许接收**；iPhone 隔空投送设为 **所有人（10 分钟）**（或登录 Apple ID 开启「仅限联系人」）。
 4. 如需使用 **OPPO 互传**、**小米互传**、**Quick Share**、**华为分享**、**LocalSend** 或 **跨生态中继**，在 **设置 → 互传与中继** 中按需开启即可。（预览版 2.7.4 起全新安装只带 AirDrop，先在 **设置 → 插件** 里打开对应模块；升级的用户原有功能都保留。）
 
-**出问题了一键恢复**：开始菜单 → **nekodrop - restore Windows Wi-Fi**，网卡立即交还 Windows 原厂驱动。更多排查见 [常见问题](../SUPPORT.zh-CN.md)。
+**出问题了一键恢复**：开始菜单 → **anything-share - restore Windows Wi-Fi**，网卡立即交还 Windows 原厂驱动。更多排查见 [常见问题](../SUPPORT.zh-CN.md)。
 
 ## 界面截图
 
@@ -334,7 +334,7 @@ TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；
 | [致谢与代码来源](../CREDITS.zh-CN.md) | 贡献者名单、上游开源代码来源与许可证 |
 | [硬件适配补贴计划与收支记录](../SPONSOR.zh-CN.md) | 社区网卡适配补贴规则、申请流程与收支明细 |
 | [模块制作指南](../MODULE-GUIDE.md) · [模块规范](../PLUGINS.md) | 自己写模块、权限和设置、上架插件商店 |
-| [隐私说明](../PRIVACY.md) | nekodrop 会连接哪些地址、发送什么数据 |
+| [隐私说明](../PRIVACY.md) | anything-share 会连接哪些地址、发送什么数据 |
 | [代码签名政策](../CODE-SIGNING.md) | 安装包由谁签名、谁批准，目前的证书状态 |
 | [更新日志](../../CHANGELOG.md) | 稳定版与预览版完整变更记录 |
 
@@ -344,7 +344,7 @@ TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；
 
 社区友链：[LINUX DO](https://linux.do/)。
 
-界面翻译（繁体中文、日语、韩语、法语、西班牙语、俄语、乌克兰语）在 [Crowdin](https://crowdin.com/project/nekodrop) 上协作，新文案先由 AI 补齐、标为待审核，欢迎熟悉当地用语的朋友直接在网页上校对和改译。
+界面翻译（繁体中文、日语、韩语、法语、西班牙语、俄语、乌克兰语）在 [Crowdin](https://crowdin.com/project/anything-share) 上协作，新文案先由 AI 补齐、标为待审核，欢迎熟悉当地用语的朋友直接在网页上校对和改译。
 
 欢迎在 [Issues](../../../../issues) 反馈问题，提交时请附上[诊断报告](../SUPPORT.zh-CN.md#反馈问题诊断报告)。
 
@@ -371,20 +371,20 @@ TX / RX 为同时模式 AirDrop 各方向历史最高累计均速，非峰值；
 
 ### 免责声明
 
-- **独立项目与商标声明**：nekodrop 是独立开源项目，与 Apple、Microsoft、Google、华为、小米、OPPO、vivo、荣耀、Intel、MediaTek、Realtek 及任何设备或芯片厂商无任何隶属、合作或官方认可关系。AirDrop、iPhone、iPad、Mac 为 Apple Inc. 的注册商标；Windows 为 Microsoft Corporation 的商标；Intel 为 Intel Corporation 的商标；Quick Share、华为分享（Huawei Share）、小米互传（Xiaomi Share）、LocalSend 等名称及标识均归各自权利人所有，此处仅作兼容性说明。
+- **独立项目与商标声明**：anything-share 是独立开源项目，与 Apple、Microsoft、Google、华为、小米、OPPO、vivo、荣耀、Intel、MediaTek、Realtek 及任何设备或芯片厂商无任何隶属、合作或官方认可关系。AirDrop、iPhone、iPad、Mac 为 Apple Inc. 的注册商标；Windows 为 Microsoft Corporation 的商标；Intel 为 Intel Corporation 的商标；Quick Share、华为分享（Huawei Share）、小米互传（Xiaomi Share）、LocalSend 等名称及标识均归各自权利人所有，此处仅作兼容性说明。
 - **互操作研究与合规使用**：本项目仅基于公开开源驱动、公开协议文档与跨生态互操作性研究构建，不包含任何受保密协议（NDA）约束的厂商专有源码或内部资料。使用者应自行遵守所在地无线电管理、网络安全及相关法律法规。
 - **可选账号、插件与分发渠道边界**：「仅限联系人」等可选登录功能完全由用户自愿启用并在本地直连官方服务，本项目不收集、不存储、不中转任何账号凭据或传输文件；第三方插件、主题以及任何非本仓库 [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) 分发的安装包均由各自发布者独立负责，与本项目无关。
-- **无担保与风险自担**：nekodrop 运行时会通过用户态代理临时接管无线网卡，属于实验性软件，依据 GPL-2.0 按「原样（AS IS）」提供，不提供任何明示或暗示担保。因安装、使用或卸载本软件引发的网络中断、系统异常、数据丢失或兼容性风险均由使用者自行承担。
+- **无担保与风险自担**：anything-share 运行时会通过用户态代理临时接管无线网卡，属于实验性软件，依据 GPL-2.0 按「原样（AS IS）」提供，不提供任何明示或暗示担保。因安装、使用或卸载本软件引发的网络中断、系统异常、数据丢失或兼容性风险均由使用者自行承担。
 
 ## 贡献者
 
 <a href="https://github.com/zheznanohana/nekodrop/graphs/contributors">
-  <img alt="nekodrop · GitHub 贡献者" src="https://contrib.rocks/image?repo=zheznanohana/NekoDrop&amp;columns=21&amp;max=500" width="100%" />
+  <img alt="anything-share · GitHub 贡献者" src="https://contrib.rocks/image?repo=zheznanohana/AnythingShare&amp;columns=21&amp;max=500" width="100%" />
 </a>
 
 ## 使用和参考的项目
 
-nekodrop 建立在这些开源项目的基础上，感谢它们的作者。
+anything-share 建立在这些开源项目的基础上，感谢它们的作者。
 
 - **使用、移植或打包**：[ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) · [winawdl](https://github.com/raph559/winawdl) · [devourer](https://github.com/raph559/devourer) · [OWL](https://github.com/seemoo-lab/owl) · [DropBridge](https://github.com/ndpyzwy-0w0/DropBridge) · [WirDrop](https://github.com/JungyoKim/WirDrop) · [anDrop](https://github.com/TakeruF/androp) · [quickshare-cli-py](https://github.com/adityatelange/quickshare-cli-py) · [HyperClix](https://github.com/ZeroFormStudio/HyperClix) · [GPUI](https://github.com/zed-industries/zed) · [QRCoder](https://github.com/codebude/QRCoder) · [Wintun](https://www.wintun.net/) · [TAP-Windows6](https://github.com/OpenVPN/tap-windows6)
 - **参考**：[OpenDrop](https://github.com/seemoo-lab/opendrop) · [owly](https://github.com/t4t5/owly) · [MTA-rs](https://github.com/TongWei-TV/MTA-rs) · [mtapy](https://github.com/est/mtapy) · [open_share_me](https://github.com/victorlpgazolli/open_share_me) · [Argus](https://github.com/Ray-lea/Argus) · [Windows-driver-samples](https://github.com/microsoft/Windows-driver-samples) · OpenBSD `iwx(4)` · Linux `iwlwifi`

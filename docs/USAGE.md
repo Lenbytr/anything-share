@@ -1,4 +1,4 @@
-# Using nekodrop
+# Using anything-share
 
 English · [简体中文](USAGE.zh-CN.md) · [Back to README](../README.md)
 
@@ -13,19 +13,19 @@ Links are local to this PC. A valid HTTPS LocalSend fingerprint can be saved as 
 
 ## What it does
 
-- **Receive from iPhone, iPad, and Mac.** Your PC shows up in the Apple AirDrop sheet like any Apple device. Files land in the folder you choose (default `Downloads\nekodrop`, with optional auto-sorting by file type), and you can accept or decline each transfer right from the Windows notification.
+- **Receive from iPhone, iPad, and Mac.** Your PC shows up in the Apple AirDrop sheet like any Apple device. Files land in the folder you choose (default `Downloads\anything-share`, with optional auto-sorting by file type), and you can accept or decline each transfer right from the Windows notification.
 - **Send from anywhere.**
-  - Right-click files in Explorer → **Send with nekodrop** (Windows 11 top-level menu, classic menu, and *Send to*), or pick nekodrop in the Windows **Share** sheet.
+  - Right-click files in Explorer → **Send with anything-share** (Windows 11 top-level menu, classic menu, and *Send to*), or pick anything-share in the Windows **Share** sheet.
   - Drag files, links, or browser-cached images onto the main panel, a device bubble, or the floating drag-to-send window.
   - Press `Ctrl+V` (or click **Paste**) in the main panel to send clipboard files, screenshots, URLs, or text.
   - Select files in Explorer and press your global shortcut (`Win+Shift+D` by default; customizable in Settings).
-- **Six sharing protocols + cross-ecosystem relay.** Beyond native AirDrop (up to **74.6 MB/s** measured with the Rust engine), nekodrop includes **OPPO Share** (OPPO / OnePlus / realme), **Xiaomi Share** (two-way Lyra with Same-account/Everyone mode + QR fallback), **Google Quick Share**, **Huawei Share** (separate GPL-3.0 process), and **LocalSend v2**, plus rule-based one-way or two-way relay across ecosystems.
-- **Stay online while using AirDrop.** On cards that support Concurrent mode, nekodrop drives the Wi-Fi chip directly — one virtual interface joins your Wi-Fi router while the other runs AWDL. Windows sees your internet connection as a virtual Ethernet adapter named **nekodrop**. The built-in Wi-Fi view supports scanning, hidden networks, auto-joining saved Windows profiles, and captive-portal sign-in pages.
+- **Six sharing protocols + cross-ecosystem relay.** Beyond native AirDrop (up to **74.6 MB/s** measured with the Rust engine), anything-share includes **OPPO Share** (OPPO / OnePlus / realme), **Xiaomi Share** (two-way Lyra with Same-account/Everyone mode + QR fallback), **Google Quick Share**, **Huawei Share** (separate GPL-3.0 process), and **LocalSend v2**, plus rule-based one-way or two-way relay across ecosystems.
+- **Stay online while using AirDrop.** On cards that support Concurrent mode, anything-share drives the Wi-Fi chip directly — one virtual interface joins your Wi-Fi router while the other runs AWDL. Windows sees your internet connection as a virtual Ethernet adapter named **anything-share**. The built-in Wi-Fi view supports scanning, hidden networks, auto-joining saved Windows profiles, and captive-portal sign-in pages.
 - **Native Rust + GPUI desktop client (`v3.3.4+` Stable).** Zero .NET, zero WebView2. The unified window combines Home and Settings behind a collapsible sidebar (`☰`, remembering independent Home/Settings widths, sliding away from the taskbar, staying open on click-away, and remembering its dragged position). Supports native Windows **Mica / Mica Alt / Acrylic / Solid** materials, 9 instant-switch UI languages, a top-bar light/dark/system toggle, a live **card corner-radius** slider, a **UI font selector** with automatic Windows font validation & fallback, and **touch gestures** for single-finger tap, list scrolling, and slider dragging (`v3.3.6+`).
 - **Radar, List, Grid, and Finder-style views.** Nearby devices appear on a fixed-center radar with a soft breathing halo and progress arcs, or in List, Grid, or a macOS Finder-like window. Outbound AirDrop sends stay bound to the selected peer's certificate handle so retries never target a namesake.
 - **Rich Windows notifications & clipboard integration.** Received photos show inline previews with one-click copy; videos show extracted cover frames; `.url` / `.webloc` web links fetch Bilibili (`b23.tv`) and YouTube titles and covers; received plain text and Apple Notes copy straight to the clipboard. Supports 3-tier auto-accept (**Off**, **Contacts**, **Everyone**) and media format preference (**Compatible** JPEG/H.264 or **Original** HEIC/HEVC with optional sibling JPG conversion).
 - **Contacts Only (Apple ID).** Sign in with your Apple ID (including the optional **Apple ID Plus** module for security-key accounts) or import a Mac's AirDrop certificate so your PC appears on your iPhone like a Mac and works with Contacts Only devices.
-- **Self-healing background service.** `NekoDropService` supervises the radio, AWDL daemon, and protocol engines, restarting anything that exits. A Windows Job object ensures radio processes are cleaned up automatically if the service crashes.
+- **Self-healing background service.** `AnythingShareService` supervises the radio, AWDL daemon, and protocol engines, restarting anything that exits. A Windows Job object ensures radio processes are cleaned up automatically if the service crashes.
 
 ## Interface Preview
 
@@ -42,25 +42,25 @@ Starting with `v3.3.4`, Home and Settings live in one native GPUI window. Expand
 
 > **Download only from trusted sources:** [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) or build from source. Verify the SHA-256 digest before running.
 
-1. Download `nekodrop-<version>-setup.exe` and run it (`v3.3+` installers are slimmed down to **~19 MB**).
+1. Download `anything-share-<version>-setup.exe` and run it (`v3.3+` installers are slimmed down to **~19 MB**).
 2. Setup will:
-   - copy files to `C:\Program Files\nekodrop`;
+   - copy files to `C:\Program Files\anything-share`;
    - **download only the Wi-Fi firmware your card needs** (checks local cache first, downloads on demand, and verifies SHA-256 before stopping any old service — internet access may be needed on first install);
    - generate a local code-signing certificate **on your PC**, sign and trust the tiny UMDF register-proxy driver, and **immediately delete the private key** (supported USB cards use WinUSB instead);
-   - create the **nekodrop** TAP virtual adapter (TAP-Windows, signed by OpenVPN);
+   - create the **anything-share** TAP virtual adapter (TAP-Windows, signed by OpenVPN);
    - add inbound link-local-only firewall rules (`TCP 8771-8779, 18771-18779, 28771-28779` to avoid Hyper-V excluded port blocks, and `UDP 5353`);
-   - install and start **NekoDropService**.
+   - install and start **AnythingShareService**.
 3. The cat icon appears in the system tray. Open the panel and verify receiving is set to **Everyone** or **Contacts Only**.
 
 - **SmartScreen notice:** Release code signing is not configured for `anything-share`. Verify the source and SHA-256 digest before running local or unsigned installers. See [Code Signing Policy](CODE-SIGNING.md).
 - **Upgrading from older versions:** Running the new installer keeps your settings, signed-in accounts, history, and plugins while cleaning up legacy `v3.2.x` WPF files. If you ever need the legacy C# WPF client as a fallback, `v3.2.0` stays available on Releases.
 - **LAN-share-only cards** (such as Intel AC 3165): Setup keeps Windows' native Wi-Fi driver untouched so you can use Xiaomi Share, LocalSend, Quick Share, and other LAN protocols immediately.
 
-On first start in Concurrent mode, nekodrop takes the Wi-Fi card from the vendor driver and automatically reconnects to the Wi-Fi network Windows was using. The Windows Wi-Fi icon disappears; manage Wi-Fi from nekodrop's **Wi-Fi** panel at the bottom of the sidebar or from the tray menu.
+On first start in Concurrent mode, anything-share takes the Wi-Fi card from the vendor driver and automatically reconnects to the Wi-Fi network Windows was using. The Windows Wi-Fi icon disappears; manage Wi-Fi from anything-share's **Wi-Fi** panel at the bottom of the sidebar or from the tray menu.
 
 ### Updates
 
-nekodrop checks GitHub for updates one minute after startup and every 6 hours thereafter, respecting your Windows system proxy and falling back to mirrors if GitHub is unreachable. When an update is available, a notification offers **Update**. nekodrop verifies the SHA-256 published on GitHub before running the installer (the cat icon animates fill progress while downloading in `v3.3.6+`) and never installs silently without confirmation.
+anything-share checks GitHub for updates one minute after startup and every 6 hours thereafter, respecting your Windows system proxy and falling back to mirrors if GitHub is unreachable. When an update is available, a notification offers **Update**. anything-share verifies the SHA-256 published on GitHub before running the installer (the cat icon animates fill progress while downloading in `v3.3.6+`) and never installs silently without confirmation.
 
 From the **About & Updates** page you can:
 - click **Check for updates** or inspect **Release notes**;
@@ -73,7 +73,7 @@ There are two release channels:
 
 ### Uninstall
 
-Use *Windows Settings → Apps → nekodrop → Uninstall*, or run `uninstall.ps1` in `C:\Program Files\nekodrop`. Uninstalling hands the Wi-Fi card back to its vendor driver, then removes the service, driver package, local certificate trust, and firewall rules.
+Use *Windows Settings → Apps → anything-share → Uninstall*, or run `uninstall.ps1` in `C:\Program Files\anything-share`. Uninstalling hands the Wi-Fi card back to its vendor driver, then removes the service, driver package, local certificate trust, and firewall rules.
 
 ## Everyday Usage
 
@@ -81,7 +81,7 @@ Use *Windows Settings → Apps → nekodrop → Uninstall*, or run `uninstall.ps
 |---|---|
 | Receive files | Keep receiving on (top status bar shows *Ready*). On your iPhone, tap Share → AirDrop and select your PC |
 | Choose who can send | Click the receiving status in the top bar or tray menu: **Receiving Off**, **Contacts Only** (configure under Settings → Accounts), or **Everyone** |
-| Send files or links | Right-click files → **Send with nekodrop**, drag onto the main panel or floating drop window, or press `Ctrl+V` on Home to paste clipboard files, screenshots, URLs, or text |
+| Send files or links | Right-click files → **Send with anything-share**, drag onto the main panel or floating drop window, or press `Ctrl+V` on Home to paste clipboard files, screenshots, URLs, or text |
 | View transfer history | Switch between *Recent received* / *Recent sent* on Home, or click **All history** |
 | Change Wi-Fi / hidden network | Open **Wi-Fi** from the bottom of the left rail or tray menu; pick a network or choose *Hidden network* |
 | Campus / hotel sign-in page | After connecting, open **Wi-Fi** and click **Open sign-in page** under the current connection |
@@ -94,9 +94,9 @@ Use *Windows Settings → Apps → nekodrop → Uninstall*, or run `uninstall.ps
 
 | Mode | Internet | AirDrop |
 |---|---|---|
-| **Wi-Fi and AirDrop together (Concurrent)** | Through nekodrop's own Wi-Fi connection ("nekodrop" virtual adapter) | Always available |
-| **Take the card on demand** | Native Windows vendor driver at full speed | nekodrop takes the card only when a nearby iPhone opens AirDrop or you send, then hands it right back (card is offline during the transfer) |
-| **AirDrop off / paused** | MT7925 keeps its active nekodrop Wi-Fi connection; other cards return Wi-Fi to Windows | Off |
+| **Wi-Fi and AirDrop together (Concurrent)** | Through anything-share's own Wi-Fi connection ("anything-share" virtual adapter) | Always available |
+| **Take the card on demand** | Native Windows vendor driver at full speed | anything-share takes the card only when a nearby iPhone opens AirDrop or you send, then hands it right back (card is offline during the transfer) |
+| **AirDrop off / paused** | MT7925 keeps its active anything-share Wi-Fi connection; other cards return Wi-Fi to Windows | Off |
 
 > Some adapters (Realtek PCIe/USB cards, most MT7921 boards and MT7927) support On-Demand only. See [Card Compatibility](COMPATIBILITY.md) for the full list.
 
@@ -132,7 +132,7 @@ Enable protocols as needed in **Settings → Sharing & relay** (turning one off 
 - **OPPO Share (MTA v1 / v2):** Two-way transfers with OPPO / OnePlus / realme phones on the same Wi-Fi, discovered over Bluetooth. In Concurrent mode Android → PC is fast; PC → Android can be slow on routers that ignore `ADDBA` — switch to On-Demand or use Ethernet / a second NIC for large uploads.
 - **Xiaomi Share (HyperOS / MIUI):** Choose Same-account (sign in once via QR) or Everyone (no sign-in) for native two-way Lyra / mDNS sharing. Auto-accept follows the global setting: only Everyone auto-accepts public Xiaomi offers. The no-login QR fallback remains. Works purely over LAN, even on cards without AWDL support (such as Intel AC 3165).
 - **Google Quick Share:** Two-way transfers with Pixel, Samsung, and other Android devices with built-in Quick Share over LAN (multi-NIC + BLE/RFCOMM), with no extra phone app. Verify the pairing code before accepting; supports files and web URLs.
-- **Huawei Share (experimental):** Two-way LAN sharing with Huawei / HarmonyOS phones and tablets. Powered by [anDrop](https://github.com/TakeruF/androp) (GPL-3.0) in its own `nekodrop-huaweishare.exe` process; prefers the station TAP interface in Concurrent mode.
+- **Huawei Share (experimental):** Two-way LAN sharing with Huawei / HarmonyOS phones and tablets. Powered by [anDrop](https://github.com/TakeruF/androp) (GPL-3.0) in its own `anything-share-huaweishare.exe` process; prefers the station TAP interface in Concurrent mode.
 - **LocalSend v2:** Two-way file and URL sharing with any device running [LocalSend](https://localsend.org/) (Android, iOS, macOS, Windows, Linux) over mTLS on port `53317`. Devices appear right on the radar. Avoid running the official LocalSend app on the same PC at the same time.
 - **Rule-based cross-ecosystem relay:** Define "from device → to device" rules (or add two-way pairs in one click) to automatically receive and forward files and text attachments across AirDrop, OPPO Share, and LocalSend. Only sources matching a rule are auto-forwarded; if the destination is offline, files stay safely on your PC.
 
@@ -141,10 +141,10 @@ Enable protocols as needed in **Settings → Sharing & relay** (turning one off 
 Available under **Settings → Adapter & advanced**:
 
 - **High-throughput mode (Wi-Fi 6 HE80 + MTU 1500):** Advertises Apple AWDL Wi-Fi 6 (HE80) in 5 GHz 80 MHz and raises `awdl0` MTU to `1500`. Combined with the Rust engine and lock-free SHM data plane, AX201, MT7922, and MT7925 reach **40–74 MB/s** in real-world tests.
-- **Cross-channel time sharing:** Signals to Apple devices when nekodrop's Concurrent Wi-Fi is on a different 5 GHz channel than AirDrop (44 / 149); you can also pin a fixed AirDrop channel.
+- **Cross-channel time sharing:** Signals to Apple devices when anything-share's Concurrent Wi-Fi is on a different 5 GHz channel than AirDrop (44 / 149); you can also pin a fixed AirDrop channel.
 - **Experimental Wi-Fi 6 internet (Intel):** Joins Wi-Fi 6 routers with 802.11ax in Concurrent mode (conservative profile, no 6 GHz). Turn off if connections drop.
 - **Bluetooth diagnostic scan:** Scans nearby sharing advertisements with MAC addresses and private fields automatically redacted for bug reports.
-- **Standby BLE beacon (`NEKODROP_BLE_STANDBY=1`):** Optional environment variable (off by default) to keep a low-duty-cycle BLE AirDrop advertisement active while idle.
+- **Standby BLE beacon (`ANYTHING_SHARE_BLE_STANDBY=1`):** Optional environment variable (off by default) to keep a low-duty-cycle BLE AirDrop advertisement active while idle.
 
 ### A device does not appear in the list
 

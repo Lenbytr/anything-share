@@ -16,7 +16,7 @@ Redact evidence before sharing. Restore the snapshot instead of cleaning up by h
 - **Class.** Look for `WinAwdlRadio` paired with `{42c93386-3172-4834-9a73-d5dbe38443f8}` in `pnputil /enum-classes`. Record the GUID key under `HKLM\SYSTEM\CurrentControlSet\Control\Class` separately. A leftover key alone does not establish registration.
 - **Driver Store.** Use `pnputil /enum-drivers /files` to map `winawdl_regproxy.inf` to its published `oemN.inf` and files. Check the [assigned INF](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-driverinfpath) on devices. A matching candidate alone does not establish binding.
 - **Certificates.** Compare each store with its own baseline. Keep the lists private. Equal counts can hide replacements. Stop on any difference.
-- **Outcome.** Record exit codes and relevant redacted `%SystemRoot%\inf\setupapi.dev.log` events. Mark failed reads **unknown**. Reject a baseline containing the class, key, package or local nekodrop driver certificate.
+- **Outcome.** Record exit codes and relevant redacted `%SystemRoot%\inf\setupapi.dev.log` events. Mark failed reads **unknown**. Reject a baseline containing the class, key, package or local anything-share driver certificate.
 
 ```powershell
 Get-ChildItem Cert:\LocalMachine\Root -ErrorAction Stop | Sort-Object Thumbprint | Select-Object -ExpandProperty Thumbprint

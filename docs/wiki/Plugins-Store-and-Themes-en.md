@@ -2,7 +2,7 @@
 
 [简体中文](Plugins-Store-and-Themes) · English
 
-Since v2.7.4, nekodrop's features beyond AirDrop are **modules you can add or remove**. Leaving out what you don't use keeps the app simpler and lighter.
+Since v2.7.4, anything-share's features beyond AirDrop are **modules you can add or remove**. Leaving out what you don't use keeps the app simpler and lighter.
 
 - **New install**: only AirDrop and the radar view are on.
 - **Upgrade from an older version**: whatever you had on stays on.
@@ -11,7 +11,7 @@ Since v2.7.4, nekodrop's features beyond AirDrop are **modules you can add or re
 
 1. Open **Settings → Plugins**.
 2. Click **Add** on the modules you want (or **Remove** on ones you don't). You can choose several at once.
-3. Click **Apply changes** and say Yes to the Windows administrator prompt. nekodrop restarts itself.
+3. Click **Apply changes** and say Yes to the Windows administrator prompt. anything-share restarts itself.
 
 Built-in modules come with the installer, so there's nothing extra to download.
 
@@ -24,7 +24,7 @@ Built-in modules come with the installer, so there's nothing extra to download.
 | LocalSend | Share with devices running LocalSend | Turn on its switch |
 | Relay between protocols | Pass received files on to another device by rule | Turn relay on and add rules |
 | Apple ID Plus (`v3.3.5+`, optional) | Sign-in extension for Apple IDs with hardware security keys (FIDO) | Install under Settings → Plugins → Account, then explicitly enable it in Apple ID settings (see [Apple ID and Contacts Only](Apple-ID-Contacts-Only-en)) |
-| Clash TUN switching | With a proxy in TUN mode, its outbound interface follows nekodrop's Wi-Fi | Nothing |
+| Clash TUN switching | With a proxy in TUN mode, its outbound interface follows anything-share's Wi-Fi | Nothing |
 | Theme manager | Change themes and import custom ones | Pick a theme in Settings → General |
 | Drag float window | Appears at the screen edge while you drag files; drop on it to send | Check it's on in Settings → General |
 | Finder-style window | A window just like the Mac's AirDrop | Turn on "Completely like Finder" in Settings → General |
@@ -47,12 +47,12 @@ Install unreviewed modules only from people you trust.
 ### Updating and uninstalling third-party modules
 
 - **Update**: in **Settings → Plugins**, a module with a newer version shows **Update to …**. **Update all** does them together with one administrator prompt. Settings and data are kept. Updates come only from the official store or the module's original source; a module installed from a file can also be updated from a source you added.
-- **Installing twice**: if a module is already installed, nekodrop tells you whether the file is an update, the same version or an older one, and you decide.
-- **Uninstall & clean shutdown**: before updating or uninstalling a running plugin, nekodrop stops it cleanly first (preventing "another program is using this file"), and asks for confirmation before uninstalling. Removing deletes the module's files, settings, data and firewall rules together; files you received stay.
+- **Installing twice**: if a module is already installed, anything-share tells you whether the file is an update, the same version or an older one, and you decide.
+- **Uninstall & clean shutdown**: before updating or uninstalling a running plugin, anything-share stops it cleanly first (preventing "another program is using this file"), and asks for confirmation before uninstalling. Removing deletes the module's files, settings, data and firewall rules together; files you received stay.
 
 ### What third-party modules can do
 
-Third-party modules run in a Windows sandbox (**AppContainer**) and can use only the permissions they ask for. Before installing, nekodrop lists those permissions and any ports to open — such as using the local network or the internet, sending or receiving files, receiving web links, showing notifications or pop-up windows, opening web addresses, reading or writing clipboard text, using Bluetooth, switching Wi-Fi, connecting to other programs on the PC, plus `api: 3` capabilities:
+Third-party modules run in a Windows sandbox (**AppContainer**) and can use only the permissions they ask for. Before installing, anything-share lists those permissions and any ports to open — such as using the local network or the internet, sending or receiving files, receiving web links, showing notifications or pop-up windows, opening web addresses, reading or writing clipboard text, using Bluetooth, switching Wi-Fi, connecting to other programs on the PC, plus `api: 3` capabilities:
 
 - `service-state` / `send-urls` / `network-events`: read service state, send web URLs, and listen for network changes;
 - `ui-bar`: show a compact, themed status and quick-action bar at the top of the main panel (`set_bar`);
@@ -64,7 +64,7 @@ After installing, you can turn off optional permissions one by one in **Settings
 
 ![Settings and Themes](../screenshots/gpui-settings.png)
 
-Starting with `v3.3.4` Stable, nekodrop runs on the native **Rust + GPUI** desktop client with built-in appearance controls:
+Starting with `v3.3.4` Stable, anything-share runs on the native **Rust + GPUI** desktop client with built-in appearance controls:
 
 - **Native Windows Fluent materials**: supports **Mica / Mica Alt / Acrylic / Solid** (Home and Send use light Acrylic; Settings, History, and Wi-Fi use Mica; automatically falls back to Solid when transparency is off, high contrast is active, or compositing is unavailable; Ink manga and Comic themes stay solid).
 - **One-click appearance switch**: click the top-right icon to cycle **System / Dark / Light** mode and save your choice (fixed light/dark themes keep their own palette).
@@ -79,11 +79,11 @@ Add **Theme manager**, then pick from the nine built-in themes in **Settings →
 
 > **Legacy theme compatibility**: existing `.nekotheme` packs (v1 / v2 / v3) continue to work on GPUI for **colors, Fluent materials, and geometry (such as corner radii)**, **but legacy WPF `styles.xaml` is no longer supported on GPUI**. If you require XAML-based themes, the legacy `v3.2.0` WPF release remains available on GitHub Releases.
 
-Click **Remove theme** to get rid of one. Themes are kept in `%LocalAppData%\nekodrop\themes\`; **Themes folder** opens it.
+Click **Remove theme** to get rid of one. Themes are kept in `%LocalAppData%\anything-share\themes\`; **Themes folder** opens it.
 
 ## Making your own
 
 - Modules: the [module guide](https://github.com/zheznanohana/nekodrop/blob/main/docs/MODULE-GUIDE.md) starts from a sample; the full reference is [PLUGINS.md](https://github.com/zheznanohana/nekodrop/blob/main/docs/PLUGINS.md).
-- **Store module requirements**: the official store accepts manifest `"api": 2` or `"api": 3` (`api 3` requires `"minNekodrop": "3.0.0"` or later and adds `integration` kind, `capabilities`, and `service-state` / `send-urls` / `network-events` / `ui-bar` / `ui-menu` permissions). nekodrop no longer ships a Python runtime, so a module's entrypoint **must be a standalone `.exe` binary**; older Python-script modules do not load and are no longer accepted by the store ([#460](https://github.com/zheznanohana/nekodrop/issues/460)).
+- **Store module requirements**: the official store accepts manifest `"api": 2` or `"api": 3` (`api 3` requires `"minNekodrop": "3.0.0"` or later and adds `integration` kind, `capabilities`, and `service-state` / `send-urls` / `network-events` / `ui-bar` / `ui-menu` permissions). anything-share no longer ships a Python runtime, so a module's entrypoint **must be a standalone `.exe` binary**; older Python-script modules do not load and are no longer accepted by the store ([#460](https://github.com/zheznanohana/nekodrop/issues/460)).
 - Themes: [Theme guide](Theme-Guide-en). Colours, shapes, icons, backgrounds, radar, font and motion can all change: click in Settings, ask an AI assistant, or write one yourself.
 - Custom sources: the upstream default store is disabled in `anything-share`. Install plugins from local verified packages or add a source repository you explicitly trust. See [docs/MODULE-GUIDE.md](../MODULE-GUIDE.md) for module authoring details.

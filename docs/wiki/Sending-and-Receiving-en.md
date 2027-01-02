@@ -2,7 +2,7 @@
 
 [简体中文](Sending-and-Receiving) · English
 
-## Opening nekodrop
+## Opening anything-share
 
 - Click the cat icon in the system tray, or press the global shortcut (**Win+Shift+D** by default; customize it under **Settings → General → Global shortcut**).
 - Starting with `v3.3.4`, the native **Rust + GPUI unified window** brings Home and Settings together behind a collapsible sidebar (`☰`). Home and Settings each remember their own width; the window slides cleanly away from the taskbar, stays open on click-away, remembers where you dragged it, and supports **touchscreen** single-finger tap, list scrolling, and slider dragging (`v3.3.6+`).
@@ -16,7 +16,7 @@ The tray icon reflects live state — amber when waiting for your confirmation a
 2. On your iPhone: Control Center → AirDrop → **Everyone for 10 Minutes** (or **Contacts Only** if your PC has an Apple ID identity; see [Apple ID and Contacts Only](Apple-ID-Contacts-Only-en)).
 3. On your iPhone, tap Share → AirDrop and select your PC's name.
 4. Click **Accept** (or **Always accept**) on the Windows notification. Notification action buttons work whether the main window is open or cold-starting.
-5. Files save to `Downloads\nekodrop` by default. Change the path or turn on **Sort by file type** under **Settings → General** to organize photos, videos, audio, documents, and archives automatically into subfolders.
+5. Files save to `Downloads\anything-share` by default. Change the path or turn on **Sort by file type** under **Settings → General** to organize photos, videos, audio, documents, and archives automatically into subfolders.
 
 **Rich Windows notifications:**
 - **Photos:** inline preview image + one-click **Copy to clipboard**;
@@ -31,17 +31,17 @@ The tray icon reflects live state — amber when waiting for your confirmation a
 
 **Received text:** Enable *Auto-copy received text to clipboard* under **Settings → Network & receiving** so incoming plain text and Apple Notes copy straight to your clipboard.
 
-**Trusted devices:** Devices marked **Always accept** appear in Settings and can be removed anytime. nekodrop checks the name, the model and the sender's Apple ID (only a hash of it is stored on this PC), so another device using the same name still asks. Devices without a verified Apple ID don't offer **Always accept**.
+**Trusted devices:** Devices marked **Always accept** appear in Settings and can be removed anytime. anything-share checks the name, the model and the sender's Apple ID (only a hash of it is stored on this PC), so another device using the same name still asks. Devices without a verified Apple ID don't offer **Always accept**.
 
 ## PC → iPhone / Mac (sending)
 
 Pick whichever way fits your workflow:
 
-- In File Explorer, **right-click files → Send with nekodrop** (Windows 11 top-level menu, classic menu, and *Send to*), then pick a device.
+- In File Explorer, **right-click files → Send with anything-share** (Windows 11 top-level menu, classic menu, and *Send to*), then pick a device.
 - Select files in File Explorer and press **Win+Shift+D**.
-- Use the Windows **Share** sheet and choose nekodrop.
+- Use the Windows **Share** sheet and choose anything-share.
 - Open the main panel, drag files into the drop zone (or click **+ Add files**), and click a device — or drop files straight onto a device bubble.
-- Click **Paste** or press **Ctrl+V** on Home to send copied files, screenshots, web URLs, or plain text (nekodrop reads the clipboard only when you paste).
+- Click **Paste** or press **Ctrl+V** on Home to send copied files, screenshots, web URLs, or plain text (anything-share reads the clipboard only when you paste).
 - Use the **floating drop window** (below).
 
 ![Home panel: radar, drop/paste zone, and recent transfers (Chinese UI shown)](../screenshots/gpui-home.png)

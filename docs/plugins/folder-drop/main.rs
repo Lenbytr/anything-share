@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! A local NPP transport: no network or interpreter needed.
-use nekodrop_transfer::atomic::AtomicTempFile;
+use anything_share_transfer::atomic::AtomicTempFile;
 use serde_json::{json, Value};
 use std::{
     collections::{HashMap, HashSet},

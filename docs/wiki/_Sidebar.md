@@ -38,6 +38,6 @@
 ---
 
 **出问题了？/ Something broke?**
-开始菜单 / Start menu → **nekodrop - restore Windows Wi-Fi**
+开始菜单 / Start menu → **anything-share - restore Windows Wi-Fi**
 
 [下载 / Download](https://github.com/zheznanohana/nekodrop/releases/latest) · [Issues](https://github.com/zheznanohana/nekodrop/issues)

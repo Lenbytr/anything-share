@@ -39,26 +39,26 @@ Themes can customize the main window's structure through an optional `layout` ob
 > **布局字段说明（中文）**：在 `theme.json` 中添加可选的 `layout` 对象即可声明式调整 GPUI 主窗口布局：`rail` 控制导航栏位置（`left` / `right` / `top` / `bottom`），`header` 控制标题栏在顶部或底部（`top` / `bottom`），`sections` 调整主面板「附近设备 / 拖拽暂存区 / 最近传输」的先后顺序（始终保留全部默认交互），`gridColumns` 控制网格视图列数（`1`–`4` 或 `"auto"`），`density` 调整紧凑度（`compact` / `comfortable` / `spacious`）。主题仍保持纯数据、无代码执行，与 `.nekoplugin` 沙盒插件分离管理。
 
 ```powershell
-nekodrop.exe --validate-theme lagoon.nekotheme
-nekodrop.exe --demo --theme=lagoon.nekotheme
+anything-share.exe --validate-theme lagoon.nekotheme
+anything-share.exe --demo --theme=lagoon.nekotheme
 ```
 
 ## Experimental WebView CSS reference (retired pre-GPUI branch)
 
-Earlier pre-GPUI experimental builds accepted an optional `styles.css` (`schemaVersion: 3`) with `.nd-` selectors, `url(nd-theme://assets/example.png)`, and document-local `metrics.uiFont` (`font://Display.ttf#Display`) validated by [packs.rs](../rust/crates/nekodrop-desktop/src/desktop/packs.rs). These CSS rules are ignored on GPUI.
+Earlier pre-GPUI experimental builds accepted an optional `styles.css` (`schemaVersion: 3`) with `.nd-` selectors, `url(nd-theme://assets/example.png)`, and document-local `metrics.uiFont` (`font://Display.ttf#Display`) validated by [packs.rs](../rust/crates/anything-share-desktop/src/desktop/packs.rs). These CSS rules are ignored on GPUI.
 
 ## Legacy pack reference (WPF only)
 
-Every theme in nekodrop — **all 9 built-in themes** (`system`, `colourful`, `blue`, `indigo`, `teal`, `rose`, `ink`, `comic`, **`macos`**) and every user-installed theme — runs through the same **Theme Pack v2** engine ([`app/client/Theme.cs`](../app/client/Theme.cs) + [`app/client/ThemeXamlSandbox.cs`](../app/client/ThemeXamlSandbox.cs)).
+Every theme in anything-share — **all 9 built-in themes** (`system`, `colourful`, `blue`, `indigo`, `teal`, `rose`, `ink`, `comic`, **`macos`**) and every user-installed theme — runs through the same **Theme Pack v2** engine ([`app/client/Theme.cs`](../app/client/Theme.cs) + [`app/client/ThemeXamlSandbox.cs`](../app/client/ThemeXamlSandbox.cs)).
 
 ## Installing a theme
 
 1. **Drag and drop**:
-   - Drag any `.nekotheme` file (single JSON or ZIP theme pack) into **Settings → General** — nekodrop validates, installs, and applies it immediately.
-   - Or drag it onto the **main panel** or **Finder window** background — nekodrop prompts to confirm before installing. (Dropping onto a peer device still sends the file normally.)
+   - Drag any `.nekotheme` file (single JSON or ZIP theme pack) into **Settings → General** — anything-share validates, installs, and applies it immediately.
+   - Or drag it onto the **main panel** or **Finder window** background — anything-share prompts to confirm before installing. (Dropping onto a peer device still sends the file normally.)
 2. **From the store**: **Settings → Store → Themes** lists the themes of the official store with a preview; **Install** downloads the `.nekotheme`, checks its SHA-256 against the signed list and installs it for the current user (no administrator rights); installed themes show **Use**.
 3. **Import & manage**:
-   - Use **Import theme…** and **Themes folder** (`%LocalAppData%\nekodrop\themes\`) in **Settings → General**, or right-click / click **Remove theme** on any custom swatch.
+   - Use **Import theme…** and **Themes folder** (`%LocalAppData%\anything-share\themes\`) in **Settings → General**, or right-click / click **Remove theme** on any custom swatch.
 
 ## What a `.nekotheme` pack can customize
 
@@ -79,18 +79,18 @@ my-theme.nekotheme (ZIP)
 
 ## Sharing a theme in the store
 
-Send a pull request to [`nekodrop-store`](https://github.com/zheznanohana/nekodrop-store) that adds `themes/<id>/` with `<id>.nekotheme` and `preview.png` (or `.jpg` / `.webp`, at most 2 MB). The id must match `theme.json` and not be a built-in one; `author` is required, and `version` too for `schemaVersion` 3. Pictures may be 4 MB, fonts 12 MB and the pack 16 MB, with no scripts or programs. After the maintainer merges it, the store lists it in the signed `index.json`. The store's README has the full requirements, and [`themes/pixel-pop`](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop) is a complete example in one JSON file.
+Send a pull request to [`anything-share-store`](https://github.com/zheznanohana/nekodrop-store) that adds `themes/<id>/` with `<id>.nekotheme` and `preview.png` (or `.jpg` / `.webp`, at most 2 MB). The id must match `theme.json` and not be a built-in one; `author` is required, and `version` too for `schemaVersion` 3. Pictures may be 4 MB, fonts 12 MB and the pack 16 MB, with no scripts or programs. After the maintainer merges it, the store lists it in the signed `index.json`. The store's README has the full requirements, and [`themes/pixel-pop`](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop) is a complete example in one JSON file.
 
-在 [`nekodrop-store`](https://github.com/zheznanohana/nekodrop-store) 提 PR，新增 `themes/<id>/`，放入 `<id>.nekotheme` 和 `preview.png`（或 `.jpg` / `.webp`，不超过 2 MB）。id 与 `theme.json` 一致，不能和内置主题重名；必须写 `author`，`schemaVersion` 为 3 时还要写 `version`。单张图 4 MB、单个字体 12 MB、整包 16 MB 以内，不能带脚本或程序。维护者合并后会出现在「设置 → 商店」。完整要求见商店的 README，[`themes/pixel-pop`](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop) 是只用一个 JSON 的完整例子。
+在 [`anything-share-store`](https://github.com/zheznanohana/nekodrop-store) 提 PR，新增 `themes/<id>/`，放入 `<id>.nekotheme` 和 `preview.png`（或 `.jpg` / `.webp`，不超过 2 MB）。id 与 `theme.json` 一致，不能和内置主题重名；必须写 `author`，`schemaVersion` 为 3 时还要写 `version`。单张图 4 MB、单个字体 12 MB、整包 16 MB 以内，不能带脚本或程序。维护者合并后会出现在「设置 → 商店」。完整要求见商店的 README，[`themes/pixel-pop`](https://github.com/zheznanohana/nekodrop-store/tree/main/themes/pixel-pop) 是只用一个 JSON 的完整例子。
 
 ## Authoring with AI or CLI
 
-Connect an assistant to nekodrop's MCP server and ask for a theme, or invoke the repo's **`create-theme`** skill (`.agents/skills/create-theme/SKILL.md`). Built-in packs in [`app/client/Themes/`](../app/client/Themes/) are good starting points.
+Connect an assistant to anything-share's MCP server and ask for a theme, or invoke the repo's **`create-theme`** skill (`.agents/skills/create-theme/SKILL.md`). Built-in packs in [`app/client/Themes/`](../app/client/Themes/) are good starting points.
 
 ```powershell
 # List what would be skipped
-nekodrop.exe --validate-theme .\my-theme.nekotheme
+anything-share.exe --validate-theme .\my-theme.nekotheme
 
-# Open demo data with the theme; a running nekodrop is not affected
-nekodrop.exe --demo --theme=.\my-theme.nekotheme
+# Open demo data with the theme; a running anything-share is not affected
+anything-share.exe --demo --theme=.\my-theme.nekotheme
 ```

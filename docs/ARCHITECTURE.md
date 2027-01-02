@@ -2,7 +2,7 @@
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to README](../README.md) · [How it works](HOW-IT-WORKS.md)
 
-This is the architecture of nekodrop `v3.3.4+` (Stable and newer). The client, written in Rust with GPUI, handles interaction. Rust engines transfer files, a Rust service manages the network adapter, and the radio drivers are written in C / C++.
+This is the architecture of anything-share `v3.3.4+` (Stable and newer). The client, written in Rust with GPUI, handles interaction. Rust engines transfer files, a Rust service manages the network adapter, and the radio drivers are written in C / C++.
 
 Versions 3.2.x and earlier use a C# WPF client. Its source stays in `app/` and no longer ships in new installers.
 
@@ -20,27 +20,27 @@ flowchart TB
 
     subgraph Store["Plugin Store (GitHub)"]
         direction LR
-        Official["nekodrop-store (official)<br/>Listed after review · index.json signed (ECDSA P-256)"]
+        Official["anything-share-store (official)<br/>Listed after review · index.json signed (ECDSA P-256)"]
         Sources["Sources you add<br/>Any module or catalog repository (not reviewed)"]
     end
 
-    subgraph Client["User Session · nekodrop.exe (Rust · GPUI)"]
+    subgraph Client["User Session · anything-share.exe (Rust · GPUI)"]
         direction TB
         UI["User Interface<br/>Radar / List / Grid · Tray · Explorer Menu · Finder Window · Toasts"]
-        Modules["Module Layer (one plugin.json format)<br/>Settings → Plugins: nekodrop's own modules on/off (modules.json)<br/>Settings → Store: install · update · from file · submit"]
+        Modules["Module Layer (one plugin.json format)<br/>Settings → Plugins: anything-share's own modules on/off (modules.json)<br/>Settings → Store: install · update · from file · submit"]
         Relay["Rule-Based Cross-Ecosystem Relay<br/>One-way / two-way per-device rules"]
         subgraph Engines["Rust Protocol Engines · One process each, started on demand"]
             direction LR
-            AirDropEng["AirDrop (nekodrop-engine.exe)<br/>mDNS · HTTPS 8771 · BLE Wake"]
-            subgraph Host["LAN Protocols (nekodrop-engine.exe) · Loaded when on, released when off"]
+            AirDropEng["AirDrop (anything-share-engine.exe)<br/>mDNS · HTTPS 8771 · BLE Wake"]
+            subgraph Host["LAN Protocols (anything-share-engine.exe) · Loaded when on, released when off"]
                 direction LR
                 MtaEng["OPPO Share<br/>BLE + LAN"]
                 LsEng["LocalSend<br/>mTLS · 53317"]
                 QsEng["Quick Share<br/>mDNS · UKEY2"]
                 MiEng["Xiaomi Share<br/>Account Lyra both ways · QR fallback"]
             end
-            HwEng["Huawei Share (nekodrop-huaweishare.exe)<br/>Separate program · CoAP · DFile"]
-            Plugins["Third-Party Modules (nekodrop-plugin-host.exe)<br/>AppContainer sandbox · JSON lines<br/>Enforced permissions · Own settings"]
+            HwEng["Huawei Share (anything-share-huaweishare.exe)<br/>Separate program · CoAP · DFile"]
+            Plugins["Third-Party Modules (anything-share-plugin-host.exe)<br/>AppContainer sandbox · JSON lines<br/>Enforced permissions · Own settings"]
         end
         UI --- Modules
         UI --- Relay
@@ -55,8 +55,8 @@ flowchart TB
     subgraph NetSvc["Virtual Interfaces & System Service"]
         direction LR
         Awdl["awdl0 Virtual Interface<br/>Wintun IPv6 · awdld (OWL AWDL Stack)"]
-        Lan["LAN Data Path (IPv4)<br/>nekodrop TAP Adapter<br/>or Native Windows Wi-Fi / Ethernet"]
-        Svc["NekoDropService (Rust · SYSTEM)<br/>Also run by nekodrop-engine.exe<br/>Card Catalog · Concurrent / On-Demand · Wi-Fi Manager · Watchdogs<br/>One backend per vendor: Intel / MediaTek / Realtek<br/>One chip module per chip family (launch and behaviour)"]
+        Lan["LAN Data Path (IPv4)<br/>anything-share TAP Adapter<br/>or Native Windows Wi-Fi / Ethernet"]
+        Svc["AnythingShareService (Rust · SYSTEM)<br/>Also run by anything-share-engine.exe<br/>Card Catalog · Concurrent / On-Demand · Wi-Fi Manager · Watchdogs<br/>One backend per vendor: Intel / MediaTek / Realtek<br/>One chip module per chip family (launch and behaviour)"]
     end
 
     subgraph Driver["Pure User-Mode Radio & Hardware (No Kernel Driver by Default)"]
@@ -98,28 +98,28 @@ flowchart TB
     style Driver fill:transparent,stroke:#f59e0b,stroke-width:1.5px
 ```
 
-AirDrop, LocalSend, Quick Share, OPPO Share, Xiaomi Share and the system service share one program, `nekodrop-engine.exe`. Its launch arguments select the function, and each still runs as its own process. Huawei Share is built separately because its license differs (GPL-3.0). The system service manages the adapter without handling file contents.
+AirDrop, LocalSend, Quick Share, OPPO Share, Xiaomi Share and the system service share one program, `anything-share-engine.exe`. Its launch arguments select the function, and each still runs as its own process. Huawei Share is built separately because its license differs (GPL-3.0). The system service manages the adapter without handling file contents.
 
 The installer does not bundle Wi-Fi firmware. Setup checks the local cache, downloads only the firmware this card needs, and verifies its SHA-256 before stopping the old service.
 
 ## How does a file reach another device?
 
-1. **Choose a device.** Start from the radar in `nekodrop.exe`, the tray, or the Explorer context menu. The client routes the request to the appropriate engine and displays approvals, progress, and results. A relay rule can forward a received file to another engine based on the devices involved.
-2. **Select the protocol.** The Rust core loads engines on demand. Each engine handles its own discovery, handshake, and transfer. [`nekodrop-transfer`](../rust/crates/nekodrop-transfer) provides shared file naming, disk space checks, progress tracking, and atomic writes.
+1. **Choose a device.** Start from the radar in `anything-share.exe`, the tray, or the Explorer context menu. The client routes the request to the appropriate engine and displays approvals, progress, and results. A relay rule can forward a received file to another engine based on the devices involved.
+2. **Select the protocol.** The Rust core loads engines on demand. Each engine handles its own discovery, handshake, and transfer. [`anything-share-transfer`](../rust/crates/anything-share-transfer) provides shared file naming, disk space checks, progress tracking, and atomic writes.
 3. **Use the appropriate network.** AirDrop uses `awdl0`, the IPv6 interface provided by `awdld` and Wintun. LocalSend, Quick Share, Huawei Share, OPPO Share, and Xiaomi Share can use the LAN. Native Windows Wi-Fi and Ethernet bypass the radio programs shown below the LAN. In concurrent mode, a TAP adapter bridges LAN traffic to the radio.
 
 ## What manages the adapter?
 
-The client talks over a named pipe to `NekoDropService`, which runs as SYSTEM. The service identifies the adapter, switches between concurrent and on-demand modes, manages Wi-Fi connections, monitors the radio process, and returns the adapter to Windows when needed.
+The client talks over a named pipe to `AnythingShareService`, which runs as SYSTEM. The service identifies the adapter, switches between concurrent and on-demand modes, manages Wi-Fi connections, monitors the radio process, and returns the adapter to Windows when needed.
 
 The five radio backends are alternatives. The service selects one for the chipset. PCIe and CNVi adapters use a UMDF register proxy, while supported USB adapters use WinUSB. See [card compatibility](COMPATIBILITY.md) for supported modes.
 
 ## How do plugins fit in?
 
-Built-in modules and third-party plugins share the `plugin.json` format. `nekodrop-plugin-host.exe` starts third-party plugins in separate processes, exchanges JSON Lines messages, and enforces manifest permissions. The client verifies the signed [official store](https://github.com/zheznanohana/nekodrop-store) index and flags unreviewed sources. See the [module guide](MODULE-GUIDE.md) and [plugin specification](PLUGINS.md).
+Built-in modules and third-party plugins share the `plugin.json` format. `anything-share-plugin-host.exe` starts third-party plugins in separate processes, exchanges JSON Lines messages, and enforces manifest permissions. The client verifies the signed [official store](https://github.com/zheznanohana/nekodrop-store) index and flags unreviewed sources. See the [module guide](MODULE-GUIDE.md) and [plugin specification](PLUGINS.md).
 
 ## Implementation and testing
 
-Rust engines handle all six built-in protocols shown in the diagram. See [protocol routing](../rust/crates/nekodrop-core/src/transport.rs), the [Rust workspace](../rust/Cargo.toml), and the [changelog](../CHANGELOG.md).
+Rust engines handle all six built-in protocols shown in the diagram. See [protocol routing](../rust/crates/anything-share-core/src/transport.rs), the [Rust workspace](../rust/Cargo.toml), and the [changelog](../CHANGELOG.md).
 
 Further reading: [Design notes](DESIGN.md) · [Client and service](CLIENT.md)

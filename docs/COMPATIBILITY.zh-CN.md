@@ -4,7 +4,7 @@
 
 [English](COMPATIBILITY.md) · 简体中文 · [返回 README](readme/README.zh-CN.md) · [底层架构与多网卡路线（英文）](HARDWARE.md)
 
-nekodrop 在用户态直接驱动无线网卡芯片，使 Windows 原生运行苹果 AWDL 协议。随着项目从 Intel 扩展至跨品牌多网卡支持，所有网卡族均通过模块化 `CardCatalog` 与 `radio_backend.h` 契约接入：
+anything-share 在用户态直接驱动无线网卡芯片，使 Windows 原生运行苹果 AWDL 协议。随着项目从 Intel 扩展至跨品牌多网卡支持，所有网卡族均通过模块化 `CardCatalog` 与 `radio_backend.h` 契约接入：
 
 - **底层原生自带（不做默认关闭的实验开关）**：任一品牌网卡的真实后端一旦通过 CI 编译与离线自检，即内置原生启用，用户装上即可使用。
 - **自动识别优先，不行再手动选择**：默认自动识别本机 PCIe 无线网卡；针对多无线网卡或未收录同族 PCI ID 的安装期弹窗手选与设置页切换正在逐步落地。
@@ -14,7 +14,7 @@ nekodrop 在用户态直接驱动无线网卡芯片，使 Windows 原生运行�
 
 | 联网模式 | 说明 | 所需底层能力 |
 |---|---|---|
-| **同时连 Wi-Fi（Concurrent）** | nekodrop 用同一块网卡同时跑 Wi-Fi 上网和 AWDL 隔空投送。 | 后端自带用户态 Wi-Fi 站点（`supports_station = true`）。 |
+| **同时连 Wi-Fi（Concurrent）** | anything-share 用同一块网卡同时跑 Wi-Fi 上网和 AWDL 隔空投送。 | 后端自带用户态 Wi-Fi 站点（`supports_station = true`）。 |
 | **按需接管（On-Demand）** | 平时由 Windows 原厂驱动满速上网；仅在收发 AirDrop 时临时接管网卡，传完自动交还。 | 仅需基础 AWDL 监听/发包能力（无用户态 Wi-Fi 站点的网卡自动使用该模式）。 |
 
 ---
@@ -35,7 +35,7 @@ nekodrop 在用户态直接驱动无线网卡芯片，使 Windows 原生运行�
 | Intel `Ma`（其他）/ `SnJ` | `2729` `2726` | — | — | 🚧 规划中 |
 | **Intel Wi-Fi 7 BE200**（`bz`/`gl` 族） | `272B` | API 100，MLD | 同时联网（实验性）/ 按需 | 白银 · 已合入并发与启动修复，需复测不同信道。 [#438](../../../pull/438) [#439](../../../pull/439) [#617](../../../issues/617) |
 | Intel Wi-Fi 6E AX211（Bz，Lunar Lake CNVi） | `A840`（子系统 `009x`） | linux-firmware `bz-b0-gf-a0-100` + PNVM，MLD | 同时联网与按需 | 🧪 实验性，v2.8.7 起支持（[#383](../../../issues/383)） |
-| **Intel Wi-Fi 7 BE201**（`bz`，CNVi） | `A840`；`7740`（子系统 `00E0` `00E4` `00E8` `00EC`） | linux-firmware `bz-b0-fm-c0-c107`（内嵌 PNVM），MLD | 同时联网（实验性）与按需 | 🧪 **已内置，实验性；在一台 `A840` 真机上与 iPhone、Mac 双向 AirDrop 可用**（在一台 `A840/00E48086` 上，c107 默认启用 TX A-MPDU。按需发送至 iPhone Duo（HE80）达 31.5 MiB/s，至 2014 款 iMac（自动降级至 VHT80）达 15.9 MiB/s。跨信道同时联网（路由器 36，AWDL 149）发送 12–15.2 MiB/s，接收 10.2–19.1 MiB/s。WPA2/WPA3 混合模式下，Windows 选择 GCMP-256，nekodrop 使用共享密码以 CCMP-128 接入，传输期间联网正常。重连需要重启固件，Wi-Fi 和 AirDrop 中断约 13–25 秒；[BE200.md](BE200.md)）。`7740` 的 FM 子系统（[#347](../../../issues/347)）共用同一固件和启动参数，尚未在 `7740` 真机验证。任一 ID 上的 BE211（WH 射频）需要另外的固件，会被拒绝 |
+| **Intel Wi-Fi 7 BE201**（`bz`，CNVi） | `A840`；`7740`（子系统 `00E0` `00E4` `00E8` `00EC`） | linux-firmware `bz-b0-fm-c0-c107`（内嵌 PNVM），MLD | 同时联网（实验性）与按需 | 🧪 **已内置，实验性；在一台 `A840` 真机上与 iPhone、Mac 双向 AirDrop 可用**（在一台 `A840/00E48086` 上，c107 默认启用 TX A-MPDU。按需发送至 iPhone Duo（HE80）达 31.5 MiB/s，至 2014 款 iMac（自动降级至 VHT80）达 15.9 MiB/s。跨信道同时联网（路由器 36，AWDL 149）发送 12–15.2 MiB/s，接收 10.2–19.1 MiB/s。WPA2/WPA3 混合模式下，Windows 选择 GCMP-256，anything-share 使用共享密码以 CCMP-128 接入，传输期间联网正常。重连需要重启固件，Wi-Fi 和 AirDrop 中断约 13–25 秒；[BE200.md](BE200.md)）。`7740` 的 FM 子系统（[#347](../../../issues/347)）共用同一固件和启动参数，尚未在 `7740` 真机验证。任一 ID 上的 BE211（WH 射频）需要另外的固件，会被拒绝 |
 | **Intel Wi-Fi 7 BE211**（`sc`，Panther Lake CNVi） | `E440` | linux-firmware `sc-a0-wh-b0-c102`（内嵌 PNVM），MLD | 同时联网（实验性）与按需 | 🧪 **已内置，实验性**（[#477](../../../pull/477)）。与 iPhone 16 Pro 实测：发送峰值 24.6 MB/s、持续 18 MB/s 以上（MLD 路径上的 A-MPDU，VHT80，单流），接收 23.8 MB/s |
 | Intel Wi-Fi 6E AX211（Panther Lake CNVi） | `E440`（子系统 `0094`） | linux-firmware `sc-a0-gf-a0-100`，MLD | 同时联网与按需 | 🧪 实验性 |
 | Intel AC 9560（`A370`） | `A370` | `iwmradio` | 同时联网（实验性）与按需 | Platinum · 仅 A370。v3.7.3 在路由器 149 信道并发模式下，同一 1.28 GB 文件双向实测通过（iPad→PC 34.8 MiB/s，PC→iPad 21.8 MiB/s），期间 Wi‑Fi 保持连接（ping 12–13 ms）；切回 Windows 后约 21 秒恢复 Wi‑Fi 并联网（按需模式空闲 90 秒交还约 15 秒重连）。v3.8.1 预览版新增跨信道并发，实测路由器 40、AirDrop 44，628 MB 文件双向传输通过。 [#809](../../../pull/809) [#815](../../../pull/815) |
@@ -114,7 +114,7 @@ USB 路径不经 PCIe 寄存器代理：`nekodrop-radio-rtl.exe --usb <vid>:<pid
 
 ## 如何查看自己的网卡型号
 
-不用安装 nekodrop，直接下载并运行诊断脚本即可查看完整 PCI ID、芯片与兼容结论：
+不用安装 anything-share，直接下载并运行诊断脚本即可查看完整 PCI ID、芯片与兼容结论：
 
 ```powershell
 powershell -File installer\report.ps1

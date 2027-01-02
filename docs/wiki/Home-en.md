@@ -1,14 +1,14 @@
-# nekodrop Wiki
+# anything-share Wiki
 
 [简体中文](Home) · English
 
-nekodrop is an open-source Windows app that lets **the Wi-Fi card already built into your laptop (or desktop) send and receive AirDrop with iPhones, iPads and Macs**. The Apple device needs no app, and the PC needs no USB dongle (though selected USB adapters are also supported), no Secure Boot changes and no virtual machine.
+anything-share is an open-source Windows app that lets **the Wi-Fi card already built into your laptop (or desktop) send and receive AirDrop with iPhones, iPads and Macs**. The Apple device needs no app, and the PC needs no USB dongle (though selected USB adapters are also supported), no Secure Boot changes and no virtual machine.
 
 It can also share with Android phones (**OPPO Share**, **Xiaomi Share**, **Google Quick Share**, **Huawei Share**) and devices running **LocalSend**, plus rule-based cross-ecosystem relay.
 
 > Starting with `v3.3.4`, the Stable release uses a **native Rust + GPUI client** and a **unified Rust protocol engine** (zero .NET, zero WebView2, installer slimmed to **~19 MB**). The legacy C# WPF client stays available as `v3.2.0` on Releases.
 
-This wiki explains, in plain language, what nekodrop does, how to install it, why things like "my Windows Wi-Fi icon disappeared" happen, and what to do when something goes wrong.
+This wiki explains, in plain language, what anything-share does, how to install it, why things like "my Windows Wi-Fi icon disappeared" happen, and what to do when something goes wrong.
 
 ![The GPUI panel showing nearby devices on the radar (Chinese interface shown)](../screenshots/gpui-home.png)
 
@@ -17,7 +17,7 @@ This wiki explains, in plain language, what nekodrop does, how to install it, wh
 | I want to… | Read |
 |---|---|
 | Check whether my Wi-Fi card works | [Supported cards](Supported-Cards-en) |
-| Install nekodrop | [Installation](Installation-en) |
+| Install anything-share | [Installation](Installation-en) |
 | Send and receive my first file | [Sending and receiving](Sending-and-Receiving-en) |
 | Understand "Wi-Fi and AirDrop together" vs "AirDrop only when sharing" | [Modes: Concurrent vs On demand](Modes-Concurrent-vs-On-Demand-en) |
 | Learn how it actually works | [How it works](How-It-Works-en) |
@@ -29,14 +29,14 @@ This wiki explains, in plain language, what nekodrop does, how to install it, wh
 | Give the card back to Windows / uninstall | [Uninstall and restore Windows Wi-Fi](Uninstall-and-Restore-Wi-Fi-en) |
 | Choose stable or preview builds | [Updates and release channels](Release-Channels-en) |
 
-## nekodrop in thirty seconds
+## anything-share in thirty seconds
 
 - **AirDrop needs the card to speak Apple's dialect.** Apple devices transfer files over a direct wireless link called AWDL. The Wi-Fi driver Windows ships doesn't speak it.
-- **So nekodrop temporarily takes over your Wi-Fi card.** It swaps the vendor's driver for a tiny proxy driver (or WinUSB on supported USB cards), then drives the card from its own user-mode programs so it can speak AWDL and (on supported cards) stay connected to your router at the same time.
-- **While nekodrop holds the card, Windows can't see a Wi-Fi card any more.** That's why the taskbar Wi-Fi icon disappears and the mobile hotspot won't start. This is expected — manage Wi-Fi from the **Wi-Fi** panel at the bottom of nekodrop's sidebar; see [Modes](Modes-Concurrent-vs-On-Demand-en).
+- **So anything-share temporarily takes over your Wi-Fi card.** It swaps the vendor's driver for a tiny proxy driver (or WinUSB on supported USB cards), then drives the card from its own user-mode programs so it can speak AWDL and (on supported cards) stay connected to your router at the same time.
+- **While anything-share holds the card, Windows can't see a Wi-Fi card any more.** That's why the taskbar Wi-Fi icon disappears and the mobile hotspot won't start. This is expected — manage Wi-Fi from the **Wi-Fi** panel at the bottom of anything-share's sidebar; see [Modes](Modes-Concurrent-vs-On-Demand-en).
 - **Bluetooth has to work.** iPhones use Bluetooth to notice nearby AirDrop devices, and the PC uses Bluetooth to wake the iPhone.
 - **A new install starts with the essentials:** AirDrop and the radar view. Turn on OPPO Share, Xiaomi Share, Quick Share, LocalSend, the floating drop window, Apple ID Plus, and more in **Settings → Plugins** (disabled modules free memory immediately); see [Plugins, store and themes](Plugins-Store-and-Themes-en).
-- **You can always undo it in one click:** Start menu → **nekodrop - restore Windows Wi-Fi** hands the card straight back to the vendor's Windows driver.
+- **You can always undo it in one click:** Start menu → **anything-share - restore Windows Wi-Fi** hands the card straight back to the vendor's Windows driver.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ This wiki explains, in plain language, what nekodrop does, how to install it, wh
 - Source code and downloads: <https://github.com/zheznanohana/nekodrop>
 - Latest release: <https://github.com/zheznanohana/nekodrop/releases/latest>
 - Changelog: <https://github.com/zheznanohana/nekodrop/blob/main/CHANGELOG.md>
-- Help translate the app: <https://crowdin.com/project/nekodrop>
+- Help translate the app: <https://crowdin.com/project/anything-share>
 - Issues: <https://github.com/Lenbytr/anything-share/issues>
 
-> nekodrop is an independent open-source project (GPL-2.0), not affiliated with Apple, Google, Huawei, Xiaomi, Intel, MediaTek or Realtek. It temporarily takes over your Wi-Fi card, is experimental, and comes with no warranty.
+> anything-share is an independent open-source project (GPL-2.0), not affiliated with Apple, Google, Huawei, Xiaomi, Intel, MediaTek or Realtek. It temporarily takes over your Wi-Fi card, is experimental, and comes with no warranty.

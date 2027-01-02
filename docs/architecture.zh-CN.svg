@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1126" width="1200" height="1126" role="img" aria-labelledby="title desc" lang="zh-CN">
-  <title id="title">nekodrop · 当前架构</title>
-  <desc id="desc">Rust 与 GPUI 编写的客户端按需启动协议引擎。AirDrop、LocalSend、Quick Share、OPPO 互传和小米互传共用 nekodrop-engine.exe，华为分享和第三方插件宿主是独立程序。AirDrop 走 AWDL，其他协议使用局域网。Rust 系统服务管理无线电，不转发文件。固件在安装时按网卡下载并校验。</desc>
+  <title id="title">anything-share · 当前架构</title>
+  <desc id="desc">Rust 与 GPUI 编写的客户端按需启动协议引擎。AirDrop、LocalSend、Quick Share、OPPO 互传和小米互传共用 anything-share-engine.exe，华为分享和第三方插件宿主是独立程序。AirDrop 走 AWDL，其他协议使用局域网。Rust 系统服务管理无线电，不转发文件。固件在安装时按网卡下载并校验。</desc>
   <defs>
     <linearGradient id="brand" x2="1" y2="1"><stop stop-color="#aaa5ff"/><stop offset="1" stop-color="#6554e9"/></linearGradient>
     <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#25314d"/></pattern>
@@ -29,7 +29,7 @@
     <path fill="#fff" d="M11 22L12 11Q12 8 15 10L21 16Q26 14 31 16L38 10Q40 9 40 12L41 22C48 36 36 43 26 43S4 36 11 22Z"/>
     <circle cx="20" cy="29" r="1.8" fill="#312768"/><circle cx="32" cy="29" r="1.8" fill="#312768"/>
   </g>
-  <text x="103" y="60" class="brand" text-anchor="start">nekodrop</text>
+  <text x="103" y="60" class="brand" text-anchor="start">anything-share</text>
   <path stroke="#374763" d="M277 34L277 65"/>
   <text x="302" y="59" class="title" text-anchor="start">当前架构</text>
   <path class="flow" d="M785 50h46"/><text x="848" y="57" class="body" text-anchor="start">文件数据</text>
@@ -47,7 +47,7 @@
   <!-- Protocol engines -->
   <rect x="36" y="236" width="812" height="440" rx="20" fill="#122c34" stroke="#33746f"/>
   <text x="62" y="278" class="title" text-anchor="start">Rust 协议引擎</text>
-  <text x="824" y="277" class="mono" text-anchor="end">nekodrop-engine.exe</text>
+  <text x="824" y="277" class="mono" text-anchor="end">anything-share-engine.exe</text>
   <text x="62" y="312" class="body" text-anchor="start">五种协议共用一个引擎程序　·　各自独立进程，按需启动</text>
   <rect x="60" y="335" width="216" height="241" rx="16" fill="#163d44" stroke="#31605f"/>
   <g transform="translate(168 414)" stroke="#70ebd5" fill="none" stroke-linecap="round">
@@ -89,8 +89,8 @@
   <!-- Privileged control plane -->
   <rect x="880" y="236" width="284" height="582" rx="20" fill="#211f3b" stroke="#655ba3"/>
   <text x="904" y="278" class="title" text-anchor="start">Rust 系统服务</text>
-  <text x="904" y="312" class="mono" text-anchor="start">NekoDropService</text>
-  <text x="904" y="338" class="mono" text-anchor="start">nekodrop-engine.exe</text>
+  <text x="904" y="312" class="mono" text-anchor="start">AnythingShareService</text>
+  <text x="904" y="338" class="mono" text-anchor="start">anything-share-engine.exe</text>
   <path stroke="#374763" d="M904 361L1140 361"/>
   <circle cx="912" cy="402" r="5" fill="#b7adff"/><text x="932" y="409" class="name" text-anchor="start">识别网卡</text><text x="932" y="438" class="note" text-anchor="start">Intel / MTK / Realtek</text>
   <circle cx="912" cy="498" r="5" fill="#b7adff"/><text x="932" y="505" class="name" text-anchor="start">切换工作模式</text><text x="932" y="534" class="note" text-anchor="start">并发  /  按需</text>

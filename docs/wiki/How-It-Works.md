@@ -6,34 +6,34 @@
 
 ## 一句话版本
 
-> 苹果设备之间传 AirDrop，用的是一种叫 **AWDL** 的“无线方言”，再加上**蓝牙**打招呼。Windows 的网卡驱动不会这种方言。nekodrop 的做法是：**暂时把网卡的“司机”换成自己**，由自己来开这张网卡，让它能说 AWDL；不用的时候，再把网卡还给 Windows 原来的司机。
+> 苹果设备之间传 AirDrop，用的是一种叫 **AWDL** 的“无线方言”，再加上**蓝牙**打招呼。Windows 的网卡驱动不会这种方言。anything-share 的做法是：**暂时把网卡的“司机”换成自己**，由自己来开这张网卡，让它能说 AWDL；不用的时候，再把网卡还给 Windows 原来的司机。
 
 由此可以直接推出用户最常遇到的几个现象：
 
 | 现象 | 原因 |
 |---|---|
-| 同时模式下 Windows 的 Wi-Fi 图标没了、热点开不了 | 网卡的“司机”换成了 nekodrop，Windows 看不到无线网卡了。上网改走 nekodrop 的虚拟网卡 |
+| 同时模式下 Windows 的 Wi-Fi 图标没了、热点开不了 | 网卡的“司机”换成了 anything-share，Windows 看不到无线网卡了。上网改走 anything-share 的虚拟网卡 |
 | 按需模式下传文件时断网 | 网卡被临时借走，Windows 暂时没有网卡 |
 | 蓝牙关了 iPhone 就看不到电脑 | AirDrop 先靠蓝牙打招呼，才会切到 Wi-Fi 传文件 |
-| 只有特定网卡能用 | nekodrop 要为每种芯片单独写一个“司机”（驱动程序） |
-| 有的网卡同时模式只能连 5 GHz | 这些芯片在 nekodrop 的驱动下 2.4 GHz 发不出需要确认的帧 |
+| 只有特定网卡能用 | anything-share 要为每种芯片单独写一个“司机”（驱动程序） |
+| 有的网卡同时模式只能连 5 GHz | 这些芯片在 anything-share 的驱动下 2.4 GHz 发不出需要确认的帧 |
 | 路由器和 AirDrop 不在同一信道时变慢 | 一张网卡同一时刻只能在一个信道，要来回切换 |
 
 ## 整体结构
 
-自 `v3.3.0` 起（`v3.3.4` 成为稳定版），nekodrop 桌面客户端采用 **Rust + GPUI** 原生编写（零 .NET、零 WebView2，安装包约 **19 MB**；旧版 `v3.2.0` WPF 仅作回退保留）。AirDrop、OPPO 互传、小米互传、Quick Share、LocalSend 以及后台服务 `NekoDropService` 全部共用同一个原生 Rust 程序 `nekodrop-engine.exe`，按启动角色作为独立进程运行（不再附带 Python 运行时）。
+自 `v3.3.0` 起（`v3.3.4` 成为稳定版），anything-share 桌面客户端采用 **Rust + GPUI** 原生编写（零 .NET、零 WebView2，安装包约 **19 MB**；旧版 `v3.2.0` WPF 仅作回退保留）。AirDrop、OPPO 互传、小米互传、Quick Share、LocalSend 以及后台服务 `AnythingShareService` 全部共用同一个原生 Rust 程序 `anything-share-engine.exe`，按启动角色作为独立进程运行（不再附带 Python 运行时）。
 
 ```
- nekodrop.exe（Rust + GPUI 客户端，在你的用户会话里运行）
-   │  · 界面、一体化侧栏、通知、右键「用 nekodrop 发送」
-   │  · 协议引擎（nekodrop-engine.exe，按角色独立进程运行）
+ anything-share.exe（Rust + GPUI 客户端，在你的用户会话里运行）
+   │  · 界面、一体化侧栏、通知、右键「用 anything-share 发送」
+   │  · 协议引擎（anything-share-engine.exe，按角色独立进程运行）
    │      AirDrop · OPPO 互传 · 小米互传 · Quick Share · LocalSend
-   │  · 华为分享（nekodrop-huaweishare.exe，独立进程，GPL-3.0）
-   │  · 第三方插件（nekodrop-plugin-host.exe，Windows AppContainer 沙盒）
+   │  · 华为分享（anything-share-huaweishare.exe，独立进程，GPL-3.0）
+   │  · 第三方插件（anything-share-plugin-host.exe，Windows AppContainer 沙盒）
    │
    │  JSON 管道
    ▼
- NekoDropService（同样由 nekodrop-engine.exe 运行，SYSTEM 权限）
+ AnythingShareService（同样由 anything-share-engine.exe 运行，SYSTEM 权限）
    · 接管 / 归还网卡、管理 Wi-Fi、看门狗
    · 通过 Windows Job 对象绑定无线电子进程（服务异常退出时自动清理无线电，防止网卡被一直占用）
    │
@@ -43,7 +43,7 @@
    │     ├ 接口 0：AWDL（AirDrop 用）
    │     └ 接口 1：普通 Wi-Fi，连你的路由器（只在同时模式、且网卡支持时）
    │           │
-   │           └──► 桥接到 “nekodrop” 虚拟网卡（TAP）── Windows 用它上网
+   │           └──► 桥接到 “anything-share” 虚拟网卡（TAP）── Windows 用它上网
    │
    ├── awdld（AWDL 协议）──► awdl0 虚拟网卡（IPv6）── AirDrop 引擎在上面收发文件
    │
@@ -54,14 +54,14 @@
 
 ### 1. 寄存器代理驱动 / WinUSB：换掉“司机”
 
-- **PCIe / CNVi 内置网卡**：安装时，nekodrop 在你的电脑上本地签名了一个非常小的 **UMDF 用户态驱动**（寄存器代理）。接管网卡时，服务让网卡改用这个代理驱动，而不是 Intel / MediaTek / Realtek 的原厂驱动。代理驱动几乎什么都不做，只把网卡的寄存器和中断“递”给上面的用户态 radio 程序。
+- **PCIe / CNVi 内置网卡**：安装时，anything-share 在你的电脑上本地签名了一个非常小的 **UMDF 用户态驱动**（寄存器代理）。接管网卡时，服务让网卡改用这个代理驱动，而不是 Intel / MediaTek / Realtek 的原厂驱动。代理驱动几乎什么都不做，只把网卡的寄存器和中断“递”给上面的用户态 radio 程序。
 - **受支持的 USB 无线网卡**（如 Realtek RTL8832CU、RTL8821CU）：不经过 PCIe 寄存器代理，而是通过 **WinUSB** 直接由用户态 radio 驱动；用完后交还厂商原厂驱动。
 
-**nekodrop 自己的代码不在 Windows 内核里运行**，所以不需要关闭安全启动，也不需要开 Windows 测试模式。此外，`NekoDropService` 会把 radio 子进程绑定到 Windows **Job 对象**，即使服务意外崩溃，Windows 也会同步结束 radio 进程，不再出现“网卡一直被锁、只能重启电脑”的情况（[#526](https://github.com/zheznanohana/nekodrop/issues/526)）。出了问题，用 [一键还原](Uninstall-and-Restore-Wi-Fi) 就能把原厂驱动换回来。
+**anything-share 自己的代码不在 Windows 内核里运行**，所以不需要关闭安全启动，也不需要开 Windows 测试模式。此外，`AnythingShareService` 会把 radio 子进程绑定到 Windows **Job 对象**，即使服务意外崩溃，Windows 也会同步结束 radio 进程，不再出现“网卡一直被锁、只能重启电脑”的情况（[#526](https://github.com/zheznanohana/nekodrop/issues/526)）。出了问题，用 [一键还原](Uninstall-and-Restore-Wi-Fi) 就能把原厂驱动换回来。
 
 > 这也意味着：**一张卡同一时间只能有一个驱动**。代理驱动或 WinUSB 接管时，Windows 的原厂 Wi-Fi 驱动就没在运行，Windows 的 Wi-Fi 列表自然就消失了。
 
-### 2. 用户态 radio 与按需固件：nekodrop 自己的网卡驱动
+### 2. 用户态 radio 与按需固件：anything-share 自己的网卡驱动
 
 安装包不再把所有网卡的固件全部打包进去。安装程序会先检查本机缓存，缺少时只按检测到的网卡**按需下载**对应固件，并通过 **SHA-256 校验**后才停止旧服务（[#501](https://github.com/zheznanohana/nekodrop/pull/501)）。
 
@@ -88,27 +88,27 @@ radio 会加载网卡固件，通过用户态 DMA（PCIe / CNVi）或 WinUSB（U
 
 ### 4. 统一 Rust 协议引擎：传文件
 
-AirDrop、OPPO 互传、小米互传、Quick Share、LocalSend 和后台服务 `NekoDropService` 共用同一个原生 Rust 二进制 `nekodrop-engine.exe`，按启动参数分别作为独立进程运行（不依赖 Python）。其中：
+AirDrop、OPPO 互传、小米互传、Quick Share、LocalSend 和后台服务 `AnythingShareService` 共用同一个原生 Rust 二进制 `anything-share-engine.exe`，按启动参数分别作为独立进程运行（不依赖 Python）。其中：
 
 - **AirDrop 引擎**在 `awdl0` 上用 mDNS 发现设备，用 HTTPS（默认 8771 端口）走 `/Discover`、`/Ask`、`/Upload` 流程，支持 8 GB 及以上超大文件流式边收边解包写盘，并在发送与重试时核对目标设备身份防止误发同名设备（[#507](https://github.com/zheznanohana/nekodrop/pull/507)）。
-- **局域网互传协议**（OPPO 互传 / 小米互传 / Quick Share / LocalSend）同样按需启动，关闭即释放，直接走局域网（Windows 原生 Wi-Fi / 有线，或同时模式下的 `nekodrop` 虚拟网卡）。
-- **华为分享**因许可证不同（GPL-3.0）单独编译为 `nekodrop-huaweishare.exe`。
+- **局域网互传协议**（OPPO 互传 / 小米互传 / Quick Share / LocalSend）同样按需启动，关闭即释放，直接走局域网（Windows 原生 Wi-Fi / 有线，或同时模式下的 `anything-share` 虚拟网卡）。
+- **华为分享**因许可证不同（GPL-3.0）单独编译为 `anything-share-huaweishare.exe`。
 
 ### 5. 蓝牙：打招呼
 
 AirDrop 在 Wi-Fi 传输之前先用**低功耗蓝牙（BLE）**：
 
-- iPhone 打开分享面板时会发蓝牙广播，告诉附近“我想 AirDrop”。按需模式下，nekodrop 托盘程序就是靠被动监听这个广播，才知道该去接管网卡的。
+- iPhone 打开分享面板时会发蓝牙广播，告诉附近“我想 AirDrop”。按需模式下，anything-share 托盘程序就是靠被动监听这个广播，才知道该去接管网卡的。
 - 电脑也会发蓝牙信标“叫醒”附近的 iPhone，让它进入 AirDrop 监听状态、列出这台电脑。如果 8 秒内没找到 Apple 设备会自动补发（每次打开窗口最多补两次），切回久开窗口或发完文件后也会按需再发一次，但不会在后台反复发送打扰手机。
 
 所以**蓝牙必须开着并能正常工作**。如果 Windows 没能发出蓝牙广播，雷达上会显示「Windows 未能启动蓝牙广播。检查蓝牙是否开启，或在对方打开 AirDrop 分享面板。」
 
-### 6. 上网：nekodrop 虚拟网卡
+### 6. 上网：anything-share 虚拟网卡
 
-同时模式下，接口 1 收发的数据被桥接到名叫 **nekodrop** 的 TAP 虚拟网卡。Windows 把它当成一块有线网卡，自己用 DHCP 拿地址。所以：
+同时模式下，接口 1 收发的数据被桥接到名叫 **anything-share** 的 TAP 虚拟网卡。Windows 把它当成一块有线网卡，自己用 DHCP 拿地址。所以：
 
 - 网络图标显示“有线”；
-- 代理软件（如 FlClash / mihomo 的 TUN）可能需要把出口网卡设为 `nekodrop`，可以用「Clash TUN 联动」模块自动处理，见 [常见问题](FAQ-and-Troubleshooting)；
+- 代理软件（如 FlClash / mihomo 的 TUN）可能需要把出口网卡设为 `anything-share`，可以用「Clash TUN 联动」模块自动处理，见 [常见问题](FAQ-and-Troubleshooting)；
 - 默认沿用电脑原来的无线网卡 MAC 地址，路由器看到的还是原来的设备。
 
 ## 为什么会慢、为什么要分时
@@ -121,7 +121,7 @@ AirDrop 在 Wi-Fi 传输之前先用**低功耗蓝牙（BLE）**：
 
 ## 可选模块和沙盒
 
-OPPO 互传、小米互传、主题、悬浮窗等功能都做成了可以加装、卸掉的模块。nekodrop 自带的模块随安装包一起提供；别人写的第三方插件由 `nekodrop-plugin-host.exe` 在 Windows 沙盒（AppContainer）里单独运行，只能使用安装时列出的权限。详见 [插件、商店与主题](Plugins-Store-and-Themes)。
+OPPO 互传、小米互传、主题、悬浮窗等功能都做成了可以加装、卸掉的模块。anything-share 自带的模块随安装包一起提供；别人写的第三方插件由 `anything-share-plugin-host.exe` 在 Windows 沙盒（AppContainer）里单独运行，只能使用安装时列出的权限。详见 [插件、商店与主题](Plugins-Store-and-Themes)。
 
 ## 归还网卡
 

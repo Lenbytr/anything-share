@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="../../app/assets/nekodrop.png" width="128" alt="nekodrop">
+  <img src="../../app/assets/anything-share-light.png" width="128" alt="anything-share">
 </p>
 
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../app/assets/wordmark-dark.svg">
-    <img src="../../app/assets/wordmark.svg" width="320" alt="nekodrop">
+    <img src="../../app/assets/wordmark.svg" width="320" alt="anything-share">
   </picture>
 </h1>
 
@@ -33,7 +33,7 @@
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
   <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
-  <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
+  <a href="https://olud.ai/project/zheznanohana-anything-share.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-anything-share" height="20"></a>
   <a href="https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md"><img alt="Privacy" src="https://img.shields.io/badge/Privacy-Local--first-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
 </p>
@@ -42,13 +42,13 @@
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift Weekly" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift Weekly" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://upstar.dev/r/zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer">
@@ -78,7 +78,7 @@
 |---|---|---|---|
 | **Apple AirDrop** (нативний AWDL) | iPhone · iPad · Mac | ✅ Нативно | З'являється прямо в системному меню AirDrop; до **74,6 МБ/с**; підтримує **Лише контакти** (вхід через Apple ID або імпорт сертифіката Mac) та iOS / iPadOS 26.x |
 | **OPPO Share** (експерим.) | OPPO · OnePlus · realme | ✅ Нативно | Виявлення через BLE-радар та швидка двостороння передача в одній мережі Wi-Fi, плюс знеособлений BLE-сканер діагностики (вимк. за замовчуванням) |
-| **Xiaomi Share** (HyperOS / MIUI, експерим.) | Xiaomi, Redmi, HyperOS / MIUI | ✅ Вбудовано | Один раз увійдіть в акаунт Xiaomi за QR у NekoDrop або виберіть **Усі (без входу)** у режимі Xiaomi Share. Далі нативний Lyra / mDNS забезпечує передавання ПК ↔ телефон у тій самій LAN без QR для кожної передачі, ADB чи Xiaomi PC Manager. Перевірено на реальному обладнанні: ПК → телефон із Xiaomi 12S Ultra та 17 Pro Max; телефон → ПК із Xiaomi 12S Ultra та 17 Pro Max. Приймання за QR збережено для старих пристроїв |
+| **Xiaomi Share** (HyperOS / MIUI, експерим.) | Xiaomi, Redmi, HyperOS / MIUI | ✅ Вбудовано | Один раз увійдіть в акаунт Xiaomi за QR у AnythingShare або виберіть **Усі (без входу)** у режимі Xiaomi Share. Далі нативний Lyra / mDNS забезпечує передавання ПК ↔ телефон у тій самій LAN без QR для кожної передачі, ADB чи Xiaomi PC Manager. Перевірено на реальному обладнанні: ПК → телефон із Xiaomi 12S Ultra та 17 Pro Max; телефон → ПК із Xiaomi 12S Ultra та 17 Pro Max. Приймання за QR збережено для старих пристроїв |
 | **Google Quick Share** (експерим.) | Pixel · Samsung · інші Android із вбудованим Quick Share | ✅ Нативно | Двостороння передача в одній LAN; звірте код на обох пристроях перед прийомом. Встановіть видимість «Усі»; Wi-Fi Direct і режим контактів поки не підтримуються (вимк. за замовчуванням; повідомляйте моделі в [#128](../../../../issues/128)) |
 | **Huawei Share** (експерим.) | Смартфони та планшети Huawei · HarmonyOS | ✅ Нативно | Двостороння передача в одній LAN; оберіть «Усі» для першої передачі. Базується на реалізації Huawei Share з [anDrop](https://github.com/TakeruF/androp) (GPL-3.0); на Windows із пристроєм Huawei ще не перевірено (вимк. за замовчуванням) |
 | **LocalSend** (v2, експерим.) | Android · iOS · macOS · Windows · Linux | Потрібен LocalSend | Універсальний LAN-варіант із взаємними TLS-сертифікатами, що використовує той самий радар та інтерфейс надсилання, як AirDrop (вимк. за замовчуванням) |
@@ -86,10 +86,10 @@
 
 ## Повністю новий нативний фронтенд на Rust + GPUI (v3.4.0 стабільна версія)
 
-Починаючи з `v3.3.0`, nekodrop **відмовився від старого клієнта C# WPF і середовища .NET** — десктопний інтерфейс переписано з нуля на **Rust + GPUI**:
+Починаючи з `v3.3.0`, anything-share **відмовився від старого клієнта C# WPF і середовища .NET** — десктопний інтерфейс переписано з нуля на **Rust + GPUI**:
 
 - **Чистий GPU-рендеринг без .NET і WebView2:** жодного вбудованого браузера чи накладних витрат .NET. Інтерфейс, рушії протоколів і системна служба працюють на чистому Rust — швидший запуск і менше споживання пам'яті.
-- **Інсталятор на 75% легший (~78 МБ → 19 МБ):** основні протоколи та служба об'єднані в єдиний виконуваний файл `nekodrop-engine.exe`. Прошивки всіх Wi-Fi карт більше не пакуються разом — під час першого встановлення завантажується лише потрібна вашій карті з перевіркою SHA-256.
+- **Інсталятор на 75% легший (~78 МБ → 19 МБ):** основні протоколи та служба об'єднані в єдиний виконуваний файл `anything-share-engine.exe`. Прошивки всіх Wi-Fi карт більше не пакуються разом — під час першого встановлення завантажується лише потрібна вашій карті з перевіркою SHA-256.
 - **Матеріали Windows Fluent та єдина бічна панель:** нативна підтримка **Mica / Mica Alt / Acrylic** (з урахуванням системної прозорості й високої контрастності), миттєве перемикання Системна / Темна / Світла тема, налаштування заокруглення карток у реальному часі та пакети тем. Головна й Налаштування об'єднані в одне плавне розкривне вікно; доступні радар / список / сітка та режим «як у Finder».
 - **Розширені сповіщення Windows:** попередній перегляд фото, обкладинки відео, заголовки й прев'ю посилань Bilibili (`b23.tv`) і YouTube — прийняти, відхилити, відкрити або скопіювати можна прямо зі сповіщення.
 
@@ -99,7 +99,7 @@
 
 - **До 74,6 МБ/с напряму:** нативний Rust-рушій AirDrop v3 передав файл 846 МБ на швидкості **74,6 МБ/с** (~на 30% швидше). Підтверджені результати: **53 МБ/с** в обидва боки на Intel AX201 (0 втрат), **~48 МБ/с** на MediaTek MT7922 та **25,8 МБ/с** крос-канальний одночасний прийом / **~32 МБ/с** A-MPDU надсилання на Intel BE200 Wi-Fi 7 ([тести](#швидкість)).
 - **Wi-Fi залишається онлайн + 100% user-mode без драйверів ядра:** **одночасний режим** на Intel і MediaTek (MT7902 / MT7925 / MT7922 / MT7920) зі збереженням оригінальної MAC-адреси. Побудовано на UMDF-проксі й 5 C / C++ user-mode бекендах — **не потрібно вимикати Secure Boot або вмикати Test Signing**, повернення штатного Wi-Fi в один клік.
-- **Зручність на рівні системи:** пункт першого рівня в контекстному меню Провідника Windows 11 (**Надіслати через nekodrop**), плаваюче вікно біля краю екрана (перетягування файлів, URL і веб-зображень на один чи кілька пристроїв), вставка `Ctrl+V` (файли / скриншоти / текст), панель «Поділитися» Windows і автосортування отриманих файлів за типом.
+- **Зручність на рівні системи:** пункт першого рівня в контекстному меню Провідника Windows 11 (**Надіслати через anything-share**), плаваюче вікно біля краю екрана (перетягування файлів, URL і веб-зображень на один чи кілька пристроїв), вставка `Ctrl+V` (файли / скриншоти / текст), панель «Поділитися» Windows і автосортування отриманих файлів за типом.
 - **Модульна архітектура + пісочниця AppContainer:** усі протоколи окрім AirDrop вмикаються за потреби (типовий зовнішній магазин вимкнено в `anything-share`); сторонні модулі ізольовані в **Windows AppContainer**. Інтерфейс **9 мовами** з миттєвим перемиканням.
 - **Розширені опції та автообслуговування:** опційні **Wi-Fi 6 (HE)** і прискорення тракту даних на Intel (156–200 Мбіт/с), автооновлення Stable / Preview (дзеркала GitHub + SHA-256) і watchdog служби.
 
@@ -109,14 +109,14 @@
 
 | Рівень | Компонент | Роль |
 |---|---|---|
-| **Десктоп-фронтенд** | `nekodrop.exe` (Rust + GPUI) | GPU-інтерфейс, матеріали Fluent, радар / список / сітка / Finder, трей і багаті сповіщення |
-| **Єдиний рушій і служба** | `nekodrop-engine.exe` (Rust) | Один бінарник запускає AirDrop, OPPO / Xiaomi Share, Quick Share, LocalSend і `NekoDropService` за запитом |
-| **Ізольовані процеси** | `nekodrop-huaweishare.exe` · `nekodrop-plugin-host.exe` | Huawei Share зібрано окремо (GPL-3.0); сторонні плагіни ізольовані в Windows AppContainer |
+| **Десктоп-фронтенд** | `anything-share.exe` (Rust + GPUI) | GPU-інтерфейс, матеріали Fluent, радар / список / сітка / Finder, трей і багаті сповіщення |
+| **Єдиний рушій і служба** | `anything-share-engine.exe` (Rust) | Один бінарник запускає AirDrop, OPPO / Xiaomi Share, Quick Share, LocalSend і `AnythingShareService` за запитом |
+| **Ізольовані процеси** | `anything-share-huaweishare.exe` · `anything-share-plugin-host.exe` | Huawei Share зібрано окремо (GPL-3.0); сторонні плагіни ізольовані в Windows AppContainer |
 | **User-mode радіорівень** | 5 бекендів C / C++ + UMDF-проксі / WinUSB | Intel / MediaTek / Realtek (включно з Wi-Fi 7 та USB); прошивка завантажується під конкретну карту |
 
 <sub>Примітка: старий клієнт C# WPF у `app/` збережено лише для `v3.2.x` і раніших версій — до нових інсталяторів він не входить.</sub>
 
-[![nekodrop · Поточна архітектура · Rust / C++](../architecture.svg)](../ARCHITECTURE.md)
+[![anything-share · Поточна архітектура · Rust / C++](../architecture.svg)](../ARCHITECTURE.md)
 
 [Архітектура](../ARCHITECTURE.md) · [Як це працює](../HOW-IT-WORKS.md)
 
@@ -212,7 +212,7 @@
 
    ```powershell
    git clone https://github.com/zheznanohana/nekodrop.git
-   cd nekodrop
+   cd anything-share
    ```
 
 2. Скопіюйте перший повний ІД обладнання у **Диспетчер пристроїв → Мережеві адаптери → Властивості → Відомості → ІД обладнання** та занотуйте версію Windows (або зберіть [звіт діагностики](../SUPPORT.md#reporting-a-problem-the-diagnostic-report)).
@@ -226,14 +226,14 @@
 ## Встановлення та відновлення
 
 > [!WARNING]
-> **Відмова від відповідальності:** Встановлення та використання nekodrop передбачає заміну або перехоплення драйвера Wi-Fi адаптера та системних мережевих компонентів, що несе ризик збоїв Wi-Fi, конфліктів драйверів або інших системних проблем. **Наполегливо рекомендується створити точку відновлення Windows перед встановленням або оновленням** (Пуск → «Створення точки відновлення» → увімкнути захист для системного диска → «Створити») та зробити резервну копію важливих даних. Програма надається «як є», без жодних гарантій; ви використовуєте її на власний ризик.
+> **Відмова від відповідальності:** Встановлення та використання anything-share передбачає заміну або перехоплення драйвера Wi-Fi адаптера та системних мережевих компонентів, що несе ризик збоїв Wi-Fi, конфліктів драйверів або інших системних проблем. **Наполегливо рекомендується створити точку відновлення Windows перед встановленням або оновленням** (Пуск → «Створення точки відновлення» → увімкнути захист для системного диска → «Створити») та зробити резервну копію важливих даних. Програма надається «як є», без жодних гарантій; ви використовуєте її на власний ризик.
 
 1. Вимоги: **Windows 10 2004+ / Windows 11 x64**, підтримувана Wi-Fi карта, увімкнений Bluetooth.
 2. Завантажте інсталятор із **[Releases](../../../../releases/latest)** або зберіть із вихідного коду. *(Перевірте SHA-256 перед запуском; підпис коду в `anything-share` ще не налаштовано, див. [політику підпису](../CODE-SIGNING.md) та [політику конфіденційності](../anything-share/PRIVACY.md).)*
 3. Натисніть на фіолетового котика в треї та увімкніть **Дозволити прийом**. На iPhone виберіть AirDrop **Для всіх на 10 хвилин** (або увійдіть в Apple ID для режиму **Лише контакти**).
 4. Щоб увімкнути **OPPO Share**, **Xiaomi Share**, **Quick Share**, **Huawei Share**, **LocalSend** або **Правила релею**, відкрийте **Налаштування → Обмін і релей**. (Починаючи з preview 2.7.4 чиста інсталяція включає лише AirDrop: спершу увімкніть потрібний модуль у **Налаштування → Плагіни**; при оновленні все зберігається.)
 
-**Щось пішло не так?** Пуск → **nekodrop - restore Windows Wi-Fi** миттєво поверне Wi-Fi адаптер штатному драйверу Windows. Докладніше: [Вирішення проблем](../SUPPORT.md).
+**Щось пішло не так?** Пуск → **anything-share - restore Windows Wi-Fi** миттєво поверне Wi-Fi адаптер штатному драйверу Windows. Докладніше: [Вирішення проблем](../SUPPORT.md).
 
 ## Скриншоти
 
@@ -258,7 +258,7 @@
 | [Подяки](../CREDITS.md) | Учасники, використаний відкритий код і ліцензії |
 | [Програма субсидій на залізо та звіт](../SPONSOR.md) | Правила субсидування Wi-Fi карт, подання заявок і публічний облік надходжень/виплат |
 | [Гайд із модулів](../MODULE-GUIDE.md) · [Специфікація модулів](../PLUGINS.md) | Створення модулів, дозволи й налаштування, публікація в магазині плагінів |
-| [Конфіденційність](../PRIVACY.md) | Куди підключається nekodrop і які дані надсилає |
+| [Конфіденційність](../PRIVACY.md) | Куди підключається anything-share і які дані надсилає |
 | [Історія змін](../../CHANGELOG.md) | Повна історія релізів Stable і Preview |
 
 ## Спільнота
@@ -267,7 +267,7 @@
 
 Посилання на спільноту: [LINUX DO](https://linux.do/).
 
-Переклади інтерфейсу (традиційна китайська, японська, корейська, французька, іспанська, російська, українська) ведуться на [Crowdin](https://crowdin.com/project/nekodrop). Нові рядки спершу заповнюються ШІ зі статусом «не підтверджено» — носії мови можуть вичитати та покращити їх прямо у браузері.
+Переклади інтерфейсу (традиційна китайська, японська, корейська, французька, іспанська, російська, українська) ведуться на [Crowdin](https://crowdin.com/project/anything-share). Нові рядки спершу заповнюються ШІ зі статусом «не підтверджено» — носії мови можуть вичитати та покращити їх прямо у браузері.
 
 Повідомлення про помилки зі [звітом діагностики](../SUPPORT.md#reporting-a-problem-the-diagnostic-report) вітаються в [Issues](../../../../issues).
 
@@ -284,20 +284,20 @@
 
 ### Відмова від відповідальності та торговельні марки
 
-- **Незалежний проєкт і торговельні марки**: nekodrop — незалежний проєкт із відкритим вихідним кодом, не пов'язаний і не схвалений Apple, Microsoft, Google, Huawei, Xiaomi, OPPO, vivo, Honor, Intel, MediaTek, Realtek чи іншими виробниками. AirDrop, iPhone, iPad і Mac — торговельні марки Apple Inc.; Windows — торговельна марка Microsoft Corporation; Intel — торговельна марка Intel Corporation; Quick Share, Huawei Share, Xiaomi Share, LocalSend та інші назви належать їхнім правовласникам і згадуються лише для опису сумісності.
+- **Незалежний проєкт і торговельні марки**: anything-share — незалежний проєкт із відкритим вихідним кодом, не пов'язаний і не схвалений Apple, Microsoft, Google, Huawei, Xiaomi, OPPO, vivo, Honor, Intel, MediaTek, Realtek чи іншими виробниками. AirDrop, iPhone, iPad і Mac — торговельні марки Apple Inc.; Windows — торговельна марка Microsoft Corporation; Intel — торговельна марка Intel Corporation; Quick Share, Huawei Share, Xiaomi Share, LocalSend та інші назви належать їхнім правовласникам і згадуються лише для опису сумісності.
 - **Сумісність і дотримання законів**: Проєкт створено виключно на основі публічних open-source драйверів, відкритих матеріалів і досліджень сумісності; він не містить конфіденційного коду чи документації під NDA. Користувач самостійно відповідає за дотримання місцевих правил використання радіочастот і законодавства.
 - **Опціональні облікові записи, плагіни та джерела завантаження**: Опціональний вхід (наприклад, «Лише для контактів») вмикається добровільно й працює локально напряму з офіційними сервісами; проєкт не збирає, не зберігає й не ретранслює облікові дані чи файли. Сторонні плагіни, теми та будь-які збірки поза [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) є виключною відповідальністю їхніх авторів і не пов'язані з цим проєктом.
-- **Без гарантій**: Під час роботи nekodrop тимчасово перебирає керування Wi-Fi адаптером через user-mode проксі. Це експериментальне ПЗ, яке надається «як є» (AS IS) за ліцензією GPL-2.0 без жодних гарантій; усі ризики збоїв мережі, нестабільності системи чи втрати даних користувач бере на себе.
+- **Без гарантій**: Під час роботи anything-share тимчасово перебирає керування Wi-Fi адаптером через user-mode проксі. Це експериментальне ПЗ, яке надається «як є» (AS IS) за ліцензією GPL-2.0 без жодних гарантій; усі ризики збоїв мережі, нестабільності системи чи втрати даних користувач бере на себе.
 
 ## Учасники
 
 <a href="https://github.com/zheznanohana/nekodrop/graphs/contributors">
-  <img alt="nekodrop · Учасники проєкту на GitHub" src="https://contrib.rocks/image?repo=zheznanohana/NekoDrop&amp;columns=21&amp;max=500" width="100%" />
+  <img alt="anything-share · Учасники проєкту на GitHub" src="https://contrib.rocks/image?repo=zheznanohana/AnythingShare&amp;columns=21&amp;max=500" width="100%" />
 </a>
 
 ## Використані проєкти та джерела
 
-nekodrop спирається на ці проєкти з відкритим кодом.
+anything-share спирається на ці проєкти з відкритим кодом.
 
 - **Використано, перенесено або включено до складу**: [ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) · [winawdl](https://github.com/raph559/winawdl) · [devourer](https://github.com/raph559/devourer) · [OWL](https://github.com/seemoo-lab/owl) · [DropBridge](https://github.com/ndpyzwy-0w0/DropBridge) · [WirDrop](https://github.com/JungyoKim/WirDrop) · [anDrop](https://github.com/TakeruF/androp) · [quickshare-cli-py](https://github.com/adityatelange/quickshare-cli-py) · [HyperClix](https://github.com/ZeroFormStudio/HyperClix) · [GPUI](https://github.com/zed-industries/zed) · [QRCoder](https://github.com/codebude/QRCoder) · [Wintun](https://www.wintun.net/) · [TAP-Windows6](https://github.com/OpenVPN/tap-windows6)
 - **Вивчено як довідкові**: [OpenDrop](https://github.com/seemoo-lab/opendrop) · [owly](https://github.com/t4t5/owly) · [MTA-rs](https://github.com/TongWei-TV/MTA-rs) · [mtapy](https://github.com/est/mtapy) · [open_share_me](https://github.com/victorlpgazolli/open_share_me) · [Argus](https://github.com/Ray-lea/Argus) · [Windows-driver-samples](https://github.com/microsoft/Windows-driver-samples) · OpenBSD `iwx(4)` · Linux `iwlwifi`

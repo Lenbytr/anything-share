@@ -1,19 +1,19 @@
 # Wi-Fi card support by chipset
 
-nekodrop drives the Wi-Fi chip itself from user mode, so every chip family
+anything-share drives the Wi-Fi chip itself from user mode, so every chip family
 needs its own backend. See [Supported cards](CARDS.md#supported-hardware) for
 the current card list. This page describes chipset support and what is needed
 to add a card.
 
 ## Which card do I have?
 
-Run the diagnostic report (Start menu → *nekodrop - diagnostic report*). On a
-PC without nekodrop, download [`installer/report.ps1`](../installer/report.ps1)
+Run the diagnostic report (Start menu → *anything-share - diagnostic report*). On a
+PC without anything-share, download [`installer/report.ps1`](../installer/report.ps1)
 and run `powershell -File report.ps1`; it needs no
-nekodrop install. Without a supported card, its *Summary* names the card it
+anything-share install. Without a supported card, its *Summary* names the card it
 found and its *Wi-Fi card* section lists every wireless card with its PCI ID
 (`VEN_xxxx&DEV_xxxx`), chip, driver, Device Manager problem code and why
-nekodrop does not run on it. The cards come from three sources: adapters whose
+anything-share does not run on it. The cards come from three sources: adapters whose
 medium is native 802.11, known Wi-Fi chip IDs (which also finds a card that is
 disabled or has no driver), and adapter names. Ethernet chips from the same
 vendors (Realtek `10EC:8168`, Intel `8086:15xx`) are never listed.
@@ -33,8 +33,8 @@ a card or administrator rights.
 | Intel on Panther Lake CNVi: BE211 (Wi-Fi 7), AX211 (subsystem `0094`) | `8086:E440` | **built-in, experimental** | WH or GF radio on the Bz/MLD path; firmware from linux-firmware (fetch-deps). |
 | Intel Wi-Fi 7: BE211 on Lunar Lake | `8086:A840` (WH radio) | not supported | Shares `A840` with the BE201 but needs other firmware. |
 | **Intel Wi-Fi 6 AX203 on Arrow Lake** (Bz/MLD) | `8086:7740` | **built-in, tested** | Its Bz-hr firmware comes from linux-firmware (fetch-deps); the MLD radio path is shared with the BE200. |
-| Another Intel device ID | `8086:*` | maybe easy | If upstream has firmware for it, adding the ID to `cards.h`, `CardCatalog.cs`, the register proxy's INF and `install.ps1` may be all. The report says *an Intel device ID nekodrop does not know*: please post it. |
-| **Realtek RTL8852CE** | `10EC:C852` | **built-in (on-demand)** | Native dual-binary backend (`nekodrop-radio-rtl.exe`, from winawdl/devourer) is built and offline-tested in CI; awaiting real-hardware confirmation inside nekodrop. See below. |
+| Another Intel device ID | `8086:*` | maybe easy | If upstream has firmware for it, adding the ID to `cards.h`, `CardCatalog.cs`, the register proxy's INF and `install.ps1` may be all. The report says *an Intel device ID anything-share does not know*: please post it. |
+| **Realtek RTL8852CE** | `10EC:C852` | **built-in (on-demand)** | Native dual-binary backend (`nekodrop-radio-rtl.exe`, from winawdl/devourer) is built and offline-tested in CI; awaiting real-hardware confirmation inside anything-share. See below. |
 | **Realtek RTL8922AE** | `10EC:8922` | **built-in, experimental (on demand)** | The Linux `rtw89` port (`nekodrop-radio-rtw89.exe`) has passed two-way AirDrop tests with an iPhone. See the [RTL8922AE guide](RTL8922AE.md) for firmware, Block Ack and benchmarks. |
 | **Realtek RTL8822CE** | `10EC:C822` | **built-in, experimental (on demand)** | Wi-Fi 5 card on `nekodrop-radio-rtl.exe` (devourer, 88xx ring plane). Two-way AirDrop with an iPhone tested on one PC ([#462](https://github.com/zheznanohana/nekodrop/pull/462)). |
 | **Realtek RTL8821CE** | `10EC:C821` | **built-in, experimental (on demand)** | Wi-Fi 5 card on `nekodrop-radio-rtl.exe` (devourer, Jaguar2/8821C 1T1R on the 88xx ring plane). Firmware boot, PHY/RF init, RX and pcap verified on one Lenovo YOGA 530-14ARR / Windows 10 22H2; two-way AirDrop with a Mac confirmed by the contributor (#565). |
@@ -51,7 +51,7 @@ a card or administrator rights.
 
 ### Realtek RTL8852CE
 
-[winawdl](https://github.com/raph559/winawdl), which nekodrop is built on (its
+[winawdl](https://github.com/raph559/winawdl), which anything-share is built on (its
 radio pipe, awdld and AirDrop engine, and the register proxy in
 `driver/regproxy`), runs AirDrop on the RTL8852CE in user mode through
 [devourer](https://github.com/raph559/devourer)'s `winawdl/pcie-windows`
@@ -59,7 +59,7 @@ branch. Its register proxy's INF matches only `PCI\VEN_10EC&DEV_C852`, and its
 radio build turns on only devourer's `KESTREL_8852C`. RTL8852CE owners can use
 winawdl today: AirDrop only, with no Wi-Fi connection while it has the card.
 
-nekodrop now ships RTL8852CE support **built-in** (not hidden behind an
+anything-share now ships RTL8852CE support **built-in** (not hidden behind an
 off-by-default experimental switch) using a modular dual-binary dispatch:
 Intel cards keep `radio\nekodrop-radio.exe` with 100% unchanged flags and
 behavior, while RTL8852CE runs `radio\nekodrop-radio-rtl.exe` (winawdl's
@@ -102,7 +102,7 @@ the PCIe path serves. The pipe protocol, block-ack session and rate ladder are
 transport-agnostic; only the PCIe doorbell batching has no USB counterpart and
 is skipped. USB has no BAR, so the register proxy is not involved.
 
-The card binds to the system WinUSB function driver through `nekodrop_winusb.inf`
+The card binds to the system WinUSB function driver through `anything_share_winusb.inf`
 (provider `winairdrop project`); binding and takeover need administrator rights.
 It is on-demand only: the card is offline while AirDrop has it, then is handed
 back to the vendor driver (provider matches `Realtek` / `TP-Link`).
@@ -114,7 +114,7 @@ back to the vendor driver (provider matches `Realtek` / `TP-Link`).
 `AdapterProfile` holds the PCI vendor and device ID, the vendor's name, the
 radio that drives it (`Iwx` for Intel, `Devourer` for Realtek RTL8852CE), its
 `AdapterCapabilities` (Wi-Fi beside AirDrop, faster sending, A-MPDU sending,
-nekodrop-wlan.sys, the smallest register BAR), the register proxy's INF,
+anything-share-wlan.sys, the smallest register BAR), the register proxy's INF,
 service and provider, and the provider names of the vendor's own driver.
 `Card.cs` takes only *active* profiles; `Supervisor.cs` runs the mode the
 card can run (`CardCatalog.EffectiveMode`: *together* becomes *on demand*
@@ -124,17 +124,17 @@ backend accepts. The 15 Intel profiles have every capability, so nothing
 changes for them.
 
 All 16 profiles (15 Intel + Realtek RTL8852CE `10EC:C852`) are active.
-`NekoDropService.exe --selftest` (run by `scripts/build-installer.ps1`, so on
+`AnythingShareService.exe --selftest` (run by `scripts/build-installer.ps1`, so on
 every CI build) checks the multi-vendor parsing, the forced *on demand* mode,
 provider matching and `BuildRadioLaunch` across both `Iwx` and `Devourer`
-without a card or administrator rights. `NekoDropService.exe --status` prints
+without a card or administrator rights. `AnythingShareService.exe --status` prints
 the profile of the card it finds.
 
 ### The radio's backend contract
 
 The radio daemon (`iwxradio/src/radio_main.cpp`) runs one AWDL engine over a
 *backend*: `IwxDevice` (the user-mode Intel driver) or `KernelDevice`
-(nekodrop-wlan.sys, `--kernel`). `iwxradio/src/radio_backend.h` is the
+(anything-share-wlan.sys, `--kernel`). `iwxradio/src/radio_backend.h` is the
 contract between them: the shared frame, rate and option types, and a
 `RadioCapabilities` set that each backend declares as `kCapabilities`.
 `radio_main.cpp` branches on those bits (`if constexpr`) instead of asking
@@ -174,7 +174,7 @@ the RX and TX-status handlers, `poll`, `check_health`, `healthy`,
 ## The steps
 
 1. **Detection (done).** The diagnostic report names every wireless card, its
-   chip and driver and why nekodrop does not run on it. Diagnostics and docs
+   chip and driver and why anything-share does not run on it. Diagnostics and docs
    only: no driver, installer, service or radio change.
 2. **Service card catalog (done).** `CardCatalog.cs` above: profiles and
    capabilities instead of Intel assumptions in `Card.cs` and
@@ -185,10 +185,10 @@ the RX and TX-status handlers, `poll`, `check_health`, `healthy`,
    cards or the kernel driver.
 4. **Installer message (done).** `install.ps1` refuses unsupported cards with
    the same classification as `report.ps1`: every detected wireless card, its
-   PCI/USB ID, why nekodrop does not run on it, an upstream `winawdl` pointer
+   PCI/USB ID, why anything-share does not run on it, an upstream `winawdl` pointer
    for an RTL8852CE (`10EC:C852`), and `installer/report.ps1` guidance, in pure
    ASCII for Inno Setup's error box, checked offline by `install.ps1 -SelfTest`.
-5. **Built-in RTL8852CE (done, awaiting real-hardware confirmation inside nekodrop).**
+5. **Built-in RTL8852CE (done, awaiting real-hardware confirmation inside anything-share).**
    `regproxy.c` selects the largest memory BAR (`>= 8 KiB`), `winawdl_regproxy.inf`
    adds generic `PCI\VEN_10EC&DEV_C852`, `build-radio-rtl.ps1` builds and tests
    winawdl/devourer's `nekodrop-radio-rtl.exe`, `CardCatalog.cs` activates

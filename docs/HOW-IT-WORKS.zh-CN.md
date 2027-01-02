@@ -5,22 +5,22 @@
 ## 工作原理
 
 ```
- nekodrop.exe（Rust + GPUI，用户会话）──JSON 管道──► NekoDropService（nekodrop-engine.exe，SYSTEM）
-   │  nekodrop-engine.exe（统一 Rust 协议引擎）         │ 接管 / 归还网卡（Job 绑定防残留）
+ anything-share.exe（Rust + GPUI，用户会话）──JSON 管道──► AnythingShareService（anything-share-engine.exe，SYSTEM）
+   │  anything-share-engine.exe（统一 Rust 协议引擎）         │ 接管 / 归还网卡（Job 绑定防残留）
    │    AirDrop · OPPO · 小米 · Quick Share · LocalSend  │ Wi-Fi 管理、看门狗
-   │  nekodrop-huaweishare.exe（独立进程，GPL-3.0）      │
-   │  nekodrop-plugin-host.exe（AppContainer 沙箱）      ▼
+   │  anything-share-huaweishare.exe（独立进程，GPL-3.0）      │
+   │  anything-share-plugin-host.exe（AppContainer 沙箱）      ▼
    └── awdl0（Wintun 8 MiB，IPv6）◄── awdld（AWDL，OWL）◄─SHM/管道─ nekodrop-radio（用户态驱动）
                                                           ├ MAC 0：AWDL，信道 6/44/149
-     “nekodrop” TAP 网卡 ◄── 以太网桥接 ◄─────────────────┤ MAC 1：站点模式，连你的路由器
+     “anything-share” TAP 网卡 ◄── 以太网桥接 ◄─────────────────┤ MAC 1：站点模式，连你的路由器
      （Windows 上网用）                                   └ UMDF 寄存器代理 / WinUSB → 无线网卡
 ```
 
 1. **寄存器代理 / WinUSB**：PCIe / CNVi 网卡由极小的 UMDF 驱动（`driver/regproxy`）代替厂商驱动绑定，只负责把寄存器和中断映射给单个用户态进程，我们自己的代码不在内核里运行；受支持的 USB 网卡走 WinUSB。
 2. **用户态驱动**：Intel 网卡用的 `nekodrop-radio`（`iwxradio/`）是 OpenBSD/itlwm `iwx` 驱动的用户态移植，通过用户态 DMA（8 KiB 接收缓冲 + 与 `awdld` 的 4+4 MiB 无锁共享内存环）按需加载固件，并同时运行 AWDL 监听与 Wi-Fi 站点两个 MAC（WPA2 四次握手、密钥交给固件、速率控制）。MediaTek（`mtradio/`、`mtkradio/`）和 Realtek（`devourer`、`rtw89radio/`）无线电后端为各自芯片做同样的事，Wi-Fi 站点代码共用。
 3. **AWDL**：`awdld`（OWL，Open Wireless Link）通过共享内存 / radio 管道实现苹果 AWDL 协议，把链路暴露为 IPv6 网卡 `awdl0`（8 MiB Wintun 环、`ev_win.c` 公平轮询、TCP GRO，支持高吞吐 HE80 + MTU 1500）。
-4. **Rust 协议引擎**：`nekodrop-engine.exe` 按启动参数以独立进程运行各协议。AirDrop 引擎（`nekodrop-airdrop`）在 `awdl0` 上完成 mDNS 发现（含 macOS IPv6 应答）、`8771` 端口 HTTPS（备用段 `8772-8779`、`18771-18779`、`28771-28779`）、流式 DVZip→CPIO 解包与异步落盘、目标证书绑定防误发（[#507](../../../pull/507)）以及 BLE 唤醒；其余局域网协议（OPPO 互传、小米互传、Quick Share、LocalSend）同样按需启动、关闭即释放；华为分享因 GPL-3.0 独立编译为 `nekodrop-huaweishare.exe`。
-5. **上网**：并发模式下，站点 MAC 收发的以太网帧桥接到“nekodrop” TAP 网卡，Windows 把它当成有线网卡并通过 DHCP 获取地址。
+4. **Rust 协议引擎**：`anything-share-engine.exe` 按启动参数以独立进程运行各协议。AirDrop 引擎（`anything-share-airdrop`）在 `awdl0` 上完成 mDNS 发现（含 macOS IPv6 应答）、`8771` 端口 HTTPS（备用段 `8772-8779`、`18771-18779`、`28771-28779`）、流式 DVZip→CPIO 解包与异步落盘、目标证书绑定防误发（[#507](../../../pull/507)）以及 BLE 唤醒；其余局域网协议（OPPO 互传、小米互传、Quick Share、LocalSend）同样按需启动、关闭即释放；华为分享因 GPL-3.0 独立编译为 `anything-share-huaweishare.exe`。
+5. **上网**：并发模式下，站点 MAC 收发的以太网帧桥接到“anything-share” TAP 网卡，Windows 把它当成有线网卡并通过 DHCP 获取地址。
 
 更多设计细节：[全景架构](ARCHITECTURE.zh-CN.md) · [客户端与服务](CLIENT.md) · [底层驱动设计笔记](DESIGN.md) · [传输速度测试方法（英文）](TESTING.md)。
 
@@ -51,9 +51,9 @@
 
 ```powershell
 git clone https://github.com/zheznanohana/nekodrop.git
-cd nekodrop
+cd anything-share
 .\scripts\fetch-deps.ps1        # 下载 winawdl、devourer、固件清单、MinGW、WDK NuGet 到 third_party\
-.\scripts\build-installer.ps1   # 全部构建（默认 Rust + GPUI）→ build\nekodrop-<version>-setup.exe
+.\scripts\build-installer.ps1   # 全部构建（默认 Rust + GPUI）→ build\anything-share-<version>-setup.exe
 .\scripts\build-radio.ps1       # 只构建 Intel 用户态驱动并跑离线自检
 .\scripts\build-radio-rtl.ps1   # 只构建 Realtek radio（devourer）并跑离线单测
 ```
@@ -64,18 +64,18 @@ cd nekodrop
 cargo build --manifest-path rust/Cargo.toml --workspace --bins --locked
 ```
 
-AWDL 守护进程与 Apple ID 登录辅助程序从上游源码编译，编译前会自动打上 nekodrop 的补丁（`scripts/patch-awdl.py`、`scripts/patch-appleid.py`）。如果不经过 `patch-awdl.py` 直接编 winawdl，`awdld` 缺少 `-H`/`-M`，服务会关闭高吞吐模式并在日志里记 `awdld does not take -H/-M`（[#142](../../../issues/142)）。
+AWDL 守护进程与 Apple ID 登录辅助程序从上游源码编译，编译前会自动打上 anything-share 的补丁（`scripts/patch-awdl.py`、`scripts/patch-appleid.py`）。如果不经过 `patch-awdl.py` 直接编 winawdl，`awdld` 缺少 `-H`/`-M`，服务会关闭高吞吐模式并在日志里记 `awdld does not take -H/-M`（[#142](../../../issues/142)）。
 
 `awdld` 接受 `-a <mac>`：服务用本机的 MachineGuid、系统卷序列号和开机时间派生出一个地址传给它。同一次 Windows 开机内地址不变，避免对端邻居表和 mDNS 缓存失效；重启后会更换，避免空口长期跟踪（[#168](../../../pull/168)）。
 
 | 目录 | 内容 |
 |---|---|
-| `rust/crates/nekodrop-gpui/` | 桌面客户端（Rust + GPUI，`v3.3.4+` 正式版）：主面板、设置、托盘、通知、主题 |
-| `rust/crates/nekodrop-engine/` | 统一多协议 + 服务单二进制入口（调度 AirDrop、OPPO、小米、Quick Share、LocalSend 与系统服务） |
-| `rust/crates/nekodrop-service/` | `NekoDropService`（Rust）：网卡目录、并发/按需接管、Wi-Fi 管理、看门狗 |
-| `rust/crates/nekodrop-airdrop/` | Rust 原生 AirDrop 协议引擎（mDNS、HTTPS、流式解包、目标绑定、BLE） |
-| `rust/crates/nekodrop-mta/`、`nekodrop-xiaomi/`、`nekodrop-quickshare/`、`nekodrop-localsend/`、`nekodrop-huaweishare/` | 五大跨生态协议的 Rust 引擎实现 |
-| `rust/crates/nekodrop-plugin-host/`、`nekodrop-core/`、`nekodrop-transfer/` | AppContainer 沙箱插件宿主、核心路由与共享传输/落盘层 |
+| `rust/crates/anything-share-gpui/` | 桌面客户端（Rust + GPUI，`v3.3.4+` 正式版）：主面板、设置、托盘、通知、主题 |
+| `rust/crates/anything-share-engine/` | 统一多协议 + 服务单二进制入口（调度 AirDrop、OPPO、小米、Quick Share、LocalSend 与系统服务） |
+| `rust/crates/anything-share-service/` | `AnythingShareService`（Rust）：网卡目录、并发/按需接管、Wi-Fi 管理、看门狗 |
+| `rust/crates/anything-share-airdrop/` | Rust 原生 AirDrop 协议引擎（mDNS、HTTPS、流式解包、目标绑定、BLE） |
+| `rust/crates/anything-share-mta/`、`anything-share-xiaomi/`、`anything-share-quickshare/`、`anything-share-localsend/`、`anything-share-huaweishare/` | 五大跨生态协议的 Rust 引擎实现 |
+| `rust/crates/anything-share-plugin-host/`、`anything-share-core/`、`anything-share-transfer/` | AppContainer 沙箱插件宿主、核心路由与共享传输/落盘层 |
 | `iwxradio/`、`mtradio/`、`mtkradio/`、`rtw89radio/`、`radiocommon/` | Intel、MediaTek、Realtek 用户态无线电驱动（C / C++） |
 | `driver/regproxy/`、`driver/winusb/` | UMDF 寄存器代理驱动与 USB 网卡 WinUSB 配置 |
 | `app/shellext/` | Windows 11 右键菜单（MSIX 稀疏包 `IExplorerCommand`） |

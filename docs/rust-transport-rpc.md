@@ -1,6 +1,6 @@
 # Rust transport RPC
 
-Start `nekodrop-cli.exe daemon --events` and read stdout continuously as UTF-8 JSON Lines.
+Start `anything-share-cli.exe daemon --events` and read stdout continuously as UTF-8 JSON Lines.
 Match responses by their top-level `id`. Events may arrive before a response. A transport
 starts only after an explicit request, so inspecting settings never starts discovery.
 Use one owner for each protocol to avoid port conflicts with the desktop client.
@@ -95,7 +95,7 @@ the same certificate and key, or identify a receiver across sessions.
   order on the dispatcher thread so final transfer outcomes are never overtaken by
   disconnect cleanup.
 
-Only the installed `nekodrop-plugin-host.exe` relay may launch third-party modules.
+Only the installed `anything-share-plugin-host.exe` relay may launch third-party modules.
 It resolves the installed manifest and uses the existing Windows AppContainer launcher.
 A missing relay or sandbox failure leaves the module offline.
 
@@ -104,8 +104,8 @@ A missing relay or sandbox failure leaves the module offline.
 Build the debug CLI, LocalSend and sandbox relay, then run the test from the repo root.
 
 ```powershell
-cargo build --locked --manifest-path rust/Cargo.toml -p nekodrop-cli -p nekodrop-localsend
-dotnet build app/NekoDrop.PluginHost
+cargo build --locked --manifest-path rust/Cargo.toml -p anything-share-cli -p anything-share-localsend
+dotnet build app/AnythingShare.PluginHost
 dotnet build app/client
 python scripts/test-rust-transports.py --desktop --localsend
 ```
@@ -120,7 +120,7 @@ multicast discovery. It can run alongside an installed client on 53317.
   Missing CLI: normal startup stops with a repair message. Missing worker:
   that protocol cannot start. Neither path activates a substitute engine.
 - Windows adapters in C# include WPF, QuickShareBluetooth (WinRT BLE/GATT/RFCOMM
-  relay) and nekodrop-plugin-host.exe (AppContainer). Third-party packages must
+  relay) and anything-share-plugin-host.exe (AppContainer). Third-party packages must
   provide an exe entry. The host does not launch Python.
 - MTA v2 scans BLE service data 3333/3334, advertises 8881, negotiates GATT
   service 9999, then uses WSS and HTTPS ZIP on TCP 38771–38779. The C# MtaEngine
@@ -138,7 +138,7 @@ From the repository root, with aiohttp and cryptography installed in a
 test environment only:
 
 ```powershell
-cargo build --locked --manifest-path rust/Cargo.toml -p nekodrop-mta --example mta_interop
+cargo build --locked --manifest-path rust/Cargo.toml -p anything-share-mta --example mta_interop
 python scripts/test-mta-interop.py
 ```
 

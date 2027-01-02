@@ -1,6 +1,6 @@
 # alpha: architecture slimming plan / 架构精简计划
 
-> **Historical note / 历史文档说明**：这是 2026-12 早期（C# WPF 时代）的架构精简记录。自 `v3.3.0` / `v3.3.4` 稳定版起，客户端、服务与六大协议引擎已全面重构为 Rust + GPUI + `nekodrop-engine.exe`，当前最新架构请见 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md) / [ARCHITECTURE.md](ARCHITECTURE.md)。
+> **Historical note / 历史文档说明**：这是 2026-12 早期（C# WPF 时代）的架构精简记录。自 `v3.3.0` / `v3.3.4` 稳定版起，客户端、服务与六大协议引擎已全面重构为 Rust + GPUI + `anything-share-engine.exe`，当前最新架构请见 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md) / [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 Branch `alpha` only. Nothing here ships in stable or preview releases until it
 has been tested on hardware and merged deliberately.
@@ -78,7 +78,7 @@ Supervisor ──> IChipModule (adapter, one per chip family, one shape)
 - **Adapter layer.** Every card-specific branch in `Supervisor` and
   `CardCatalog.BuildRadioLaunch` (12 sites) now asks the chip module. Adding a
   chip quirk means a trait or an `Adapt` rule in one chip module.
-- **Same behaviour, proven.** `NekoDropService --dump-radio-launches` prints
+- **Same behaviour, proven.** `AnythingShareService --dump-radio-launches` prints
   every card's command line over channels, countries, modes and settings
   (67,628 lines). The dump before and after the refactor is byte-identical, and
   `--selftest` pins each chip's traits.

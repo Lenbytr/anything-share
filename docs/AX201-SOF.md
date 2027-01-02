@@ -31,7 +31,7 @@
 
 ## 大文件发送（2026-12-01）
 
-在一台 Windows 11 电脑上，使用 v2.5.3 本地构建、Concurrent 模式、信道 149 / 20 MHz、A-MPDU 开启、HE80 关闭；电脑通过有线网连接，nekodrop 未连接 Wi-Fi。向 iPhone 发送一个 288,557,936 字节（275.19 MiB）的普通文件。一次测试中：
+在一台 Windows 11 电脑上，使用 v2.5.3 本地构建、Concurrent 模式、信道 149 / 20 MHz、A-MPDU 开启、HE80 关闭；电脑通过有线网连接，anything-share 未连接 Wi-Fi。向 iPhone 发送一个 288,557,936 字节（275.19 MiB）的普通文件。一次测试中：
 
 | 阶段 | 时间 |
 |---|---|
@@ -43,7 +43,7 @@
 
 ## 大文件接收（2026-12-01）
 
-使用相同的本地构建、信道 149 / 20 MHz、A-MPDU 开启、HE80 关闭；电脑使用有线网络，nekodrop 未连接 Wi-Fi。iPhone 向电脑发送 VS Code 1.148.0 的 Windows x64 用户安装程序，电脑在 23:30:48.858 开始接收，23:31:28.895 保存完成。收到的文件为 288,557,936 字节（275.19 MiB），与发起时声明的大小一致；耗时约 **40.04 秒**，平均约 **6.87 MiB/s（7.21 MB/s）**。
+使用相同的本地构建、信道 149 / 20 MHz、A-MPDU 开启、HE80 关闭；电脑使用有线网络，anything-share 未连接 Wi-Fi。iPhone 向电脑发送 VS Code 1.148.0 的 Windows x64 用户安装程序，电脑在 23:30:48.858 开始接收，23:31:28.895 保存完成。收到的文件为 288,557,936 字节（275.19 MiB），与发起时声明的大小一致；耗时约 **40.04 秒**，平均约 **6.87 MiB/s（7.21 MB/s）**。
 
 接收文件的 Microsoft 数字签名有效，SHA-256 与该版本[微软官方元数据](https://update.code.visualstudio.com/api/versions/1.148.0/win32-x64-user/stable)一致。没有直接对比发送前的原文件哈希。此方向仅有一次成功的大文件记录，不代表连续传输或长期稳定性已验证。
 
@@ -83,7 +83,7 @@
 ## 改动与验证方法
 
 - Linux 的 [`iwl_so_trans_cfg`](https://github.com/torvalds/linux/blob/v6.6/drivers/net/wireless/intel/iwlwifi/cfg/ax210.c) 为此传输层指定 200 µs LTR 延迟。[`iwl_set_soc_latency`](https://github.com/torvalds/linux/blob/v6.6/drivers/net/wireless/intel/iwlwifi/fw/init.c) 把枚举值 `1` 编入掩码 `0x0c`，因此命令字段应为 `0x04`，而不是 `1 & 0x0c` 得到的零。本次只为上述设备、子系统和射频组合的 v2 命令更正该值。已对照固件命令表；这不等于已证明它就是停发的原因。
-- 使用本次构建的服务和 radio，先保留默认带宽。`NekoDropService.exe --status` 应显示 `AX201 (SoF/HR2)`；服务日志应出现 `SoF/HR2: SOC_CONFIGURATION v2, LTR flags 0x00000004`。如 AWDL 发送队列填满，radio 首次遇到时记录实际信道、带宽、队列占用和回收数；单次队满不等于持续停发。
+- 使用本次构建的服务和 radio，先保留默认带宽。`AnythingShareService.exe --status` 应显示 `AX201 (SoF/HR2)`；服务日志应出现 `SoF/HR2: SOC_CONFIGURATION v2, LTR flags 0x00000004`。如 AWDL 发送队列填满，radio 首次遇到时记录实际信道、带宽、队列占用和回收数；单次队满不等于持续停发。
 
 ### Channel 149: 20 MHz
 

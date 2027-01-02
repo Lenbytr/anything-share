@@ -1,15 +1,15 @@
-# nekodrop modules: reference
+# anything-share modules: reference
 
 This is the reference for the module format, the bridge protocol and the store.
 For a step-by-step guide (中文 / English) start with [MODULE-GUIDE.md](MODULE-GUIDE.md).
 
-中文概要：AirDrop 及其附属组件是核心，其余都是模块。nekodrop 自带的模块和第三方模块用**同一个 `plugin.json` 格式**。第三方模块打包成 `.nekoplugin`（zip + `plugin.json`），以独立进程运行，用下面的 JSON 行协议和 nekodrop 通信；它能做什么由 `permissions` 决定，nekodrop 会强制执行。手把手的教程见 [MODULE-GUIDE.md](MODULE-GUIDE.md)。
+中文概要：AirDrop 及其附属组件是核心，其余都是模块。anything-share 自带的模块和第三方模块用**同一个 `plugin.json` 格式**。第三方模块打包成 `.nekoplugin`（zip + `plugin.json`），以独立进程运行，用下面的 JSON 行协议和 anything-share 通信；它能做什么由 `permissions` 决定，anything-share 会强制执行。手把手的教程见 [MODULE-GUIDE.md](MODULE-GUIDE.md)。
 
 ## Kinds of modules
 
 | | Where it comes from | How it runs |
 |---|---|---|
-| nekodrop's own (Quick Share, Huawei Share, Xiaomi Share, LocalSend, OPPO Share, relay, Clash, Apple ID Plus, themes, device views, drag float window, Finder-style window) | Built into nekodrop, one `plugin.json` each in [`app/client/modules`](../app/client/modules) with `"builtin": true`. The setup installs all their files; **Settings → Plugins** turns them on or off. A new install has only AirDrop; an update keeps what was on. | In `nekodrop-engine.exe`, `nekodrop.exe`, or as nekodrop's own workers |
+| anything-share's own (Quick Share, Huawei Share, Xiaomi Share, LocalSend, OPPO Share, relay, Clash, Apple ID Plus, themes, device views, drag float window, Finder-style window) | Built into anything-share, one `plugin.json` each in [`app/client/modules`](../app/client/modules) with `"builtin": true`. The setup installs all their files; **Settings → Plugins** turns them on or off. A new install has only AirDrop; an update keeps what was on. | In `anything-share-engine.exe`, `anything-share.exe`, or as anything-share's own workers |
 | Third-party | A `.nekoplugin`: from **Settings → Store** (the reviewed official store, or a source the user added), from a file, or by double-clicking it | Its own process, on the bridge protocol below, limited to its permissions |
 
 Categories: `ui` Interface, `protocol` Protocols, `account` Accounts,
@@ -58,26 +58,26 @@ complete module that needs no network: start from it.
 | Field | Rules |
 |---|---|
 | `api` | `2` or `3` for this format (`3` requires `"minNekodrop": "3.0.0"` or later and adds `"kind": "integration"`, `capabilities`, and `service-state` / `send-urls` / `network-events`). Left out means `1`, the format of 2.7.5-beta-1: such a module may still send and receive files but has no calls and no permission checks beyond that. The store accepts only api 2 or 3. |
-| `id` | 3–64 characters of `a-z 0-9 . -`, reverse-DNS style. The install folder is named after it. `org.nekodrop.` is reserved for nekodrop's own modules (`org.nekodrop.sample.` excepted). |
+| `id` | 3–64 characters of `a-z 0-9 . -`, reverse-DNS style. The install folder is named after it. `org.nekodrop.` is reserved for anything-share's own modules (`org.nekodrop.sample.` excepted). |
 | `name`, `description` | A string, or texts by language (`en`, `zh`, `zh-Hant`, `ja`, `ko`, `fr`, `es`). English is the fallback. |
-| `version`, `minNekodrop` | `1.2` to `1.2.3.4`. A module is not loaded by an older nekodrop. |
-| `kind` | `transport` (a share protocol), or `integration` on `api` 3+. nekodrop's own modules may also be `ui` or `account`. |
+| `version`, `minNekodrop` | `1.2` to `1.2.3.4`. A module is not loaded by an older anything-share. |
+| `kind` | `transport` (a share protocol), or `integration` on `api` 3+. anything-share's own modules may also be `ui` or `account`. |
 | `category` | One of the categories above; `protocol` when left out. |
 | `entry.type` | Only `exe` is accepted. Set `entry.program` to an executable inside the package. There is no interpreter fallback. |
-| `entry.args` | Extra arguments, placed before nekodrop's own. |
-| `permissions` | What the module may do through nekodrop (below). Shown to the user, in plain words, before installing. Unknown names are refused. |
+| `entry.args` | Extra arguments, placed before anything-share's own. |
+| `permissions` | What the module may do through anything-share (below). Shown to the user, in plain words, before installing. Unknown names are refused. |
 | `firewall` | Up to 8 `tcp:` / `udp:` ports or ranges, 1024–65535; needs `lan`. For an `.exe` module the store adds inbound rules for that program, local subnet only, and removes them on uninstall. |
-| `settings` | Up to 20 options nekodrop shows in Settings (below). |
+| `settings` | Up to 20 options anything-share shows in Settings (below). |
 | `requires` | Ids of modules it needs (reserved). |
 
-Only nekodrop's own manifests may use `"builtin": true`, `"module"` (its name
+Only anything-share's own manifests may use `"builtin": true`, `"module"` (its name
 in `modules.json`), `"files"` (its top-level names in the install folder),
-`"@key"` texts (a nekodrop UI string) and leave out `entry`.
+`"@key"` texts (a anything-share UI string) and leave out `entry`.
 
 Build the native sample from the repository root before packaging:
 
 ```powershell
-cargo build --locked --manifest-path rust/Cargo.toml -p nekodrop-transfer --example folder-drop
+cargo build --locked --manifest-path rust/Cargo.toml -p anything-share-transfer --example folder-drop
 Copy-Item rust/target/debug/examples/folder-drop.exe docs/plugins/folder-drop/ -Force
 ```
 
@@ -90,11 +90,11 @@ Copy-Item rust/target/debug/examples/folder-drop.exe docs/plugins/folder-drop/ -
 | `receive-files` | ask to deliver files (events `asked`, `incoming`, `stored`, `lost`) | those events are dropped |
 | `notify` | call `notify`: a Windows notification under its name (at most one per 3 s) | the call is refused |
 | `open-url` | call `open_url`: an `http`/`https` link, opened only after the user agrees each time | the call is refused |
-| `clipboard` | call `clipboard`: put text on the clipboard; nekodrop tells the user it did | the call is refused |
+| `clipboard` | call `clipboard`: put text on the clipboard; anything-share tells the user it did | the call is refused |
 | `clipboard-read` | call `read_clipboard`: get the text on the clipboard (at most once a second; what a password manager marks as private is refused) | the call is refused |
 | `dialog` | call `show_dialog`: a window with its text, up to three buttons and at most one text box ([below](#dialogs)) | the call is refused |
 | `internet` | reach the internet (the sandbox's `internetClient` capability) | only the local network, if any |
-| `bluetooth` | use Bluetooth through nekodrop, as its own protocols do: BLE scans and advertisements, GATT as client and server, RFCOMM both ways ([below](#bluetooth)) | the calls are refused |
+| `bluetooth` | use Bluetooth through anything-share, as its own protocols do: BLE scans and advertisements, GATT as client and server, RFCOMM both ways ([below](#bluetooth)) | the calls are refused |
 | `wifi` | use Windows' Wi-Fi API, `Windows.Devices.WiFi`: list, join and leave networks (the sandbox's `wiFiControl` capability) | Windows refuses access |
 | `local-apps` | connect to programs on this PC over `127.0.0.1` | loopback is closed |
 | `service-state` | receive sanitized radio/service state updates (`api` 3) | no `service_state` messages |
@@ -103,7 +103,7 @@ Copy-Item rust/target/debug/examples/folder-drop.exe docs/plugins/folder-drop/ -
 | `ui-bar` | call `set_bar`: show a compact status and quick-action bar in the main panel (`api` 3, [below](#interactive-bar-and-menus)) | the call is refused |
 | `ui-menu` | call `set_menu`: add items to the tray menu (up to 3) and its own device right-click menus (up to 4) (`api` 3, [below](#interactive-bar-and-menus)) | the call is refused |
 
-`clipboard-read`, `bluetooth`, `wifi` and `local-apps` need nekodrop 2.8.0: set
+`clipboard-read`, `bluetooth`, `wifi` and `local-apps` need anything-share 2.8.0: set
 `"minNekodrop": "2.8.0"`; `dialog` needs 2.8.6. Older versions refuse a manifest
 that names them.
 
@@ -116,7 +116,7 @@ Plugins**; the module then restarts. Expect a call to come back with
 
 Every third-party module runs in its own Windows **AppContainer**, the sandbox
 UWP apps use, so permissions hold for the whole program, not only for what it
-asks nekodrop to do:
+asks anything-share to do:
 
 * **Files**: it can read its own package (Setup makes the
   install folder readable to AppContainers) and write only its `--data` folder,
@@ -137,9 +137,9 @@ asks nekodrop to do:
   older version need installing once more. With `internet` the rule is not needed;
   if the user turns `internet` off, such a module keeps only private networks.
 * **Bluetooth**: Windows refuses BLE scans, advertisements and RFCOMM servers to
-  this kind of sandbox, so nekodrop runs them for the module.
+  this kind of sandbox, so anything-share runs them for the module.
 * **Lifetime**: it runs in a job object that ends it and every process it started
-  when nekodrop stops it or exits.
+  when anything-share stops it or exits.
 
 If the sandbox cannot be made, the module does not start (the log says why);
 there is no fallback without it. Uninstalling removes the container profile;
@@ -163,8 +163,8 @@ the `--data` folder stays.
 `hint` optional (both a string or texts by language). `default` must fit the
 type and range; without it: `false`, `min` or 0, the first option, or `""`.
 `text` and `secret` take `maxLength` (1–2000, default 200); a `folder` is at
-most 260 characters. nekodrop keeps the values per user in
-`%LocalAppData%\nekodrop\module-settings\<id>.json`, one file per module, and
+most 260 characters. anything-share keeps the values per user in
+`%LocalAppData%\anything-share\module-settings\<id>.json`, one file per module, and
 sends them in `config` when the module starts; a change restarts the module.
 A `secret` (a password or token) shows as a password box and is stored
 encrypted for the Windows user (DPAPI); the module gets it in plain text in
@@ -172,7 +172,7 @@ encrypted for the Windows user (DPAPI); the module gets it in plain text in
 
 ## The bridge protocol
 
-nekodrop starts the entry with:
+anything-share starts the entry with:
 
 ```
 --address <this PC's LAN IPv4> --name <device name> --folder <save folder> --prefix <subnet prefix length> --data <the module's own folder>
@@ -180,23 +180,23 @@ nekodrop starts the entry with:
 
 and restarts it when any of those or the module's settings change. It runs only
 while the module is on and the PC has a LAN address. One JSON object per line,
-UTF-8. `--data` is `%LocalAppData%\nekodrop\plugins\<id>`, kept across updates and deleted on uninstall.
+UTF-8. `--data` is `%LocalAppData%\anything-share\plugins\<id>`, kept across updates and deleted on uninstall.
 
 ### Staying discoverable
 
-The module runs in the background the whole time, also with every nekodrop window
+The module runs in the background the whole time, also with every anything-share window
 closed. `look` turns off about 90 seconds after the last panel closes; it is about
 finding *other* devices. Start what makes *this PC* visible (mDNS, a UDP broadcast,
 `ble_advertise`, your listening port) when the module starts, and keep it on whatever
-`look` says. Otherwise phones find the PC only while a panel is open. nekodrop pauses
+`look` says. Otherwise phones find the PC only while a panel is open. anything-share pauses
 `ble_advertise` during an AirDrop transfer and then resumes it.
 
-When someone wants to send, emit `asked` (needs `receive-files`): nekodrop shows its
+When someone wants to send, emit `asked` (needs `receive-files`): anything-share shows its
 own notification with Accept and Decline, and the choice comes back as `answer`.
 Modules get no "Always accept", because a sender's name can be faked. `notify` and
 `show_dialog` do not show this notification.
 
-**nekodrop → module (stdin)**
+**anything-share → module (stdin)**
 
 | `do` | Fields | Meaning |
 |---|---|---|
@@ -208,23 +208,23 @@ Modules get no "Always accept", because a sender's name can be faked. `notify` a
 | `reply` | `seq`, `ok`, `error`, `text`, `button` | The answer to one of your calls (`text`: from `read_clipboard` and `show_dialog`; `button`: from `show_dialog`). |
 | `ble` | `address`, `addressType`, `rssi`, `name`, `services`, `manufacturer`, `serviceData` | An advertisement heard while `ble_scan` is on. `manufacturer` is `{"<company id>": "<hex>"}`, `serviceData` is `{"<uuid>": "<hex>"}` (16-bit UUIDs as 4 hex digits). An unchanged one comes at most twice a second. |
 | `ble_stopped` | `call`, `error` | Windows ended your `ble_scan` or `ble_advertise`, for example because Bluetooth was turned off. Call again later. |
-| `quit` | | Exit. nekodrop kills the process a second later. |
+| `quit` | | Exit. anything-share kills the process a second later. |
 
-**module → nekodrop (stdout): events**
+**module → anything-share (stdout): events**
 
 | `event` | Fields | Meaning | Needs |
 |---|---|---|---|
 | `peer` | `id`, `name`, `model` | A device to show, or an update to one. | `send-files` |
 | `peer_gone` | `id` | The device left. | `send-files` |
 | `send` | `id`, `state` (`sending`, `sent`, `declined`, `cancelled`, `failed`), `done`, `total`, `reason` | Progress and result of a `send`. | `send-files` |
-| `asked` | `id`, `sender`, `model`, `files` (`[{name, type}]`), `total`, `waits` | Someone wants to send: nekodrop asks the user. | `receive-files` |
+| `asked` | `id`, `sender`, `model`, `files` (`[{name, type}]`), `total`, `waits` | Someone wants to send: anything-share asks the user. | `receive-files` |
 | `incoming` | `id`, `done`, `total` | Receive progress in bytes. | `receive-files` |
 | `stored` | `id`, `names` | Done: these files are in the save folder you were given. | `receive-files` |
 | `lost` | `id`, `reason` | The receive ended without files (`declined`, `cancelled`, or a message). | `receive-files` |
 
-**module → nekodrop (stdout): calls**
+**module → anything-share (stdout): calls**
 
-`{"call": "<name>", "seq": <number>, …}`; nekodrop answers with
+`{"call": "<name>", "seq": <number>, …}`; anything-share answers with
 `{"do": "reply", "seq": <number>, "ok": true}` or `"ok": false, "error": "…"`.
 
 | `call` | Fields | Needs |
@@ -241,13 +241,13 @@ Modules get no "Always accept", because a sender's name can be faked. `notify` a
 When Windows cannot show a notification, `notify` is answered with `"ok": false` and
 `"error": "not shown: …"` with the reason, for example that notifications are turned off in
 Windows Settings. For `asked`, the reason is in engine.log (search `notification:`), and the
-request still waits in nekodrop's window.
+request still waits in anything-share's window.
 
-Write logs to stderr: they go to nekodrop's log, prefixed with the module id.
+Write logs to stderr: they go to anything-share's log, prefixed with the module id.
 
 ### Dialogs
 
-Needs `dialog` and nekodrop 2.8.6. nekodrop draws the window, in the user's theme,
+Needs `dialog` and anything-share 2.8.6. anything-share draws the window, in the user's theme,
 with the module's name on top.
 
 ```json
@@ -285,7 +285,7 @@ Passing a null page unmounts it.
 
 ### Interactive bar and menus
 
-Needs `"api": 3` with `ui-bar` and/or `ui-menu` (optional permissions the user can turn off in **Settings → Plugins**). nekodrop draws every element in the user's theme and clears them automatically when the module stops.
+Needs `"api": 3` with `ui-bar` and/or `ui-menu` (optional permissions the user can turn off in **Settings → Plugins**). anything-share draws every element in the user's theme and clears them automatically when the module stops.
 
 ```json
 {"call": "set_bar", "seq": 8, "visible": true, "text": "Not signed in", "tone": "warn",
@@ -295,7 +295,7 @@ Needs `"api": 3` with `ui-bar` and/or `ui-menu` (optional permissions the user c
  "peer": [{"id": "info", "label": "Node details"}]}
 ```
 
-When the user clicks a bar button, a tray menu item, or a device context-menu item on one of the module's own peers, nekodrop sends `ui_action` on stdin:
+When the user clicks a bar button, a tray menu item, or a device context-menu item on one of the module's own peers, anything-share sends `ui_action` on stdin:
 
 ```json
 {"do": "ui_action", "source": "bar", "id": "login"}
@@ -308,9 +308,9 @@ When the user clicks a bar button, a tray menu item, or a device context-menu it
 
 ### Bluetooth
 
-Needs `bluetooth` and nekodrop 2.8.0. Bytes are hex. A UUID is 4 hex digits
-(`fe2c`) or the full form; nekodrop answers with the full form. `conn` and
-`server` are numbers nekodrop gives out; they end with the module's process. A
+Needs `bluetooth` and anything-share 2.8.0. Bytes are hex. A UUID is 4 hex digits
+(`fe2c`) or the full form; anything-share answers with the full form. `conn` and
+`server` are numbers anything-share gives out; they end with the module's process. A
 module with this permission also runs while the PC has no network; `--address`
 is then empty.
 
@@ -349,9 +349,9 @@ scans and advertisements pause by themselves and then go on; connections stay.
 Apple's notification service (ANCS) is left out of `gatt_connect`: it would hand
 the module every notification of a paired iPhone.
 
-What nekodrop does to keep modules apart:
+What anything-share does to keep modules apart:
 
-* Ids you send are yours alone: nekodrop prefixes them (`plugin:<id>:…` for
+* Ids you send are yours alone: anything-share prefixes them (`plugin:<id>:…` for
   devices, `pluginreq:<id>:…` for requests) and takes the prefix off again in
   its commands, so a module never sees or affects another protocol's devices.
 * Only the events above pass, and only with their permission; anything else
@@ -362,7 +362,7 @@ What nekodrop does to keep modules apart:
 
 ## Installing, removing, trust
 
-* Before installing, nekodrop shows the module's name, version, publisher,
+* Before installing, anything-share shows the module's name, version, publisher,
   program, ports, permissions and SHA-256, and whether it was reviewed, then
   asks for administrator rights (UAC). The elevated step copies the file first,
   checks it against the SHA-256 the user saw, unpacks it only inside
@@ -370,7 +370,7 @@ What nekodrop does to keep modules apart:
 * Installing from a file has no review step: any valid module installs once the
   user agrees, marked **not reviewed**. Permissions apply to every module.
 * The same id installed again is compared by version (`1.0` and `1.0.0` are the
-  same): nekodrop asks to update, to install the same version again, or to
+  same): anything-share asks to update, to install the same version again, or to
   replace a newer version with an older one. Newly asked permissions are listed.
 * **Settings → Plugins** shows newer versions from the store and updates one or
   all modules with one question and one UAC prompt. An update is offered only
@@ -382,17 +382,17 @@ What nekodrop does to keep modules apart:
 * Uninstalling deletes the folder, the firewall rules, the module's settings and
   `--data`. Received files stay.
   Turning a module off only stops it, without administrator rights.
-* nekodrop restarts after an install, update or uninstall. It keeps the radio.
+* anything-share restarts after an install, update or uninstall. It keeps the radio.
 
 ## The online store
 
 **Settings → Store** lists:
 
-1. **The official store**: the [`nekodrop-store`](https://github.com/zheznanohana/nekodrop-store)
+1. **The official store**: the [`anything-share-store`](https://github.com/zheznanohana/nekodrop-store)
    repository. A module gets there only through a pull request the maintainer
    reviews and merges; CI then builds the package, pins its SHA-256 and signs
-   `index.json`. nekodrop checks that signature (ECDSA P-256; two keys are
-   built into nekodrop, the one CI signs with and an offline backup, so the
+   `index.json`. anything-share checks that signature (ECDSA P-256; two keys are
+   built into anything-share, the one CI signs with and an offline backup, so the
    signing key can be replaced without stranding older clients), so a mirror can
    serve the bytes but cannot change the list.
    Entries are marked **reviewed**.
@@ -431,7 +431,7 @@ What nekodrop does to keep modules apart:
 }
 ```
 
-nekodrop downloads the package (GitHub first, then the updater's mirrors),
+anything-share downloads the package (GitHub first, then the updater's mirrors),
 checks size and SHA-256, and installs it only if the `plugin.json` inside has
 the listed id and version.
 
@@ -445,7 +445,7 @@ later kind of entry does not break older versions.
 ### Getting a module into the official store
 
 1. **A pull request with the source**: add `plugins/<id>/` (the module folder)
-   to `nekodrop-store`.
+   to `anything-share-store`.
 2. **A pull request with a mapping**: keep the module in your own repository
    and add `mappings/<id>.json` (`{"repo": "owner/name", "tag": "v1.0.0",
    "asset": "<file>.nekoplugin", "sha256": "…"}`). Each new version is a new
@@ -459,10 +459,10 @@ In every case the maintainer reviews and merges; nothing is listed before that.
 
 ### Getting a theme into the official store
 
-A pull request adding `themes/<id>/` to `nekodrop-store`: `<id>.nekotheme`
+A pull request adding `themes/<id>/` to `anything-share-store`: `<id>.nekotheme`
 (the id from its `theme.json`, which also needs `author`) and a
 `preview.png` / `.jpg` / `.webp` of at most 2 MB. Run
-`nekodrop.exe --validate-theme <id>.nekotheme` first. A theme may contain only
+`anything-share.exe --validate-theme <id>.nekotheme` first. A theme may contain only
 `theme.json`, `styles.xaml`, images in `assets/` and fonts in `fonts/`; the
 store's CI refuses anything else.
 

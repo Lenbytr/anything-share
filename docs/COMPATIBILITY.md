@@ -4,18 +4,18 @@
 
 English · [简体中文](COMPATIBILITY.zh-CN.md) · [Back to README](../README.md) · [Architecture & Driver Roadmap](HARDWARE.md)
 
-nekodrop drives the Wi-Fi chip directly from user mode so Windows can speak Apple's AWDL protocol natively. As nekodrop expands beyond Intel into multi-vendor cards, every card family uses a modular backend behind `CardCatalog` and `radio_backend.h`:
+anything-share drives the Wi-Fi chip directly from user mode so Windows can speak Apple's AWDL protocol natively. As anything-share expands beyond Intel into multi-vendor cards, every card family uses a modular backend behind `CardCatalog` and `radio_backend.h`:
 
 - **Built-in native support (no hidden experimental switches)**: once a card family's backend passes CI build and offline self-tests, it ships built-in so users can install and use it out of the box.
-- **Auto-detection first, manual selection fallback**: nekodrop automatically detects supported PCIe Wi-Fi cards; multi-NIC / unmatched-ID manual selection at install time and in Settings is actively being rolled out.
+- **Auto-detection first, manual selection fallback**: anything-share automatically detects supported PCIe Wi-Fi cards; multi-NIC / unmatched-ID manual selection at install time and in Settings is actively being rolled out.
 - **Honest verification status**: we distinguish **Author-tested**, **User-reported working**, **Built-in (untested)**, and **In development / Planned**.
 
 ## Networking Modes by Capability
 
 | Mode | What it does | Required radio capability |
 |---|---|---|
-| **Wi-Fi + AirDrop together (Concurrent)** | nekodrop runs both your Wi-Fi connection and AWDL on one card. | Backend includes a user-mode Wi-Fi station (`supports_station = true`). |
-| **On-Demand** | Windows' native driver runs Wi-Fi normally; nekodrop takes the card only while sending/receiving AirDrop and hands it right back. | Core AWDL listener/injector only (works for cards without a user-mode Wi-Fi station). |
+| **Wi-Fi + AirDrop together (Concurrent)** | anything-share runs both your Wi-Fi connection and AWDL on one card. | Backend includes a user-mode Wi-Fi station (`supports_station = true`). |
+| **On-Demand** | Windows' native driver runs Wi-Fi normally; anything-share takes the card only while sending/receiving AirDrop and hands it right back. | Core AWDL listener/injector only (works for cards without a user-mode Wi-Fi station). |
 
 ---
 
@@ -36,7 +36,7 @@ nekodrop drives the Wi-Fi chip directly from user mode so Windows can speak Appl
 | Intel `Ma` (other) / `SnJ` | `2729` `2726` | — | — | 🚧 Planned |
 | **Intel Wi-Fi 7 BE200** (`bz`/`gl`) | `272B` | API 100, MLD | Concurrent (experimental) / On demand | Silver · Concurrent support and startup fixes merged; retest cross-channel operation. [#438](../../../pull/438) [#439](../../../pull/439) [#617](../../../issues/617) |
 | Intel Wi-Fi 6E AX211 (Bz, Lunar Lake CNVi) | `A840` (subsystem `009x`) | linux-firmware `bz-b0-gf-a0-100` + PNVM, MLD | Concurrent & On-Demand | 🧪 Experimental, since v2.8.7 ([#383](../../../issues/383)) |
-| **Intel Wi-Fi 7 BE201** (`bz`, CNVi) | `A840`; `7740` (subsystems `00E0` `00E4` `00E8` `00EC`) | linux-firmware `bz-b0-fm-c0-c107` (PNVM embedded), MLD | Concurrent (experimental) & On-Demand | 🧪 **Built-in, experimental; AirDrop works both ways with an iPhone and a Mac on one tested `A840` PC** (On one `A840/00E48086` PC with c107 TX A-MPDU enabled by default, On-Demand TX reached 31.5 MiB/s to an iPhone Duo (HE80) and 15.9 MiB/s to a 2014 iMac (automatic VHT80 fallback). Cross-channel Concurrent (AP 36, AWDL 149) measured 12–15.2 MiB/s TX and 10.2–19.1 MiB/s RX. Mixed WPA2/WPA3 kept Internet access during transfer (Windows GCMP-256, nekodrop CCMP-128 with the shared password). A reconnect restarts the firmware with about 13 to 25 s without Wi-Fi or AirDrop; [BE200.md](BE200.md)). The `7740` FM subsystems (#347) use the same firmware with Phase 1 launch arguments (no `--aggregate`) pending hardware tests. A BE211 on either ID (WH radio) needs other firmware and is refused |
+| **Intel Wi-Fi 7 BE201** (`bz`, CNVi) | `A840`; `7740` (subsystems `00E0` `00E4` `00E8` `00EC`) | linux-firmware `bz-b0-fm-c0-c107` (PNVM embedded), MLD | Concurrent (experimental) & On-Demand | 🧪 **Built-in, experimental; AirDrop works both ways with an iPhone and a Mac on one tested `A840` PC** (On one `A840/00E48086` PC with c107 TX A-MPDU enabled by default, On-Demand TX reached 31.5 MiB/s to an iPhone Duo (HE80) and 15.9 MiB/s to a 2014 iMac (automatic VHT80 fallback). Cross-channel Concurrent (AP 36, AWDL 149) measured 12–15.2 MiB/s TX and 10.2–19.1 MiB/s RX. Mixed WPA2/WPA3 kept Internet access during transfer (Windows GCMP-256, anything-share CCMP-128 with the shared password). A reconnect restarts the firmware with about 13 to 25 s without Wi-Fi or AirDrop; [BE200.md](BE200.md)). The `7740` FM subsystems (#347) use the same firmware with Phase 1 launch arguments (no `--aggregate`) pending hardware tests. A BE211 on either ID (WH radio) needs other firmware and is refused |
 | **Intel Wi-Fi 7 BE211** (`sc`, Panther Lake CNVi) | `E440` | linux-firmware `sc-a0-wh-b0-c102` (PNVM embedded), MLD | Concurrent (experimental) & On-Demand | 🧪 **Built-in, experimental** ([#477](../../../pull/477)). Measured with an iPhone 16 Pro: sending peaks at 24.6 MB/s and holds 18 MB/s or more (A-MPDU on the MLD path, VHT80, one stream), receiving 23.8 MB/s |
 | Intel Wi-Fi 6E AX211 (Panther Lake CNVi) | `E440` (subsystem `0094`) | linux-firmware `sc-a0-gf-a0-100`, MLD | Concurrent & On-Demand | 🧪 Experimental |
 | Intel AC 9560 (`A370`) | `A370` | `iwmradio` | Concurrent (experimental) & On-Demand | Platinum · A370 only. On v3.7.3 at router channel 149, concurrent mode moved the same 1.28 GB file both ways (iPad→PC 34.8 MiB/s, PC→iPad 21.8 MiB/s) with Wi‑Fi connected throughout (12–13 ms ping); switching back restored Wi‑Fi in ~21 s with working Internet (90 s idle on-demand hand-back rejoined in ~15 s). v3.8.1 Preview adds cross-channel operation, tested both ways with a 628 MB file on Wi-Fi channel 40 and AirDrop channel 44. [#809](../../../pull/809) [#815](../../../pull/815) |

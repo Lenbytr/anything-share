@@ -9,7 +9,7 @@
 - iPhone 只有在 AirDrop 设为 **所有人（10 分钟）** 时才能看到这台电脑；
 - 开了 **仅限联系人** 的 iPhone 看不到这台电脑，也不接收你发的文件。
 
-苹果设备判断“是不是联系人”，靠的是一张由 Apple 签发的 AirDrop 证书。Mac 登录 Apple ID 后就有这张证书。nekodrop 可以帮这台电脑也拿到一张，**让它像你的 Mac 一样**：
+苹果设备判断“是不是联系人”，靠的是一张由 Apple 签发的 AirDrop 证书。Mac 登录 Apple ID 后就有这张证书。anything-share 可以帮这台电脑也拿到一张，**让它像你的 Mac 一样**：
 
 - 在你自己的 iPhone 上，电脑像你的 Mac 一样出现；
 - 对方 iPhone 开了「仅限联系人」时，只要它的通讯录里有你 Apple ID 的邮箱或手机号，也能看到这台电脑。
@@ -28,7 +28,7 @@
 
 点 **用 Apple ID 登录…**，输入 Apple ID（邮箱或手机号）和密码，再输入发到你苹果设备或手机上的 6 位验证码。
 
-- nekodrop 会像 Mac 一样向 Apple 申请 AirDrop 证书，之后自动续期，并读取你的 iCloud 通讯录。
+- anything-share 会像 Mac 一样向 Apple 申请 AirDrop 证书，之后自动续期，并读取你的 iCloud 通讯录。
 - 登录完成后，也可以再点 **导入通讯录（.vcf）…** 补充或更新联系人列表。
 - **第一次登录**会从 Apple 下载 iCloud for Windows 的一个组件（约 160 MB，只下载一次，不会安装 iCloud），需要几分钟。
 - **密码只用一次、不保存**；登录会话用 Windows 加密保存在本机。Apple ID 和密码只发给 Apple。

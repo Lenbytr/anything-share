@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="../../app/assets/nekodrop.png" width="128" alt="nekodrop">
+  <img src="../../app/assets/anything-share-light.png" width="128" alt="anything-share">
 </p>
 
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../app/assets/wordmark-dark.svg">
-    <img src="../../app/assets/wordmark.svg" width="320" alt="nekodrop">
+    <img src="../../app/assets/wordmark.svg" width="320" alt="anything-share">
   </picture>
 </h1>
 
@@ -33,7 +33,7 @@
   <img alt="license" src="https://img.shields.io/badge/license-GPL--2.0-0d9488?style=flat&labelColor=18181b&logo=gnu&logoColor=white">
   <br>
   <a href="https://github.com/Lenbytr/anything-share/issues"><img alt="Issues" src="https://img.shields.io/badge/Issues-GitHub-6366f1?style=flat&labelColor=18181b"></a>
-  <a href="https://olud.ai/project/zheznanohana-nekodrop.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-nekodrop" height="20"></a>
+  <a href="https://olud.ai/project/zheznanohana-anything-share.html" target="_blank" rel="noopener noreferrer"><img alt="olud.ai" src="https://olud.ai/badge.php?tool=zheznanohana-anything-share" height="20"></a>
   <a href="https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md"><img alt="Privacy" src="https://img.shields.io/badge/Privacy-Local--first-6366f1?style=flat&labelColor=18181b"></a>
   <a href="https://ironbee.ai/?utm_source=github&amp;utm_medium=badge&amp;utm_campaign=opensource&amp;utm_content=zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer"><img alt="Sponsored by IronBee" src="https://console.ironbee.ai/badges/sponsored-by-ironbee.svg" height="20"></a>
 </p>
@@ -42,13 +42,13 @@
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift Weekly" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/weekly?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift Weekly" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://trendshift.io/repositories/374013?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-374013" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23&amp;theme=dark"/>
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fnekodrop | Trendshift" width="250" height="55"/>
+      <img src="https://trendshift.io/api/badge/trendshift/repositories/374013/daily?language=C%23" alt="zheznanohana%2Fanything-share | Trendshift" width="250" height="55"/>
     </picture>
   </a>
   <a href="https://upstar.dev/r/zheznanohana/nekodrop" target="_blank" rel="noopener noreferrer">
@@ -78,7 +78,7 @@
 |---|---|---|---|
 | **Apple AirDrop** (AWDL natif) | iPhone · iPad · Mac | ✅ Natif | Apparaît directement dans la feuille AirDrop d'Apple ; jusqu'à **74,6 Mo/s** ; prend en charge **Contacts uniquement** (connexion Apple ID ou import de certificat Mac) et iOS / iPadOS 26.x |
 | **OPPO Share** (expérimental) | OPPO · OnePlus · realme | ✅ Natif | Découverte radar BLE et transferts LAN rapides bidirectionnels sur le même Wi-Fi, plus scanner BLE de diagnostic anonymisé (opt-in) |
-| **Xiaomi Share** (HyperOS / MIUI, expérimental) | Xiaomi, Redmi, HyperOS / MIUI | ✅ Intégré | Connectez-vous une seule fois par QR à un compte Xiaomi dans NekoDrop ou choisissez **Tout le monde (sans connexion)** dans le mode Xiaomi Share. Lyra / mDNS natif permet ensuite l’envoi et la réception entre PC et téléphone sur le même LAN, sans QR par transfert, ADB ni Xiaomi PC Manager. Testé sur matériel : PC → téléphone avec Xiaomi 12S Ultra et 17 Pro Max ; téléphone → PC avec Xiaomi 12S Ultra et 17 Pro Max. La réception par QR reste disponible pour les appareils anciens |
+| **Xiaomi Share** (HyperOS / MIUI, expérimental) | Xiaomi, Redmi, HyperOS / MIUI | ✅ Intégré | Connectez-vous une seule fois par QR à un compte Xiaomi dans AnythingShare ou choisissez **Tout le monde (sans connexion)** dans le mode Xiaomi Share. Lyra / mDNS natif permet ensuite l’envoi et la réception entre PC et téléphone sur le même LAN, sans QR par transfert, ADB ni Xiaomi PC Manager. Testé sur matériel : PC → téléphone avec Xiaomi 12S Ultra et 17 Pro Max ; téléphone → PC avec Xiaomi 12S Ultra et 17 Pro Max. La réception par QR reste disponible pour les appareils anciens |
 | **Google Quick Share** (expérimental) | Pixel · Samsung · autres Android avec Quick Share intégré | ✅ Natif | Bidirectionnel sur le même LAN ; vérifiez le code sur les deux appareils avant d'accepter. Réglez la visibilité sur Tout le monde ; pas de Wi-Fi Direct ni mode contacts pour l'instant (opt-in ; signalez votre modèle dans [#128](../../../../issues/128)) |
 | **Huawei Share** (expérimental) | Téléphones et tablettes Huawei · HarmonyOS | ✅ Natif | Bidirectionnel sur le même LAN ; réglez le téléphone sur Tout le monde pour le premier transfert. Basé sur l'implémentation Huawei Share d'[anDrop](https://github.com/TakeruF/androp) (GPL-3.0) ; non encore testé sur Windows avec un appareil Huawei (opt-in) |
 | **LocalSend** (v2, expérimental) | Android · iOS · macOS · Windows · Linux | App LocalSend requise | Solution de secours LAN universelle avec certificats TLS mutuels, partageant le même radar et la même interface qu'AirDrop (opt-in) |
@@ -86,10 +86,10 @@
 
 ## Tout nouveau frontend natif Rust + GPUI (v3.4.0 stable)
 
-À partir de `v3.3.0`, nekodrop **abandonne l'ancien client C# WPF et le runtime .NET** au profit d'un frontend entièrement réécrit en **Rust + GPUI** :
+À partir de `v3.3.0`, anything-share **abandonne l'ancien client C# WPF et le runtime .NET** au profit d'un frontend entièrement réécrit en **Rust + GPUI** :
 
 - **UI native accélérée GPU — zéro .NET, zéro WebView2 :** aucun moteur de navigateur embarqué ni surcharge .NET. L'interface, les moteurs de protocole et le service système sont 100 % Rust : démarrage plus rapide et empreinte mémoire réduite.
-- **Installateur 75 % plus léger (~78 Mo → 19 Mo) :** les protocoles et le service partagent désormais un binaire unique `nekodrop-engine.exe`. Les firmwares Wi-Fi ne sont plus tous embarqués : l'installateur télécharge uniquement celui de votre carte avec vérification SHA-256.
+- **Installateur 75 % plus léger (~78 Mo → 19 Mo) :** les protocoles et le service partagent désormais un binaire unique `anything-share-engine.exe`. Les firmwares Wi-Fi ne sont plus tous embarqués : l'installateur télécharge uniquement celui de votre carte avec vérification SHA-256.
 - **Matériaux Windows Fluent & panneau latéral unifié :** support natif de **Mica / Mica Alt / Acrylic** (respectant la transparence système et le contraste élevé), bascule instantanée Système / Sombre / Clair, réglage en direct du rayon des cartes et thèmes personnalisés. Accueil et Paramètres partagent une fenêtre extensible fluide avec vues Radar / Liste / Grille et mode « Finder ».
 - **Notifications Windows enrichies :** aperçus intégrés pour les photos, miniatures vidéo, titres et couvertures pour les liens Bilibili (`b23.tv`) et YouTube, avec actions directes (accepter, refuser, ouvrir, copier).
 
@@ -99,7 +99,7 @@
 
 - **Jusqu'à 74,6 Mo/s en direct :** le moteur AirDrop natif Rust v3 transfère un fichier de 846 Mo à **74,6 Mo/s** (~30 % plus rapide). Mesures vérifiées : **53 Mo/s** bidirectionnel sur Intel AX201 (0 perte), **~48 Mo/s** sur MediaTek MT7922, et **25,8 Mo/s** en réception simultanée inter-canal / **~32 Mo/s** en émission A-MPDU sur Intel BE200 Wi-Fi 7 ([benchmarks](#vitesse)).
 - **Rester en ligne + 100 % mode utilisateur :** mode **simultané** sur Intel et MediaTek (MT7902 / MT7925 / MT7922 / MT7920) en conservant votre adresse MAC d'origine. Basé sur un proxy de registres UMDF et 5 backends radio C / C++ en mode utilisateur : **aucune désactivation du Secure Boot ni mode Test Signing**, restauration Windows Wi-Fi en un clic.
-- **Intégration Windows native :** menu contextuel premier niveau Windows 11 (**Envoyer avec nekodrop**), fenêtre flottante en bord d'écran (glisser-déposer fichiers, URL ou images web vers un ou plusieurs appareils), collage `Ctrl+V` (fichiers / captures / texte), feuille de partage Windows et tri automatique par type de fichier.
+- **Intégration Windows native :** menu contextuel premier niveau Windows 11 (**Envoyer avec anything-share**), fenêtre flottante en bord d'écran (glisser-déposer fichiers, URL ou images web vers un ou plusieurs appareils), collage `Ctrl+V` (fichiers / captures / texte), feuille de partage Windows et tri automatique par type de fichier.
 - **Architecture modulaire + bac à sable AppContainer :** chaque protocole hors AirDrop est activable à la demande (le dépôt de boutique amont par défaut est désactivé dans `anything-share`) ; les plugins tiers tournent dans un **bac à sable Windows AppContainer**. Interface en **9 langues** à bascule instantanée.
 - **Options avancées et tranquillité :** Wi-Fi 6 (HE) et accélération du plan de données en option sur Intel (156–200 Mbit/s mesurés), mise à jour automatique Stable / Preview (miroirs GitHub + SHA-256) et watchdog de service.
 
@@ -109,14 +109,14 @@
 
 | Couche | Composant | Rôle |
 |---|---|---|
-| **Frontend desktop** | `nekodrop.exe` (Rust + GPUI) | Rendu GPU, matériaux Fluent, vues Radar / Liste / Grille / Finder, icône système et notifications enrichies |
-| **Moteur & service unifiés** | `nekodrop-engine.exe` (Rust) | Binaire unique lançant AirDrop, OPPO / Xiaomi Share, Quick Share, LocalSend et `NekoDropService` à la demande |
-| **Processus isolés** | `nekodrop-huaweishare.exe` · `nekodrop-plugin-host.exe` | Huawei Share compilé séparément (GPL-3.0) ; plugins tiers isolés dans un AppContainer Windows |
+| **Frontend desktop** | `anything-share.exe` (Rust + GPUI) | Rendu GPU, matériaux Fluent, vues Radar / Liste / Grille / Finder, icône système et notifications enrichies |
+| **Moteur & service unifiés** | `anything-share-engine.exe` (Rust) | Binaire unique lançant AirDrop, OPPO / Xiaomi Share, Quick Share, LocalSend et `AnythingShareService` à la demande |
+| **Processus isolés** | `anything-share-huaweishare.exe` · `anything-share-plugin-host.exe` | Huawei Share compilé séparément (GPL-3.0) ; plugins tiers isolés dans un AppContainer Windows |
 | **Couche radio utilisateur** | 5 backends C / C++ + proxy UMDF / WinUSB | Intel / MediaTek / Realtek (Wi-Fi 7 et USB inclus) ; firmware téléchargé par carte à l'installation |
 
 <sub>Note : l'ancien client C# WPF dans `app/` est conservé uniquement pour `v3.2.x` et versions antérieures.</sub>
 
-[![nekodrop · Architecture actuelle · Rust / C++](../architecture.svg)](../ARCHITECTURE.md)
+[![anything-share · Architecture actuelle · Rust / C++](../architecture.svg)](../ARCHITECTURE.md)
 
 [Architecture](../ARCHITECTURE.md) · [Fonctionnement](../HOW-IT-WORKS.md)
 
@@ -212,7 +212,7 @@ Si votre carte ne figure pas dans la liste, utilisez le [**skill `add-wifi-card`
 
    ```powershell
    git clone https://github.com/zheznanohana/nekodrop.git
-   cd nekodrop
+   cd anything-share
    ```
 
 2. Copiez le premier ID matériel complet dans **Gestionnaire de périphériques → Cartes réseau → Propriétés → Détails → Numéros d'identification du matériel** et notez votre version Windows (ou générez un [rapport de diagnostic](../SUPPORT.md#reporting-a-problem-the-diagnostic-report)).
@@ -226,14 +226,14 @@ La prise en charge dépend des tests réels sur Windows. Si vous envisagez d'ach
 ## Installation et restauration
 
 > [!WARNING]
-> **Avertissement :** L'installation et l'utilisation de nekodrop remplacent ou prennent le contrôle du pilote de votre carte Wi-Fi et de composants réseau du système, ce qui comporte un risque de dysfonctionnement Wi-Fi, de conflit de pilotes ou d'autres problèmes système. **Il est vivement recommandé de créer un point de restauration Windows avant d'installer ou de mettre à jour** (menu Démarrer → « Créer un point de restauration » → activer la protection sur le lecteur système → « Créer ») et de sauvegarder vos données importantes. Ce logiciel est fourni « tel quel », sans garantie d'aucune sorte ; vous l'utilisez à vos propres risques.
+> **Avertissement :** L'installation et l'utilisation de anything-share remplacent ou prennent le contrôle du pilote de votre carte Wi-Fi et de composants réseau du système, ce qui comporte un risque de dysfonctionnement Wi-Fi, de conflit de pilotes ou d'autres problèmes système. **Il est vivement recommandé de créer un point de restauration Windows avant d'installer ou de mettre à jour** (menu Démarrer → « Créer un point de restauration » → activer la protection sur le lecteur système → « Créer ») et de sauvegarder vos données importantes. Ce logiciel est fourni « tel quel », sans garantie d'aucune sorte ; vous l'utilisez à vos propres risques.
 
 1. Prérequis : **Windows 10 2004+ / Windows 11 x64**, une carte Wi-Fi prise en charge, Bluetooth activé.
 2. Téléchargez l'installateur depuis **[Releases](../../../../releases/latest)** ou compilez depuis le code source. *(Vérifiez le SHA-256 avant exécution ; la signature de code n'est pas encore configurée pour `anything-share`, voir [Politique de signature](../CODE-SIGNING.md) et [Confidentialité](../anything-share/PRIVACY.md).)*
 3. Cliquez sur le chat violet dans la zone de notification et activez **Autoriser la réception**. Sur votre iPhone, réglez AirDrop sur **Tout le monde pendant 10 minutes** (ou connectez votre Apple ID pour **Contacts uniquement**).
 4. Pour activer **OPPO Share**, **Xiaomi Share**, **Quick Share**, **Huawei Share**, **LocalSend** ou les **règles de relais**, ouvrez **Paramètres → Partage et relais**. (À partir de la preview 2.7.4, une nouvelle installation n'inclut qu'AirDrop : activez d'abord le module dans **Paramètres → Plugins** ; les mises à jour conservent vos modules.)
 
-**Un problème ?** Menu Démarrer → **nekodrop - restore Windows Wi-Fi** rend immédiatement votre carte Wi-Fi à Windows. Plus d'infos : [Dépannage](../SUPPORT.md).
+**Un problème ?** Menu Démarrer → **anything-share - restore Windows Wi-Fi** rend immédiatement votre carte Wi-Fi à Windows. Plus d'infos : [Dépannage](../SUPPORT.md).
 
 ## Captures d'écran
 
@@ -258,7 +258,7 @@ Plus de captures et toutes les fonctionnalités : [Guide d'utilisation](../USAGE
 | [Crédits](../CREDITS.md) | Contributeurs, sources open-source amont, licences |
 | [Programme d'aide matérielle et registre](../SPONSOR.md) | Règles de subvention Wi-Fi, procédure de demande et registre public des recettes/dépenses |
 | [Guide de création de modules](../MODULE-GUIDE.md) · [Référence modules](../PLUGINS.md) | Créer un module, permissions et paramètres, publier dans la boutique |
-| [Confidentialité](../PRIVACY.md) | Adresses contactées et données envoyées par nekodrop |
+| [Confidentialité](../PRIVACY.md) | Adresses contactées et données envoyées par anything-share |
 | [Journal des modifications](../../CHANGELOG.md) | Historique complet des versions Stable et Preview |
 
 ## Communauté
@@ -267,7 +267,7 @@ Ouvrez une issue GitHub pour signaler un problème ou partager des journaux mat�
 
 Lien communautaire : [LINUX DO](https://linux.do/).
 
-Les traductions de l'interface (chinois traditionnel, japonais, coréen, français, espagnol, russe, ukrainien) sont gérées sur [Crowdin](https://crowdin.com/project/nekodrop). Les nouvelles chaînes sont d'abord pré-remplies par IA et marquées non approuvées ; les locuteurs natifs sont invités à les relire directement dans le navigateur.
+Les traductions de l'interface (chinois traditionnel, japonais, coréen, français, espagnol, russe, ukrainien) sont gérées sur [Crowdin](https://crowdin.com/project/anything-share). Les nouvelles chaînes sont d'abord pré-remplies par IA et marquées non approuvées ; les locuteurs natifs sont invités à les relire directement dans le navigateur.
 
 Les rapports de bugs avec un [rapport de diagnostic](../SUPPORT.md#reporting-a-problem-the-diagnostic-report) sont les bienvenus dans [Issues](../../../../issues).
 
@@ -284,20 +284,20 @@ Les dons servent en priorité à subventionner l'achat de cartes Wi-Fi pour les 
 
 ### Avertissement et clause de non-responsabilité
 
-- **Projet indépendant et marques déposées** : nekodrop est un projet open-source indépendant, sans affiliation ni approbation d'Apple, Microsoft, Google, Huawei, Xiaomi, OPPO, vivo, Honor, Intel, MediaTek, Realtek ou de tout autre fabricant. AirDrop, iPhone, iPad et Mac sont des marques d'Apple Inc. ; Windows est une marque de Microsoft Corporation ; Intel est une marque d'Intel Corporation ; Quick Share, Huawei Share, Xiaomi Share, LocalSend et autres noms appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre descriptif de compatibilité.
+- **Projet indépendant et marques déposées** : anything-share est un projet open-source indépendant, sans affiliation ni approbation d'Apple, Microsoft, Google, Huawei, Xiaomi, OPPO, vivo, Honor, Intel, MediaTek, Realtek ou de tout autre fabricant. AirDrop, iPhone, iPad et Mac sont des marques d'Apple Inc. ; Windows est une marque de Microsoft Corporation ; Intel est une marque d'Intel Corporation ; Quick Share, Huawei Share, Xiaomi Share, LocalSend et autres noms appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre descriptif de compatibilité.
 - **Interopérabilité et conformité** : Ce projet repose exclusivement sur des pilotes open-source publics, des spécifications publiques et des recherches d'interopérabilité ; il ne contient aucun code ni document interne soumis à un accord de confidentialité (NDA). Les utilisateurs doivent respecter les réglementations locales en matière de radiofréquences et de cybersécurité.
 - **Comptes optionnels, plugins et distribution** : Les fonctionnalités de connexion optionnelles (comme « Contacts uniquement ») sont activées volontairement par l'utilisateur en connexion locale directe ; ce projet ne collecte, ne stocke ni ne relaie aucun identifiant ou fichier. Les plugins tiers, thèmes et tout binaire distribué hors des [GitHub Releases](https://github.com/Lenbytr/anything-share/releases) relèvent exclusivement de leurs éditeurs respectifs et sont sans lien avec ce projet.
-- **Absence de garantie** : nekodrop prend temporairement le contrôle de votre carte Wi-Fi via un proxy en mode utilisateur. Logiciel expérimental fourni « tel quel » (AS IS) sous GPL-2.0, sans aucune garantie ; tout risque de coupure réseau, d'instabilité système ou de perte de données incombe à l'utilisateur.
+- **Absence de garantie** : anything-share prend temporairement le contrôle de votre carte Wi-Fi via un proxy en mode utilisateur. Logiciel expérimental fourni « tel quel » (AS IS) sous GPL-2.0, sans aucune garantie ; tout risque de coupure réseau, d'instabilité système ou de perte de données incombe à l'utilisateur.
 
 ## Contributeurs
 
 <a href="https://github.com/zheznanohana/nekodrop/graphs/contributors">
-  <img alt="nekodrop · Contributeurs sur GitHub" src="https://contrib.rocks/image?repo=zheznanohana/NekoDrop&amp;columns=21&amp;max=500" width="100%" />
+  <img alt="anything-share · Contributeurs sur GitHub" src="https://contrib.rocks/image?repo=zheznanohana/AnythingShare&amp;columns=21&amp;max=500" width="100%" />
 </a>
 
 ## Projets utilisés et consultés
 
-nekodrop s’appuie sur ces projets open source.
+anything-share s’appuie sur ces projets open source.
 
 - **Code utilisé, porté ou inclus**: [ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) · [winawdl](https://github.com/raph559/winawdl) · [devourer](https://github.com/raph559/devourer) · [OWL](https://github.com/seemoo-lab/owl) · [DropBridge](https://github.com/ndpyzwy-0w0/DropBridge) · [WirDrop](https://github.com/JungyoKim/WirDrop) · [anDrop](https://github.com/TakeruF/androp) · [quickshare-cli-py](https://github.com/adityatelange/quickshare-cli-py) · [HyperClix](https://github.com/ZeroFormStudio/HyperClix) · [GPUI](https://github.com/zed-industries/zed) · [QRCoder](https://github.com/codebude/QRCoder) · [Wintun](https://www.wintun.net/) · [TAP-Windows6](https://github.com/OpenVPN/tap-windows6)
 - **Consultés comme référence**: [OpenDrop](https://github.com/seemoo-lab/opendrop) · [owly](https://github.com/t4t5/owly) · [MTA-rs](https://github.com/TongWei-TV/MTA-rs) · [mtapy](https://github.com/est/mtapy) · [open_share_me](https://github.com/victorlpgazolli/open_share_me) · [Argus](https://github.com/Ray-lea/Argus) · [Windows-driver-samples](https://github.com/microsoft/Windows-driver-samples) · OpenBSD `iwx(4)` · Linux `iwlwifi`

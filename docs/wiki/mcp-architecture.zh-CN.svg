@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="title desc" lang="zh-CN">
-  <title id="title">nekodrop · AI 助手（MCP）闭环架构</title>
-  <desc id="desc">本地 MCP 桥接层通过 stdio 与 Windows 命名管道连接 AI 客户端和 nekodrop，将静态排障文档转化为三阶段闭环工具链：默认只读感知与诊断、授权受控 A/B 调优实验，以及自动回滚与标准化排障报告。</desc>
+  <title id="title">anything-share · AI 助手（MCP）闭环架构</title>
+  <desc id="desc">本地 MCP 桥接层通过 stdio 与 Windows 命名管道连接 AI 客户端和 anything-share，将静态排障文档转化为三阶段闭环工具链：默认只读感知与诊断、授权受控 A/B 调优实验，以及自动回滚与标准化排障报告。</desc>
   <defs>
     <linearGradient id="brand" x2="1" y2="1"><stop stop-color="#aaa5ff"/><stop offset="1" stop-color="#6554e9"/></linearGradient>
     <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#25314d"/></pattern>
@@ -36,7 +36,7 @@
     <path fill="#fff" d="M10 20L11 10Q11 7 14 9L19 15Q24 13 29 15L35 9Q37 8 37 11L38 20C44 33 33 40 24 40S4 33 10 20Z"/>
     <circle cx="18.5" cy="26.5" r="1.7" fill="#312768"/><circle cx="29.5" cy="26.5" r="1.7" fill="#312768"/>
   </g>
-  <text x="98" y="56" class="brand">nekodrop</text>
+  <text x="98" y="56" class="brand">anything-share</text>
   <path stroke="#374763" stroke-width="1.5" d="M258 31V60"/>
   <text x="278" y="55" class="title">AI 助手 · MCP 闭环架构</text>
 
@@ -57,7 +57,7 @@
 
   <rect x="610" y="92" width="554" height="92" rx="16" fill="#162b3d" stroke="#3c7399" stroke-width="1.4"/>
   <text x="634" y="128" class="card-title">本地 MCP 桥接层</text>
-  <text x="1140" y="126" class="mono teal" text-anchor="end">nekodrop-mcp.exe</text>
+  <text x="1140" y="126" class="mono teal" text-anchor="end">anything-share-mcp.exe</text>
   <text x="634" y="156" class="body">Windows 命名管道 · 内置离线 Wiki 知识库</text>
   <text x="634" y="175" class="small">隐私边界：文件名、本地路径、Wi-Fi SSID 与账号密钥均留在本机</text>
 
@@ -151,7 +151,7 @@
 
   <path stroke="#374763" stroke-width="1.4" d="M406 644V712"/>
 
-  <text x="434" y="662" class="card-title">NekoDropService（SYSTEM）</text>
+  <text x="434" y="662" class="card-title">AnythingShareService（SYSTEM）</text>
   <text x="434" y="688" class="body">Intel · MediaTek · Realtek 无线电</text>
   <text x="434" y="710" class="small">信道试调 · 看门狗 · 120 秒自动还原</text>
 

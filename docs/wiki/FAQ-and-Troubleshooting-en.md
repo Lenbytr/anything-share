@@ -4,7 +4,7 @@
 
 The two most important things first:
 
-- **Something's badly wrong, or you've lost internet**: Start menu → **nekodrop - restore Windows Wi-Fi** gives the card straight back to Windows (see [Uninstall and restore](Uninstall-and-Restore-Wi-Fi-en)).
+- **Something's badly wrong, or you've lost internet**: Start menu → **anything-share - restore Windows Wi-Fi** gives the card straight back to Windows (see [Uninstall and restore](Uninstall-and-Restore-Wi-Fi-en)).
 - **You want the developers to look**: click the `ⓘ` icon in the lower-left sidebar to open **About & updates → Generate diagnostic report** (also available from the tray menu or Start menu) and open an issue (see [Diagnostics and feedback](Diagnostics-and-Feedback-en)). Since `v3.3.6`, diagnostics recognize the unified AirDrop worker and flag stale logs from earlier runs ([#545](https://github.com/zheznanohana/nekodrop/issues/545)).
 
 ---
@@ -19,7 +19,7 @@ Try in order:
 2. Turn AirDrop off and on again on the iPhone (clears stale cached entries).
 3. Unlock the iPhone, keep the screen on and the share sheet open, near the PC; turn off Focus.
 4. **Make sure the PC's Bluetooth is on and working.** AirDrop says hello over Bluetooth first; without it iPhones rarely see the PC. If the radar says "Windows did not start Bluetooth advertising…", Bluetooth is the problem.
-5. Check nekodrop says "Ready to share" and the receiving dropdown at the top is not set to Off.
+5. Check anything-share says "Ready to share" and the receiving dropdown at the top is not set to Off.
 6. In **On-demand mode**, the iPhone sees the PC only after the PC has taken the card, a few seconds later. You can also click **Start looking** on the radar.
 
 ### The PC sees the iPhone, but the iPhone doesn't list the PC (iPhone → PC still works)
@@ -31,7 +31,7 @@ This is usually the iPhone's AirDrop state getting stuck: it spins forever and n
 3. Set AirDrop to Everyone for 10 Minutes and stay on the share sheet;
 4. Unlock the screen and turn off Focus.
 
-If no phone can see this PC, Windows Firewall may have a Block rule for nekodrop. Run the latest installer again; it removes such rules ([#277](https://github.com/zheznanohana/nekodrop/issues/277)).
+If no phone can see this PC, Windows Firewall may have a Block rule for anything-share. Run the latest installer again; it removes such rules ([#277](https://github.com/zheznanohana/nekodrop/issues/277)).
 
 ### iPadOS 26.4 / Apple N1 devices can't see the PC, or the PC vanishes mid-transfer
 
@@ -62,12 +62,12 @@ The PC wakes iPhones with a Bluetooth beacon. Make sure Bluetooth is on; if the 
 
 A stale cached entry from an earlier run. Turn AirDrop off and on again on the iPhone.
 
-### AirDrop stops working once nekodrop joins Wi-Fi
+### AirDrop stops working once anything-share joins Wi-Fi
 
 Most likely the router's 5 GHz channel differs from AirDrop's (44 or 149) and the card can't keep up hopping between them. You can:
 
 - turn on **Settings → Card & advanced → Experimental → "Apple-style time sharing when Wi-Fi and AirDrop use different channels"** ([#35](https://github.com/zheznanohana/nekodrop/issues/35));
-- if the PC is on Ethernet, disconnect nekodrop's Wi-Fi in the **Wi-Fi…** window;
+- if the PC is on Ethernet, disconnect anything-share's Wi-Fi in the **Wi-Fi…** window;
 - or move the router's 5 GHz channel to 44 or 149.
 
 ### In some countries/regions the iPhone never sees the PC
@@ -84,7 +84,7 @@ Older versions had a bug that caused this; it's fixed ([#30](https://github.com/
 
 ### Sending to the iPhone is slow
 
-- It's slower when nekodrop's 5 GHz Wi-Fi is on a different channel than AirDrop. Disconnecting nekodrop's Wi-Fi (for example while on Ethernet), or moving the router to AirDrop's channel, helps a lot.
+- It's slower when anything-share's 5 GHz Wi-Fi is on a different channel than AirDrop. Disconnecting anything-share's Wi-Fi (for example while on Ethernet), or moving the router to AirDrop's channel, helps a lot.
 - With an Intel card, update to v2.7.10 or later. It improves sending across different channels: one tested PC went from 5.5 MB/s to 38.3 MB/s ([#333](https://github.com/zheznanohana/nekodrop/issues/333)).
 - Try **Experimental → "High-throughput mode (Wi-Fi 6 HE80 + MTU 1500)"** (for AX200 and newer, MT7922, MT7925; turn it off if transfers stall).
 
@@ -102,15 +102,15 @@ Expected: the card time-shares between your router and AirDrop. For full-speed i
 
 ### The Windows Wi-Fi icon is gone / WLAN is missing from Settings
 
-**Expected in Concurrent mode**: nekodrop holds the card, Windows doesn't see a Wi-Fi card, and internet goes through the "wired" adapter named nekodrop. Change networks with tray → **Wi-Fi…**. For Windows' own Wi-Fi, switch to **AirDrop only when sharing** or **AirDrop off**. See [Modes](Modes-Concurrent-vs-On-Demand-en).
+**Expected in Concurrent mode**: anything-share holds the card, Windows doesn't see a Wi-Fi card, and internet goes through the "wired" adapter named anything-share. Change networks with tray → **Wi-Fi…**. For Windows' own Wi-Fi, switch to **AirDrop only when sharing** or **AirDrop off**. See [Modes](Modes-Concurrent-vs-On-Demand-en).
 
-### After boot I'm offline until nekodrop starts
+### After boot I'm offline until anything-share starts
 
-In Concurrent mode the card belongs to nekodrop from boot on, so Windows can't connect first. To be online right at boot, use On demand ([#159](https://github.com/zheznanohana/nekodrop/issues/159)).
+In Concurrent mode the card belongs to anything-share from boot on, so Windows can't connect first. To be online right at boot, use On demand ([#159](https://github.com/zheznanohana/nekodrop/issues/159)).
 
 ### Mobile hotspot won't start
 
-You can't run a hotspot while nekodrop holds the card, and hotspot mode isn't planned for now. Switch to **AirDrop only when sharing** or **AirDrop off** when you need one ([#156](https://github.com/zheznanohana/nekodrop/issues/156)).
+You can't run a hotspot while anything-share holds the card, and hotspot mode isn't planned for now. Switch to **AirDrop only when sharing** or **AirDrop off** when you need one ([#156](https://github.com/zheznanohana/nekodrop/issues/156)).
 
 ### Some apps or games can't sign in or don't show a QR code
 
@@ -134,9 +134,9 @@ Older versions had several causes of this, now fixed; update to the latest versi
 
 ### Web pages fail with FlClash or mihomo TUN on
 
-In Concurrent mode, a proxy tool picking its interface automatically may skip nekodrop's virtual adapter. 
+In Concurrent mode, a proxy tool picking its interface automatically may skip anything-share's virtual adapter. 
 
-**Recommended: let nekodrop handle it.** Since v2.8.8, nekodrop turns on **Clash TUN switching** and shows a notification when it finds the TUN adapter of a Clash client (mihomo core). If you remove it in **Settings → Plugins**, it stays off until you add it there again. With it on, the proxy's outbound interface then follows nekodrop's connection. It works with FlClash, Clash Verge Rev (for service mode, use v2.7.3 or later) and mihomo. In FlClash, turn on the local external controller once, with the address `127.0.0.1`. Leftover Clash Start-menu shortcuts from v2.5/v2.6 are cleaned up automatically when updating to or uninstalling v3.1.5+ ([#481](https://github.com/zheznanohana/nekodrop/issues/481)).
+**Recommended: let anything-share handle it.** Since v2.8.8, anything-share turns on **Clash TUN switching** and shows a notification when it finds the TUN adapter of a Clash client (mihomo core). If you remove it in **Settings → Plugins**, it stays off until you add it there again. With it on, the proxy's outbound interface then follows anything-share's connection. It works with FlClash, Clash Verge Rev (for service mode, use v2.7.3 or later) and mihomo. In FlClash, turn on the local external controller once, with the address `127.0.0.1`. Leftover Clash Start-menu shortcuts from v2.5/v2.6 are cleaned up automatically when updating to or uninstalling v3.1.5+ ([#481](https://github.com/zheznanohana/nekodrop/issues/481)).
 
 **By hand**: turn TUN off and run in PowerShell:
 
@@ -144,10 +144,10 @@ In Concurrent mode, a proxy tool picking its interface automatically may skip ne
 Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' | Format-Table InterfaceAlias, NextHop
 ```
 
-Find nekodrop's adapter name in the `InterfaceAlias` column (usually `nekodrop`), then:
+Find anything-share's adapter name in the `InterfaceAlias` column (usually `anything-share`), then:
 
 - **FlClash (Windows)**: Network → Options → Outbound interface → Custom, and enter that name.
-- **mihomo**: add `interface-name: "nekodrop"` at the top level of your YAML config and reload it.
+- **mihomo**: add `interface-name: "anything-share"` at the top level of your YAML config and reload it.
 
 Change it back when you go online through another adapter. Details in the repository's [Support page](https://github.com/zheznanohana/nekodrop/blob/main/docs/SUPPORT.md).
 
@@ -178,11 +178,11 @@ Local or unsigned builds may trigger a Windows SmartScreen warning. Do **not** b
 
 ### The installer fails at the card step
 
-This PC has no Wi-Fi card nekodrop supports for AirDrop. The installer lists the cards it found and why; see [Supported cards](Supported-Cards-en). Wired Ethernet adapters cannot run AirDrop; supported USB Wi-Fi adapters (such as RTL8832CU and experimental RTL8821CU) are covered below ([#144](https://github.com/zheznanohana/nekodrop/issues/144)).
+This PC has no Wi-Fi card anything-share supports for AirDrop. The installer lists the cards it found and why; see [Supported cards](Supported-Cards-en). Wired Ethernet adapters cannot run AirDrop; supported USB Wi-Fi adapters (such as RTL8832CU and experimental RTL8821CU) are covered below ([#144](https://github.com/zheznanohana/nekodrop/issues/144)).
 
-### Can I install nekodrop on a PC with only an Intel AC 3165?
+### Can I install anything-share on a PC with only an Intel AC 3165?
 
-Yes, starting in `v3.3.5` ([#494](https://github.com/zheznanohana/nekodrop/issues/494)). PCs with only an Intel AC 3165 can install nekodrop's **LAN sharing** features (Xiaomi Share, OPPO Share, Quick Share, Huawei Share, LocalSend) while keeping the stock Windows Wi-Fi driver, without taking over the card or enabling AirDrop.
+Yes, starting in `v3.3.5` ([#494](https://github.com/zheznanohana/nekodrop/issues/494)). PCs with only an Intel AC 3165 can install anything-share's **LAN sharing** features (Xiaomi Share, OPPO Share, Quick Share, Huawei Share, LocalSend) while keeping the stock Windows Wi-Fi driver, without taking over the card or enabling AirDrop.
 
 ### USB Wi-Fi adapters (RTL8832CU / RTL8821CU) notes
 
@@ -203,11 +203,11 @@ Click the `ⓘ` icon in the lower-left sidebar to open **About & updates → Upd
 
 ### An MT7921 / MT7922 vanished from the PC, and restarting doesn't help
 
-Since v3.1.1, nekodrop resets MT7921 / MT7922 before returning the card to Windows, fixing sleep-wake Code 10 errors ([#474](https://github.com/zheznanohana/nekodrop/issues/474)); update first. If the card still gets stuck, an ordinary restart doesn't cut its power — **shut down, unplug the PC (or switch off a desktop's power supply), wait a minute, then start it again** ([#338](https://github.com/zheznanohana/nekodrop/issues/338)).
+Since v3.1.1, anything-share resets MT7921 / MT7922 before returning the card to Windows, fixing sleep-wake Code 10 errors ([#474](https://github.com/zheznanohana/nekodrop/issues/474)); update first. If the card still gets stuck, an ordinary restart doesn't cut its power — **shut down, unplug the PC (or switch off a desktop's power supply), wait a minute, then start it again** ([#338](https://github.com/zheznanohana/nekodrop/issues/338)).
 
 ### The log shows `WinError 10013` / `os error 10013` and receiving fails
 
-Windows has reserved the ports AirDrop receives on, which is common with Hyper-V, WSL2 or Docker. nekodrop tries 27 ports in turn: 8771–8779, 18771–18779 and 28771–28779. **Receiving only really fails when all of them are reserved.** To see the reserved ranges:
+Windows has reserved the ports AirDrop receives on, which is common with Hyper-V, WSL2 or Docker. anything-share tries 27 ports in turn: 8771–8779, 18771–18779 and 28771–28779. **Receiving only really fails when all of them are reserved.** To see the reserved ranges:
 
 ```powershell
 netsh int ipv6 show excludedportrange protocol=tcp
@@ -222,16 +222,16 @@ If your card is in the supported list, choose its model by hand in **Settings �
 ### "AirDrop error", or the radio won't start
 
 1. Click the `ⓘ` icon in the lower-left sidebar and run **About & updates → Generate diagnostic report** (or **Collect logs** for full logs); see [Diagnostics and feedback](Diagnostics-and-Feedback-en). The report includes a step-by-step check of the last radio start (driver binding → firmware → initialization → ready).
-2. To get online first: Start menu → **nekodrop - restore Windows Wi-Fi**.
+2. To get online first: Start menu → **anything-share - restore Windows Wi-Fi**.
 3. Open an issue with the report.
 
 ### Do I need to turn off Secure Boot or enable test mode?
 
-No. nekodrop's driver is user-mode, and the certificate is created on your PC with its private key deleted straight away. See [How it works](How-It-Works-en).
+No. anything-share's driver is user-mode, and the certificate is created on your PC with its private key deleted straight away. See [How it works](How-It-Works-en).
 
 ### The cat disappeared from the tray
 
-Start menu → **nekodrop** opens it again. Settings → General has "Start when I sign in to Windows".
+Start menu → **anything-share** opens it again. Settings → General has "Start when I sign in to Windows".
 
 ---
 
@@ -243,23 +243,23 @@ Start menu → **nekodrop** opens it again. Settings → General has "Start when
 
 ### Hovering or UI crashes on Windows with a custom system font
 
-Fixed in `v3.3.6+` ([#542](https://github.com/zheznanohana/nekodrop/issues/542)). nekodrop now validates Windows fonts before rendering tooltips with automatic DirectWrite fallback, and adds a **UI font** selector under **Settings → General** (defaulting to Windows, with safe fallback).
+Fixed in `v3.3.6+` ([#542](https://github.com/zheznanohana/nekodrop/issues/542)). anything-share now validates Windows fonts before rendering tooltips with automatic DirectWrite fallback, and adds a **UI font** selector under **Settings → General** (defaulting to Windows, with safe fallback).
 
-### Dropping a file from Explorer on nekodrop does nothing (the cursor says no)
+### Dropping a file from Explorer on anything-share does nothing (the cursor says no)
 
-**nekodrop is running as administrator.** Windows UIPI silently refuses to hand a drag from Explorer to an elevated window, so the drop never reaches the program and the window says nothing.
+**anything-share is running as administrator.** Windows UIPI silently refuses to hand a drag from Explorer to an elevated window, so the drop never reaches the program and the window says nothing.
 
 Start it normally instead: the Start menu or a desktop shortcut, not "Run as administrator". If an installer script started it, it may have inherited elevation; quit it and open it again. Settings → General now shows a note about this.
 
 ### Finder's AirDrop shows the same device twice
 
-One of them is the "receiving" entry: when a device sends to you, macOS lists that device for the duration of the transfer. It disappears afterwards; it is not a duplicate registration, and it is not something nekodrop does.
+One of them is the "receiving" entry: when a device sends to you, macOS lists that device for the duration of the transfer. It disappears afterwards; it is not a duplicate registration, and it is not something anything-share does.
 
 ---
 
 ## 6. Privacy
 
-### Does nekodrop upload my data?
+### Does anything-share upload my data?
 
 No. anything-share has no telemetry and no server of its own. The upstream default store, remote camera feed, Gitee mirror, and automatic external link-preview scraping are disabled. It connects only when you explicitly use matching features: nearby LAN devices (AirDrop / sharing), GitHub (when checking for updates or using a custom store source you add), Apple (only when you sign in with an Apple ID), or Xiaomi (only when you sign in with a Xiaomi account). Third-party modules you install may contact other addresses; the permissions they ask for are listed before you install. Diagnostic reports are made on your PC and you decide whether to share them. Full list: [Privacy](https://github.com/Lenbytr/anything-share/blob/main/docs/anything-share/PRIVACY.md).
 

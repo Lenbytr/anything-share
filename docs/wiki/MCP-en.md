@@ -4,13 +4,13 @@
 
 [简体中文](MCP) · English
 
-![nekodrop AI Assistant · MCP Architecture: read-only observation and diagnosis, guarded A/B radio and buffer tuning, and automatic rollback with structured feedback reports](mcp-architecture.svg)
+![anything-share AI Assistant · MCP Architecture: read-only observation and diagnosis, guarded A/B radio and buffer tuning, and automatic rollback with structured feedback reports](mcp-architecture.svg)
 
-New installations include **AI assistant (MCP)** by default. Open the lightning bolt in nekodrop and copy the setup prompt into your AI client. Alternatively merge the JSON entry into its server list. For Codex, use the actual executable path from the page:
+New installations include **AI assistant (MCP)** by default. Open the lightning bolt in anything-share and copy the setup prompt into your AI client. Alternatively merge the JSON entry into its server list. For Codex, use the actual executable path from the page:
 
 ```toml
-[mcp_servers.nekodrop]
-command = 'C:\Program Files\nekodrop\nekodrop-mcp.exe'
+[mcp_servers.anything-share]
+command = 'C:\Program Files\anything-share\anything-share-mcp.exe'
 args = ["--stdio"]
 ```
 
@@ -85,7 +85,7 @@ Start with `diagnose`. Match the incident to the protocol, direction, time and s
 
 The Markdown report contains Windows build and driver fields, service and protocol states, interface counters, radio and buffer settings, event timestamps, errors, measurements and audit entries. Keep the initial assessment separate. The assistant asks “Can you file or add to a GitHub Issue?” and waits for an explicit answer.
 
-If you answer no, save the report locally with `save_report` (writes a `.md` file under `%LOCALAPPDATA%\nekodrop\reports`). Review it for private details before deciding whether to open an issue at <https://github.com/Lenbytr/anything-share/issues>.
+If you answer no, save the report locally with `save_report` (writes a `.md` file under `%LOCALAPPDATA%\anything-share\reports`). Review it for private details before deciding whether to open an issue at <https://github.com/Lenbytr/anything-share/issues>.
 
 ## Issues and PRs
 

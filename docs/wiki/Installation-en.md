@@ -23,23 +23,23 @@ Making a Windows restore point beforehand is good practice: search the Start men
 
 Knowing this makes later behaviour easier to understand:
 
-- Copies the app to `C:\Program Files\nekodrop` (the unified Rust protocol engine `nekodrop-engine.exe` + native Rust/GPUI client `nekodrop.exe`, with no .NET runtime or embedded Python; upgrading over `v3.2.x` automatically cleans up legacy WPF files).
+- Copies the app to `C:\Program Files\anything-share` (the unified Rust protocol engine `anything-share-engine.exe` + native Rust/GPUI client `anything-share.exe`, with no .NET runtime or embedded Python; upgrading over `v3.2.x` automatically cleans up legacy WPF files).
 - **Fetches Wi-Fi firmware on demand**: checks the local cache first, downloads only the firmware for your card if missing, and verifies its SHA-256 before stopping any running service.
 - **On your own PC**, generates a local code-signing certificate, uses it to sign and trust the tiny UMDF register-proxy driver, then **deletes the private key immediately**. That certificate can never sign anything else, and you don't need to disable Secure Boot or turn on Windows test signing. (Supported USB adapters use WinUSB instead.)
-- Creates a virtual network adapter named **nekodrop** (TAP-Windows, signed by OpenVPN). In Concurrent mode Windows reaches the internet through it and treats it as a wired adapter.
-- Adds inbound firewall rules: AirDrop allows link-local addresses only (TCP 8771-8779, 18771-18779, 28771-28779 and UDP 5353 for mDNS); OPPO Share, Xiaomi Share, LocalSend, Quick Share, and Huawei Share allow the local subnet only. Old Block rules targeting nekodrop are also cleaned up ([#277](https://github.com/zheznanohana/nekodrop/issues/277)).
-- Installs and starts the background service **NekoDropService** (also backed by `nekodrop-engine.exe`), set to start with Windows.
-- Adds three Start menu shortcuts under the **nekodrop** folder: **nekodrop**, **nekodrop - restore Windows Wi-Fi** (one-click rollback), and **nekodrop - diagnostic report**.
+- Creates a virtual network adapter named **anything-share** (TAP-Windows, signed by OpenVPN). In Concurrent mode Windows reaches the internet through it and treats it as a wired adapter.
+- Adds inbound firewall rules: AirDrop allows link-local addresses only (TCP 8771-8779, 18771-18779, 28771-28779 and UDP 5353 for mDNS); OPPO Share, Xiaomi Share, LocalSend, Quick Share, and Huawei Share allow the local subnet only. Old Block rules targeting anything-share are also cleaned up ([#277](https://github.com/zheznanohana/nekodrop/issues/277)).
+- Installs and starts the background service **AnythingShareService** (also backed by `anything-share-engine.exe`), set to start with Windows.
+- Adds three Start menu shortcuts under the **anything-share** folder: **anything-share**, **anything-share - restore Windows Wi-Fi** (one-click rollback), and **anything-share - diagnostic report**.
 
 ## What happens on first start
 
 The default mode is **Wi-Fi and AirDrop together**. On cards that support Concurrent mode:
 
-- nekodrop takes the card from the vendor driver and **reconnects automatically to the Wi-Fi Windows was using** (it reads saved SSID and credentials from Windows so you don't have to retype them).
-- **The Windows taskbar Wi-Fi icon disappears.** This is expected. Use the **Wi-Fi** panel at the bottom of nekodrop's sidebar or from the tray menu to manage Wi-Fi.
+- anything-share takes the card from the vendor driver and **reconnects automatically to the Wi-Fi Windows was using** (it reads saved SSID and credentials from Windows so you don't have to retype them).
+- **The Windows taskbar Wi-Fi icon disappears.** This is expected. Use the **Wi-Fi** panel at the bottom of anything-share's sidebar or from the tray menu to manage Wi-Fi.
 - Your connection pauses for a few seconds during the handoff.
 
-If your card [supports On demand only](Supported-Cards-en) (BE200, most MT7921 boards, MT7927, and all Realtek PCIe / USB cards), or your [network profile](Modes-Concurrent-vs-On-Demand-en) needs an interactive 802.1X sign-in, nekodrop automatically switches to **AirDrop only when sharing** and leaves Windows Wi-Fi untouched.
+If your card [supports On demand only](Supported-Cards-en) (BE200, most MT7921 boards, MT7927, and all Realtek PCIe / USB cards), or your [network profile](Modes-Concurrent-vs-On-Demand-en) needs an interactive 802.1X sign-in, anything-share automatically switches to **AirDrop only when sharing** and leaves Windows Wi-Fi untouched.
 
 Not sure which mode fits best? See [Modes](Modes-Concurrent-vs-On-Demand-en).
 
@@ -49,14 +49,14 @@ Not sure which mode fits best? See [Modes](Modes-Concurrent-vs-On-Demand-en).
 
 ## Language
 
-The UI ships in 10 languages — 简体中文, English, 繁體中文, 日本語, 한국어, Français, Español, Русский, Українська, and ไทย — with instant switching under **Settings → General → Language**. Help improve translations on [Crowdin](https://crowdin.com/project/nekodrop).
+The UI ships in 10 languages — 简体中文, English, 繁體中文, 日本語, 한국어, Français, Español, Русский, Українська, and ไทย — with instant switching under **Settings → General → Language**. Help improve translations on [Crowdin](https://crowdin.com/project/anything-share).
 
 ## Next
 
 - Sending and receiving: [Sending and receiving](Sending-and-Receiving-en).
 - iPhone can't see the PC: set AirDrop on the iPhone to **Everyone for 10 Minutes**, then check the [FAQ](FAQ-and-Troubleshooting-en).
-- Want to back out: Start menu → **nekodrop - restore Windows Wi-Fi**; see [Uninstall and restore](Uninstall-and-Restore-Wi-Fi-en).
+- Want to back out: Start menu → **anything-share - restore Windows Wi-Fi**; see [Uninstall and restore](Uninstall-and-Restore-Wi-Fi-en).
 
 ## Upgrading & legacy fallback
 
-nekodrop checks for updates automatically and notifies you — click **Update** to install in place without uninstalling first. If you need the previous C# WPF client (for example for legacy XAML themes), `v3.2.0` stays downloadable on Releases. See [Updates and release channels](Release-Channels-en).
+anything-share checks for updates automatically and notifies you — click **Update** to install in place without uninstalling first. If you need the previous C# WPF client (for example for legacy XAML themes), `v3.2.0` stays downloadable on Releases. See [Updates and release channels](Release-Channels-en).

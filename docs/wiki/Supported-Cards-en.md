@@ -2,7 +2,7 @@
 
 [简体中文](Supported-Cards) · English
 
-nekodrop isn't an ordinary app: it drives the Wi-Fi chip directly, so **only cards that have been specifically ported work**. It is never "just add a device ID"; each chip family needs its own driver port.
+anything-share isn't an ordinary app: it drives the Wi-Fi chip directly, so **only cards that have been specifically ported work**. It is never "just add a device ID"; each chip family needs its own driver port.
 
 ## Finding out which card you have
 
@@ -14,8 +14,8 @@ nekodrop isn't an ordinary app: it drives the Wi-Fi chip directly, so **only car
 
 For what "Concurrent" and "On demand" mean, see [Modes](Modes-Concurrent-vs-On-Demand-en). In short:
 
-- **Concurrent**: one card does Wi-Fi internet and AirDrop at once. Windows' Wi-Fi icon disappears and your internet goes through nekodrop.
-- **On demand**: Windows keeps Wi-Fi as usual; nekodrop borrows the card only while AirDrop is in use, and Wi-Fi drops while it does.
+- **Concurrent**: one card does Wi-Fi internet and AirDrop at once. Windows' Wi-Fi icon disappears and your internet goes through anything-share.
+- **On demand**: Windows keeps Wi-Fi as usual; anything-share borrows the card only while AirDrop is in use, and Wi-Fi drops while it does.
 
 <!-- cards:begin -->
 Adapter compatibility table (updated 2026-12-26). See [`docs/COMPATIBILITY.md`](../COMPATIBILITY.md) and [`docs/CARD-LAB.md`](../CARD-LAB.md).
@@ -82,12 +82,12 @@ TX / RX: best concurrent AirDrop race averages, not peaks. Unsupported examples 
 
 ## What the table terms mean
 
-**"On demand only"** — this card's radio driver can do AirDrop but can't also stay connected to your router. If you pick "Wi-Fi and AirDrop together" in Settings, nekodrop still runs it as "AirDrop only when sharing". That's not a fault.
+**"On demand only"** — this card's radio driver can do AirDrop but can't also stay connected to your router. If you pick "Wi-Fi and AirDrop together" in Settings, anything-share still runs it as "AirDrop only when sharing". That's not a fault.
 
-**"5 GHz only"** — under nekodrop's driver, these MediaTek cards can't get frames that need an acknowledgement out on 2.4 GHz, and every frame to a router needs one. So in Concurrent mode they can only join a router's 5 GHz band.
+**"5 GHz only"** — under anything-share's driver, these MediaTek cards can't get frames that need an acknowledgement out on 2.4 GHz, and every frame to a router needs one. So in Concurrent mode they can only join a router's 5 GHz band.
 
-- If your router uses the same name for 2.4 GHz and 5 GHz, nekodrop joins the 5 GHz one automatically.
-- If your Wi-Fi is **2.4 GHz only**, Concurrent mode can't connect. nekodrop then says "Running on demand: This Wi-Fi is 2.4 GHz only, and this card joins only 5 GHz beside AirDrop", gives the card back to Windows and runs on demand ([#162](https://github.com/zheznanohana/nekodrop/issues/162)). Fix: turn on your router's 5 GHz band, or just use On demand.
+- If your router uses the same name for 2.4 GHz and 5 GHz, anything-share joins the 5 GHz one automatically.
+- If your Wi-Fi is **2.4 GHz only**, Concurrent mode can't connect. anything-share then says "Running on demand: This Wi-Fi is 2.4 GHz only, and this card joins only 5 GHz beside AirDrop", gives the card back to Windows and runs on demand ([#162](https://github.com/zheznanohana/nekodrop/issues/162)). Fix: turn on your router's 5 GHz band, or just use On demand.
 - On demand is not affected: everyday internet uses the vendor's Windows driver, and 2.4 GHz works normally.
 
 ## Getting a new card supported

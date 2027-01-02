@@ -48,9 +48,9 @@
 
 ## 开发、布局和验证
 
-1. 先确认总线、设备 ID、板型、固件 API 和上游证据。Rust 服务入口为 `rust/crates/nekodrop-service/src/card_catalog.rs`，然后检查 card.rs、radio_backends.rs、supervisor_launch.rs。C# 目录保留作对照。不要仅为了通过自测修改数量断言。
+1. 先确认总线、设备 ID、板型、固件 API 和上游证据。Rust 服务入口为 `rust/crates/anything-share-service/src/card_catalog.rs`，然后检查 card.rs、radio_backends.rs、supervisor_launch.rs。C# 目录保留作对照。不要仅为了通过自测修改数量断言。
 2. 修订相应的 radio.json、INF 和安装器匹配项后运行 `dev.ps1 sync`。它只更新 MCP 索引、report 的静态表以及 restore 的 Intel/USB 列表。审查 diff，其他厂商的恢复表、服务、子系统、脚本、固件匹配仍须人工核对。再运行 `check` 和 `test`。测试不触碰硬件。
 3. 修改等级时编辑 `docs/cards.json`，附合入记录或可复核的双向实测，执行 `python scripts/card_docs.py --write` 更新九种 README 与中英文 Wiki，复核官网同步。峰值不代替全程均速，合并型号的榜单不拆给单卡。
 4. 未经机主确认，不接管正在上网的网卡。先备好原厂驱动和[回退入口](SUPPORT.zh-CN.md)，记录基线。仅对同一次运行导出的 service.log 使用 status，未观察到的字段不代表失败。
-5. 询问对端是另一台 NekoDrop 还是手机。用 MCP 的 test_begin 和 radio_test_status 看本机，再用 test_results 对照；分别在两端打开文件。按需模式结束后确认 Windows Wi-Fi 恢复，再做睡眠唤醒。只有本机解码不算空口发送成功。
+5. 询问对端是另一台 AnythingShare 还是手机。用 MCP 的 test_begin 和 radio_test_status 看本机，再用 test_results 对照；分别在两端打开文件。按需模式结束后确认 Windows Wi-Fi 恢复，再做睡眠唤醒。只有本机解码不算空口发送成功。
 6. 运行 handoff 或 MCP card_handoff，写明版本、构建哈希、第一处失败、实测与待测，脱敏后交给下一位。报告或复测不需要提交代码。不要把没测过的项目打勾。

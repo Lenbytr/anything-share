@@ -30,7 +30,7 @@ The page also puts **Check for updates**, **Release notes**, and direct links to
 
 ## How automatic updates work
 
-- nekodrop checks GitHub about one minute after startup and every 6 hours afterwards, using your Windows system proxy and falling back to GitHub web pages if `api.github.com` is blocked or rate-limited.
+- anything-share checks GitHub about one minute after startup and every 6 hours afterwards, using your Windows system proxy and falling back to GitHub web pages if `api.github.com` is blocked or rate-limited.
 - When a newer build is found, a notification appears. Clicking **Update** downloads the installer (in `v3.3.6+`, the cat icon animates fill progress as it downloads) → checks its SHA-256 against GitHub → launches the installer (Windows asks for administrator rights).
 - **It never installs silently without confirmation.** Click **Later** to skip.
 - Updating installs in place, keeping your settings, accounts, history, and plugins — no need to uninstall first. Upgrading from `v3.2.x` to `v3.3+` automatically cleans up leftover WPF files.
@@ -38,7 +38,7 @@ The page also puts **Check for updates**, **Release notes**, and direct links to
 ## When an automatic update fails
 
 - **Slow or dropped download**: switch *Download source* under *Update settings* to a mirror and retry.
-- **GitHub API rate limit or check failed**: usually caused by a shared exit IP or proxy. Try again later, or download `nekodrop-<version>-setup.exe` manually from [Releases](https://github.com/zheznanohana/nekodrop/releases) and install over your existing copy.
+- **GitHub API rate limit or check failed**: usually caused by a shared exit IP or proxy. Try again later, or download `anything-share-<version>-setup.exe` manually from [Releases](https://github.com/zheznanohana/nekodrop/releases) and install over your existing copy.
 - **Firmware fetch error when upgrading to `v3.3+`**: `v3.3+` fetches only your detected card's Wi-Fi firmware on demand during setup; ensure internet access is working and retry.
 
 ## Installer signing

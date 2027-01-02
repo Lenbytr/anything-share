@@ -2,7 +2,7 @@
 
 简体中文 · [English](Supported-Cards-en)
 
-nekodrop 不是普通的 App，它要直接驱动网卡芯片，所以**只有专门适配过的网卡才能用**。不是“加个设备 ID 就行”，每个芯片家族都要单独移植一套驱动。
+anything-share 不是普通的 App，它要直接驱动网卡芯片，所以**只有专门适配过的网卡才能用**。不是“加个设备 ID 就行”，每个芯片家族都要单独移植一套驱动。
 
 ## 怎么看自己是什么网卡
 
@@ -14,7 +14,7 @@ nekodrop 不是普通的 App，它要直接驱动网卡芯片，所以**只有�
 
 “同时”和“按需”是什么意思，见 [两种模式](Modes-Concurrent-vs-On-Demand)。简单说：
 
-- **同时**：一张网卡同时上网 + AirDrop，Windows 的 Wi-Fi 图标会消失，上网改走 nekodrop。
+- **同时**：一张网卡同时上网 + AirDrop，Windows 的 Wi-Fi 图标会消失，上网改走 anything-share。
 - **按需**：平时 Windows 照常上网，只在收发 AirDrop 时临时借用网卡，借用期间会断网。
 
 <!-- cards:begin -->
@@ -82,15 +82,15 @@ TX / RX：竞速榜同时模式 AirDrop 累计均速各方向最高值，非峰�
 
 ## 表格里的几个关键词
 
-**“只有按需”是什么意思？** 这张卡的驱动程序只会 AirDrop，不会同时连路由器。你在设置里选“上网和 AirDrop 同时用”，nekodrop 也会自动按“传文件时才开 AirDrop”的方式运行。这不是故障。
+**“只有按需”是什么意思？** 这张卡的驱动程序只会 AirDrop，不会同时连路由器。你在设置里选“上网和 AirDrop 同时用”，anything-share 也会自动按“传文件时才开 AirDrop”的方式运行。这不是故障。
 
-**“只能连 5 GHz”是什么意思？** MediaTek 这几张卡在 nekodrop 的驱动下，2.4 GHz 上需要对方确认的帧发不出去，而连路由器的每一帧都需要确认，所以同时模式只能连路由器的 5 GHz。
+**“只能连 5 GHz”是什么意思？** MediaTek 这几张卡在 anything-share 的驱动下，2.4 GHz 上需要对方确认的帧发不出去，而连路由器的每一帧都需要确认，所以同时模式只能连路由器的 5 GHz。
 
-- 如果你的路由器是双频同名（2.4G 和 5G 用同一个名字），nekodrop 会自动连 5 GHz 那个。
-- 如果你家 Wi-Fi **只有 2.4 GHz**，同时模式就连不上。nekodrop 会提示「已改用按需：当前 Wi-Fi 只有 2.4 GHz，这张网卡同时连 Wi-Fi 时只能连 5 GHz」，并把网卡还给 Windows，改按需运行（[#162](https://github.com/zheznanohana/nekodrop/issues/162)）。解决办法：打开路由器的 5 GHz，或者直接用按需模式。
+- 如果你的路由器是双频同名（2.4G 和 5G 用同一个名字），anything-share 会自动连 5 GHz 那个。
+- 如果你家 Wi-Fi **只有 2.4 GHz**，同时模式就连不上。anything-share 会提示「已改用按需：当前 Wi-Fi 只有 2.4 GHz，这张网卡同时连 Wi-Fi 时只能连 5 GHz」，并把网卡还给 Windows，改按需运行（[#162](https://github.com/zheznanohana/nekodrop/issues/162)）。解决办法：打开路由器的 5 GHz，或者直接用按需模式。
 - 按需模式不受影响：平时上网用的是 Windows 原厂驱动，2.4 GHz 照常可用。
 
-## 想让 nekodrop 支持新网卡
+## 想让 anything-share 支持新网卡
 
 可以只提供实机或测试结果，无需先提交代码。见[网卡适配工作台](https://github.com/zheznanohana/nekodrop/blob/main/docs/CARD-LAB.md)。
 

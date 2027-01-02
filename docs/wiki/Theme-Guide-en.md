@@ -81,7 +81,7 @@ Parts: `card`, `plate` (selected navigation item), `button`, `input`, `popup`, `
 
 Stairs are drawn outside the control and take up `step × steps` more pixels, so they already form an outline. Cards are about 13 pixels apart and buttons about 8: keep outline plus shadow below that or neighbours will touch. A good start for cards is `step` 2, `steps` 1, `border` 2.
 
-The nekodrop wordmark in the title bar follows the weight of `shape.card` by itself: thin while border, stairs and hard shadow add up to 1 pixel or less, bold from 4 pixels on, and in proportion between. There is nothing to set.
+The anything-share wordmark in the title bar follows the weight of `shape.card` by itself: thin while border, stairs and hard shadow add up to 1 pixel or less, bold from 4 pixels on, and in proportion between. There is nothing to set.
 
 `fill` covers the control's own background, including its hover and selected colours. Use it on parts whose background never changes, such as `card` and `input`.
 
@@ -147,11 +147,11 @@ Draw icons on a 10×10 grid for an even size: they are shown at exactly twice th
 With pictures or fonts, put `theme.json`, `assets/` and `fonts/` at the top level of a ZIP and rename it to `.nekotheme`. Limits: 16 MB for the pack, 4 MB for a picture, 12 MB for a font.
 
 ```powershell
-nekodrop.exe --validate-theme my-pixel.nekotheme
-nekodrop.exe --demo --theme=my-pixel.nekotheme
+anything-share.exe --validate-theme my-pixel.nekotheme
+anything-share.exe --demo --theme=my-pixel.nekotheme
 ```
 
-The first lists what would be skipped. The second opens demo data and leaves a running nekodrop alone. It also takes `--dark`, `--empty` (no devices), `--receiving`, `--list` / `--grid`, `--settings`, `--history`, `--wifi`, `--modules` and `--store`.
+The first lists what would be skipped. The second opens demo data and leaves a running anything-share alone. It also takes `--dark`, `--empty` (no devices), `--receiving`, `--list` / `--grid`, `--settings`, `--history`, `--wifi`, `--modules` and `--store`.
 
 ## Put it in the store
 

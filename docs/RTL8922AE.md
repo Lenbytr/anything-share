@@ -1,6 +1,6 @@
 # Realtek RTL8922AE (`10EC:8922`) — User-Mode Radio & Integration
 
-The **Realtek RTL8922AE** (`PCI\VEN_10EC&DEV_8922`, Wi-Fi 7) supports experimental AirDrop through `rtw89radio` in **On-Demand mode only**. NekoDrop uses `nekodrop-radio-rtw89.exe` during an AirDrop session and returns the card to the native Realtek driver when the session goes idle. Windows can then reconnect to Wi-Fi.
+The **Realtek RTL8922AE** (`PCI\VEN_10EC&DEV_8922`, Wi-Fi 7) supports experimental AirDrop through `rtw89radio` in **On-Demand mode only**. AnythingShare uses `nekodrop-radio-rtw89.exe` during an AirDrop session and returns the card to the native Realtek driver when the session goes idle. Windows can then reconnect to Wi-Fi.
 
 Two-way AirDrop was tested with an iPhone on channel 149 at 80 MHz. The Block Ack builds measured **22.0–26.8 MB/s** from Windows to iPhone and **33.1 MB/s** from iPhone to Windows. See [Bulk transfer benchmarks](#bulk-transfer-benchmarks) for the test setup and timing.
 
@@ -26,7 +26,7 @@ Two-way AirDrop was tested with an iPhone on channel 149 at 80 MHz. The Block Ac
 - `src/rtw89_mac_phy.{h,cpp}`, `src/rtw89_phy_stage.{h,cpp}`, `src/rtw89_rfk.{h,cpp}` — `QTA_SCC` DMAC/CMAC0/HAXI init, PHY0 BB/RF/NCTL setup, late RFK (`PRE_NOTIFY_V2`, `MCC`, `DACK`, `RXDCK`), channel switching (6 / 44 / 149 at 20 / 40 / 80 MHz), regulatory TX power limits (`--country`), and 5 GHz Bluetooth coexistence grants (`R_BE_GNT_SW_CTRL = 0x017fffff`, `R_BTC_ZB_COEX_TBL_* = 0xffffffff` so shared combo BLE stays active alongside 5 GHz Wi-Fi).
 - `src/rtw89_txrx.h`, `src/rtw89_rx.{h,cpp}`, `src/rtw8922a.{h,cpp}` — BE `TXWD`/`TXD`/`WP` descriptor encoding (`NAVUSEHDR` for `no_ack` frames, RTS disabled on injected AWDL frames), `ACH0` + `CH8` TX rings, `RPQ` release tracking, `ADDR_CAM_V0` spoofed-MAC setup, and `RXQ` reassembly.
 - `src/radio_rtw89_main.cpp`, `src/probe_main.cpp` — `nekodrop-radio-rtw89.exe` daemon (`\\.\pipe\winawdl-radio`, `peer-channel` / `peer-country` events) and `rtw89probe.exe` hardware diagnostic CLI (`id`, `efuse`, `dma`, `fw`, `rx`, `tx`, `loopback`).
-- `src/rtw89_awdl_ba.h` manages transmit Block Ack negotiation and QoS sequence numbers. The radio batches TX DMA notifications and chooses transmit rates using NekoDrop’s shared Intel rate policy and the peer’s advertised HT/VHT capabilities. For receive Block Ack, the daemon configures the firmware through the Linux `rtw89` BA CAM v1 command and reuses the MediaTek backend’s host reorder buffer.
+- `src/rtw89_awdl_ba.h` manages transmit Block Ack negotiation and QoS sequence numbers. The radio batches TX DMA notifications and chooses transmit rates using AnythingShare’s shared Intel rate policy and the peer’s advertised HT/VHT capabilities. For receive Block Ack, the daemon configures the firmware through the Linux `rtw89` BA CAM v1 command and reuses the MediaTek backend’s host reorder buffer.
 
 ---
 
@@ -39,7 +39,7 @@ Two-way AirDrop was tested with an iPhone on channel 149 at 80 MHz. The Block Ac
   - `rtw89probe.exe tx --broadcast --ch 149 --width 80 --pad-len 302 --country CA`: `10` TX OK, `7` probe responses received.
 - **Early prototype two-way iPhone AirDrop (`ch 149`, 80 MHz, `--country CA`):** these initial runs used a BLE v3 beacon and discovery keepalive.
   - **Receive (iPhone -> Windows):** `IMG_5575.HEIC` (`2,161,460` bytes) received via `awdld` + `engine.py` in ~1.14 s (~1.9 MB/s), `1719` AWDL HW A1 matches, `retry_fail=0`, `firmware halts=0`. Re-verified after the final 5 GHz BT coex fix.
-  - **Send (Windows -> iPhone):** `nekodrop_rtl8922ae_test.txt` (`512` bytes) discovered over BLE + mDNS (`_airdrop._tcp.local`), accepted by iPhone, and delivered (`retry_fail=0`, `firmware halts=0`).
+  - **Send (Windows -> iPhone):** `anything_share_rtl8922ae_test.txt` (`512` bytes) discovered over BLE + mDNS (`_airdrop._tcp.local`), accepted by iPhone, and delivered (`retry_fail=0`, `firmware halts=0`).
 
 ## Bulk transfer benchmarks
 
