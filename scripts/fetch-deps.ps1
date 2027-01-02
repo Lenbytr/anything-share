@@ -8,7 +8,7 @@
 #   WirDrop         its Apple ID sign-in (appleid.exe, appleid-anisette.exe) for Contacts Only (MIT)
 #   winlibs MinGW   GCC for awdld
 #   WDK (NuGet)     UMDF headers and tools, only when no WDK is installed
-# Pinned to the versions nekodrop is tested with; the downloads are checked by SHA-256.
+# Pinned to the versions nekodrop is tested with; downloads require a SHA-256 (hex) or SHA-512 (Base64) hash.
 param([switch]$Rtw89Only, [switch]$IwmOnly, [switch]$QcaOnly, [switch]$AicOnly, [switch]$WirDropOnly)
 
 $ErrorActionPreference = 'Stop'
@@ -24,10 +24,29 @@ function Get-Repo($name, $url, $commit) {
   "$name @ $($commit.Substring(0, 7))"
 }
 
-function Get-File($url, $out, $sha256) {
+function Get-File($url, $out, $expectedHash) {
+  if ([string]::IsNullOrWhiteSpace($expectedHash)) {
+    throw "$out`: missing expected SHA-256 (hex) or SHA-512 (Base64) hash"
+  }
+  $hash = $expectedHash.Trim()
+  $isSha256 = $hash -match '^[0-9A-Fa-f]{64}$'
+  $isSha512Base64 = $hash -match '^[A-Za-z0-9+/]{86}==$'
+  if (-not $isSha256 -and -not $isSha512Base64) {
+    throw "$out`: invalid expected hash format (expected 64-char hex SHA-256 or Base64 SHA-512)"
+  }
   if (-not (Test-Path $out)) { Invoke-WebRequest $url -OutFile $out -UseBasicParsing }
-  $got = (Get-FileHash $out -Algorithm SHA256).Hash
-  if ($sha256 -and $got -ne $sha256) { Remove-Item $out; throw "$out`: SHA-256 $got, expected $sha256" }
+  if ($isSha256) {
+    $got = (Get-FileHash $out -Algorithm SHA256).Hash
+    if ($got -ne $hash.ToUpperInvariant()) { Remove-Item $out; throw "$out`: SHA-256 $got, expected $hash" }
+  } else {
+    $sha = [System.Security.Cryptography.SHA512]::Create()
+    try {
+      $stream = [IO.File]::OpenRead($out)
+      try { $got = [Convert]::ToBase64String($sha.ComputeHash($stream)) }
+      finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
+    if ($got -cne $hash) { Remove-Item $out; throw "$out`: SHA-512 $got, expected $hash" }
+  }
 }
 
 $lfw = 'a1ebb5ad7eae3caca60b8b3db5792cf43339ba58'
@@ -263,7 +282,7 @@ if (-not $kit) {
   $wdk = Join-Path $tp 'wdk-nuget'
   if (-not (Test-Path "$wdk\wdk\c")) {
     New-Item -ItemType Directory -Force $wdk | Out-Null
-    Get-File 'https://www.nuget.org/api/v2/package/Microsoft.Windows.WDK.x64/10.0.26100.6584' "$wdk\wdk.nupkg" $null
+    Get-File 'https://www.nuget.org/api/v2/package/Microsoft.Windows.WDK.x64/10.0.26100.6584' "$wdk\wdk.nupkg" 'jhddaBnhMDqt3GVr32RVTtaR0KHmZDjY0JCTMn10OQpk4+AShXCK9QA09vBazp8ni1Mju84qM5SGXfIfnyOJ+g=='
     Copy-Item "$wdk\wdk.nupkg" "$wdk\wdk.zip"
     Expand-Archive "$wdk\wdk.zip" "$wdk\wdk" -Force
     Remove-Item "$wdk\wdk.zip"
